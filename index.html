@@ -846,7 +846,7 @@ let S=null;
 function newGame(playerId){
   S={ playerId, day:0, year:0, running:true, speed:1, over:false,
       roles:{}, armies:[], caravans:[], rel:{}, wars:{}, aiWars:[],
-      nextArmyId:1, nextCarId:1, feed:[], selCity:null, selArmy:null, selCaravan:null, splitMode:false, pendingDecisions:0,
+      nextArmyId:1, nextCarId:1, feed:[], selCity:null, selArmy:null, selCaravan:null, pendingDecisions:0,
       decisionQueue:[],
       lastYearProcessed:-1 };
   for(const def of ROLE_DEFS){
@@ -5172,12 +5172,19 @@ function wireDrawer(cid){
     on("doSuePeace",()=>confirmSuePeace(cid));
   }
 }
+// How far a force standing at `loc` may march: adjacent cities always, plus the two-hop ring
+// when it is fully mounted. Single source of truth for the reach rule — the army drawer's
+// destination list, its live rebuild as the sliders move, playerMarch and splitAndMarch all
+// call this, so the list the player sees can never disagree with what the move code accepts.
+function marchReach(loc,mounted){
+  const reach=(ADJ[loc]||[]).slice();
+  if(mounted) for(const m of ADJ[loc]||[]) for(const d2 of ADJ[m]||[]) if(d2!==loc&&!reach.includes(d2)) reach.push(d2);
+  return reach;
+}
 function playerMarch(armyId,dest){
   const a=S.armies.find(x=>x.id===armyId); if(!a||!isPlayer(a.owner))return "Not your army.";
   if(a.moving)return "That army is already on the march.";
-  const mounted=fullyMounted(a);
-  const reach=(ADJ[a.loc]||[]).slice();
-  if(mounted)for(const m of ADJ[a.loc]||[])for(const d2 of ADJ[m]||[])if(d2!==a.loc&&!reach.includes(d2))reach.push(d2);
+  const reach=marchReach(a.loc,fullyMounted(a));
   if(!reach.includes(dest))return "That city is out of reach this march.";
   // pathfind first hop
   const path=bfsPath(a.loc,dest,false); if(!path||path.length<2)return "No route there.";
@@ -5212,7 +5219,7 @@ function onArmyClick(id){
 function openArmy(armyId){
   const a=S.armies.find(x=>x.id===armyId); if(!a)return;
   if(!S.selArmy) pauseForDecision();   // the army modal pauses; any open city panel stays put behind it
-  S.selArmy=armyId; S.splitMode=false; S._armyMsg=null;
+  S.selArmy=armyId; S._armyMsg=null; S._marchDraft=null;
   renderArmyDrawer();                 // fills the modal shell
   resetModalPosition();
   $("modal-veil").classList.add("open");
@@ -5224,6 +5231,20 @@ function closeArmy(){
   $("modal-veil").classList.remove("open");
   syncMap();
   pumpDecisions();
+}
+// Destination <option>s for a force of the given mounted-ness standing at `loc`.
+function destOptionsHTML(loc,ownerId,mounted,sel){
+  return marchReach(loc,mounted).map(d=>{
+    const at=hostile(ownerId,ruler(d).id)?" ⚔":"";
+    return `<option value="${d}"${d===sel?" selected":""}>${CITIES[d].name}${at}</option>`;
+  }).join("");
+}
+// Plain-language pace line for whatever the sliders currently describe. Takes a bare
+// {militia,guards,nomads,hcs} so the drawer can call it on a detachment as well as an army.
+function reachNoteHTML(u){
+  return fullyMounted(u)
+    ? "This force is fully mounted — it may march two cities in one move."
+    : "This force marches at foot pace — one city per move.";
 }
 function unitDesc(){ return {
   militia:{nm:"Peasant Militia",ds:"Morale 2 — Poorly trained levies · Cannot ride",cls:"militia"},
@@ -5380,29 +5401,36 @@ function renderArmyDrawer(){
   // movement (own, not moving)
   if(mine && !a.moving && mpCount(a)>0){
     h+=`<div class="sect">Marching orders</div>`;
-    const reach=(ADJ[a.loc]||[]).slice();
-    if(mounted) for(const m of ADJ[a.loc]||[]) for(const d2 of ADJ[m]||[]) if(d2!==a.loc&&!reach.includes(d2)) reach.push(d2);
-    // destination select
+    // A rejected order re-renders this whole panel, which would otherwise throw away the player's
+    // sliders, destination and burn order and send them back to defaults. `S._marchDraft` carries
+    // that half-written order across the one re-render, then is consumed here.
+    const draft=S._marchDraft; S._marchDraft=null;
+    const dv=(k,max)=>draft?Math.max(0,Math.min(draft.det[k]||0,max)):max;
+    const draftMounted=draft?fullyMounted({militia:dv("militia",a.militia),guards:dv("guards",a.guards),
+      nomads:dv("nomads",a.nomads),hcs:dv("hcs",Math.floor(a.hcs))}):mounted;
+    // destination select — options come from the CURRENT slider setting, which starts at the whole
+    // army, and are rebuilt live by syncMarchReach() as the player pulls men back.
     h+=`<div class="field-row"><label>Destination</label>
       <select id="armyDest" style="flex:1;padding:6px;border:1.5px solid var(--panel-line);border-radius:5px;background:#fffaef;font-family:inherit">
-      ${reach.map(d=>{const dr=ruler(d);const at=hostile(a.owner,dr.id)?" ⚔":"";return `<option value="${d}">${CITIES[d].name}${at}</option>`}).join("")}
+      ${destOptionsHTML(a.loc,a.owner,draftMounted,draft&&draft.dest)}
       </select></div>`;
-    // mode toggle
-    h+=`<div class="march-mode">
-      <button id="modeWhole" class="${S.splitMode?"":"on"}">March Entire Army</button>
-      <button id="modeSplit" class="${S.splitMode?"on":""}">Split Forces</button></div>`;
-    if(S.splitMode){
-      h+=`<div class="mini-note">Choose how many of each to send. The rest stay behind as a separate force.</div>`;
-      for(const k of ["militia","guards","nomads","hcs"]){
-        const max=k==="hcs"?Math.floor(a.hcs):a[k];
-        if(max<=0) continue;
-        h+=`<div class="split-row"><label>${UD[k].nm}</label>
-          <div class="rng"><input type="range" id="sp-${k}" min="0" max="${max}" value="${max}">
-          <span class="n" id="spn-${k}">${max}</span></div></div>`;
-      }
+    // Sliders are ALWAYS shown and start MAXED, so marching the whole host is simply "touch
+    // nothing." The old March Entire Army / Split Forces toggle is gone: splitAndMarch already
+    // short-circuits to moving the army itself when everything is sent, so one path serves both.
+    h+=`<div class="mini-note">All your men march by default. Draw a slider back to leave some behind as a separate force.</div>`;
+    for(const k of ["militia","guards","nomads","hcs"]){
+      const max=k==="hcs"?Math.floor(a.hcs):a[k];
+      if(max<=0) continue;
+      const v=dv(k,max);
+      h+=`<div class="split-row"><label>${UD[k].nm}</label>
+        <div class="rng"><input type="range" id="sp-${k}" min="0" max="${max}" value="${v}">
+        <span class="n" id="spn-${k}">${v}</span></div></div>`;
     }
+    // Live pace line — explains why the destination list shortens when the chariots stay home.
+    h+=`<div class="mini-note" id="marchReachNote">${reachNoteHTML({militia:dv("militia",a.militia),
+      guards:dv("guards",a.guards),nomads:dv("nomads",a.nomads),hcs:dv("hcs",Math.floor(a.hcs))})}</div>`;
     if(a.besieging){
-      h+=`<label class="field-row" style="margin-top:4px"><input type="checkbox" id="armyBurn"> Burn the fields around ${CITIES[a.loc].name} when you leave</label>`;
+      h+=`<label class="field-row" style="margin-top:4px"><input type="checkbox" id="armyBurn"${draft&&draft.burn?" checked":""}> Burn the fields around ${CITIES[a.loc].name} when you leave</label>`;
     }
     h+=`<button class="btn war" id="armyMarch" style="width:100%;margin-top:8px">Issue Marching Orders</button>`;
     // if standing where there is something to attack, offer a direct assault
@@ -5443,46 +5471,62 @@ function renderArmyDrawer(){
 }
 function wireArmyDrawer(a){
   const on=(id,fn,ev)=>{ const e=$(id); if(e)e.addEventListener(ev||"click",fn); };
-  on("modeWhole",()=>{ S.splitMode=false; renderArmyDrawer(); });
-  on("modeSplit",()=>{ S.splitMode=true; renderArmyDrawer(); });
+  const detFromSliders=()=>{
+    const d={};
+    for(const k of ["militia","guards","nomads","hcs"]){ const sl=$("sp-"+k); d[k]=sl?parseInt(sl.value,10)||0:0; }
+    return d;
+  };
+  // The sliders drive the destination list. A detachment that leaves the chariots behind marches
+  // on foot, so the two-hop cities must drop out as men are pulled back — otherwise the list
+  // would offer a move splitAndMarch then refuses. Keeps the current pick when it survives.
+  const syncMarchReach=()=>{
+    const det=detFromSliders(), sel=$("armyDest"), keep=sel?sel.value:null;
+    if(sel){
+      sel.innerHTML=destOptionsHTML(a.loc,a.owner,fullyMounted(det));
+      if(keep&&Array.from(sel.options).some(o=>o.value===keep)) sel.value=keep;
+    }
+    const note=$("marchReachNote"); if(note) note.innerHTML=reachNoteHTML(det);
+  };
   for(const k of ["militia","guards","nomads","hcs"]){
-    const sl=$("sp-"+k); if(sl) sl.addEventListener("input",()=>{ $("spn-"+k).textContent=sl.value; });
+    const sl=$("sp-"+k);
+    if(sl) sl.addEventListener("input",()=>{ $("spn-"+k).textContent=sl.value; syncMarchReach(); });
   }
   on("armyMarch",()=>{
     const dest=$("armyDest").value;
     // Read the burn order NOW — issuing the march tears this modal down — but only ACT on it
     // once the orders actually go through, so a rejected march doesn't torch a field for nothing.
     const siegeCid=a.besieging, wantBurn=!!($("armyBurn")&&$("armyBurn").checked);
-    const armySay=(msg)=>{ S._armyMsg={text:msg,ok:false}; renderArmyDrawer(); };  // validation stays in the open modal
-    if(S.splitMode){
-      const det={};
-      for(const k of ["militia","guards","nomads","hcs"]){ const sl=$("sp-"+k); det[k]=sl?parseInt(sl.value,10)||0:0; }
-      const total=det.militia+det.guards+det.nomads+det.hcs;
-      if(total===0){ armySay("Select at least one unit to send."); return; }
-      const moved=splitAndMarch(a,dest,det);
-      if(typeof moved==="string"){ armySay(moved); return; }
-      if(wantBurn&&siegeCid) burnCrops(siegeCid,S.playerId);
-      showToast("Your detachment marches out."); closeArmy();
-    } else {
-      const err=playerMarch(a.id,dest);
-      if(err){ armySay(err); return; }
-      if(wantBurn&&siegeCid) burnCrops(siegeCid,S.playerId);
-      showToast("Your army marches out."); closeArmy();
-    }
+    const det=detFromSliders();
+    // Refusals keep the half-written order on screen rather than resetting it (see renderArmyDrawer).
+    const armySay=(msg)=>{ S._armyMsg={text:msg,ok:false}; S._marchDraft={det,dest,burn:wantBurn}; renderArmyDrawer(); };
+    const men=det.militia+det.guards+det.nomads;
+    if(men+det.hcs===0){ armySay("Select at least one unit to send."); return; }
+    // Chariots are driven, not led. A column of teams with nobody to drive them is not an army,
+    // and marching one out used to destroy the teams outright when it arrived — silently, with
+    // no report. Refuse it here rather than let the player lose chariots to a slider.
+    if(men===0){ armySay("Chariots cannot march without men to drive them."); return; }
+    // Read this BEFORE splitAndMarch — it mutates the parent's counts when it carves a detachment.
+    const whole = det.militia===a.militia && det.guards===a.guards
+               && det.nomads===a.nomads && det.hcs>=Math.floor(a.hcs);
+    const moved=splitAndMarch(a,dest,det);
+    if(typeof moved==="string"){ armySay(moved); return; }
+    if(wantBurn&&siegeCid) burnCrops(siegeCid,S.playerId);
+    showToast(whole?"Your army marches out.":"Your detachment marches out."); closeArmy();
   });
   on("armyAssaultHere",()=>{ const cid=a.loc; closeArmy(); setTimeout(()=>playerAssault(cid),260); });
   on("armyLevyBtn",()=>{ const vid=a.owner; closeArmy(); setTimeout(()=>confirmLevy(vid),260); });
 }
 // Split a detachment off an army and march it; leftover stays as its own army.
 function splitAndMarch(a,dest,det){
-  const detMounted=fullyMounted(det);
-  const reach=(ADJ[a.loc]||[]).slice();
-  const parentMounted=fullyMounted(a);   // renamed: this local used to SHADOW the global helper
-  if(parentMounted||detMounted) for(const m of ADJ[a.loc]||[]) for(const d2 of ADJ[m]||[]) if(d2!==a.loc&&!reach.includes(d2)) reach.push(d2);
-  if(!reach.includes(dest)) return "That city is out of reach for this detachment.";
-  // clamp to available
+  // clamp to available FIRST — reach is judged on the force that actually marches
   det.militia=Math.min(det.militia,a.militia); det.guards=Math.min(det.guards,a.guards);
   det.nomads=Math.min(det.nomads,a.nomads); det.hcs=Math.min(det.hcs,Math.floor(a.hcs));
+  // Reach is the DETACHMENT's alone. It used to be `parentMounted||detMounted`, which let men
+  // marching on foot cover two cities because the host they left behind happened to be mounted.
+  // (`detMounted` was once a local `fullyMounted` that SHADOWED the global helper — don't
+  // reintroduce that name.)
+  const reach=marchReach(a.loc,fullyMounted(det));
+  if(!reach.includes(dest)) return "That city is out of reach for this detachment.";
   const path=bfsPath(a.loc,dest,false); if(!path||path.length<2) return "No route there.";
   // if sending everything, just move the army itself
   if(det.militia===a.militia&&det.guards===a.guards&&det.nomads===a.nomads&&det.hcs>=Math.floor(a.hcs)){
