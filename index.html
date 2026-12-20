@@ -597,11 +597,18 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 #roleFlavor .rf-note{color:var(--river-lit);font-size:13.5px;line-height:1.45;margin:0;opacity:.85}
 .hidden{display:none!important}
 
-@media (max-width:760px){
+@media (max-width:1100px){  /* phone layout: below this the two sidebars leave the map too narrow (Paul, Dec 20) */
   .modal-footrow{flex-wrap:wrap}
   .modal-msg.on{flex-basis:100%}
   .tc-cols{grid-template-columns:1fr}
   #modal-veil.centered{padding:20px}
+  /* Phones: no dialog is ever wider than the screen. The width held by openVeil() and the
+     desktop minimum widths give way, and wide content scrolls inside the body instead. */
+  #modal-veil,#modal-veil.centered{padding:10px}
+  .modal,.modal.has-portrait,.modal.has-portrait.city-panel,.modal.has-portrait.trade-panel{
+    min-width:0 !important;max-width:100% !important;box-sizing:border-box}
+  .modal-body{overflow-x:auto;padding:14px 16px}
+  .modal-footrow{padding:10px 16px}
   :root{--rail-w:0px}
   :root{--chron-w:0px}
   /* The Chronicle moves into the bottom sheet, under the city panel (placeChronicle() moves it). */
@@ -613,8 +620,9 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
     color:var(--gold-lit);padding:12px 16px 0}
   #drawer #feed{max-height:60vh}
   #toast{left:20px}
+  #mapZoom{display:none}
   /* Phone top bar in three rows: the title, the three gold badges, then the clock. */
-  #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:absolute}
+  #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:fixed}
   .crest{position:static;transform:none;order:0;width:100%;text-align:center;font-size:16px}
   .vp-badge{order:1;flex:1 1 0;min-width:0;margin-left:0;padding:4px 8px}
   .guide-badge{margin-left:0}
@@ -622,10 +630,22 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   .hud-spacer{display:none}
   .clock-cluster{order:2;width:100%;justify-content:flex-start}
   .season-band{flex:1;width:auto;min-width:130px}
-  /* map on top; the city panel is the always-open bottom sheet (Chronicle is desktop-only for now) */
-  #mapview{right:0;bottom:42vh}
-  #drawer{top:auto;left:0;right:0;bottom:0;width:100%;height:42vh;
-    border-left:none;border-top:3px solid var(--gold-deep);transform:none}
+  /* Phone (Paul, Dec 20): the whole page scrolls under the fixed top bar. The map comes first; then the city panel and the Chronicle, at their full height. */
+  #stage{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  /* The map is taller than its own shape at this width, so Zoom to Fit fills the height and
+     crops the sides: a sideways swipe moves along the map, an up-and-down swipe scrolls the page. */
+  #mapview{position:relative;top:auto;left:0;right:auto;bottom:auto;width:100%;
+    margin-top:var(--topbar-h);height:max(calc(100vw * 875 / 1351), 55vh);height:max(calc(100vw * 875 / 1351), 55dvh)}
+  #mapsvg{touch-action:pan-y}
+  #drawer{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:100%;height:auto;
+    overflow:visible;border-left:none;border-top:3px solid var(--gold-deep);transform:none;box-shadow:none}
+  /* overlays stay on screen while the page scrolls under them */
+  #modal-veil,#splash,#toast{position:fixed}
+}
+/* Narrow screens (Paul, Dec 20): the portrait column is dropped so the text gets the width. */
+@media (max-width:600px){
+  .modal.has-portrait .modal-portrait{display:none}
+  .modal.has-portrait{width:100% !important}
 }
 </style>
 </head>
@@ -6012,7 +6032,7 @@ function renderArmyDrawer(){
     if(a.besieging){
       h+=`<label class="field-row" style="margin-top:4px"><input type="checkbox" id="armyBurn"${draft&&draft.burn?" checked":""}> Burn the fields around ${CITIES[a.loc].name} when you leave</label>`;
     }
-    footActs=[{label:"Issue Marching Orders",cls:"war",id:"armyMarch",fn:()=>{}},{label:"Cancel",fn:closeArmy}];
+    footActs=[{label:"Issue Marching Orders",cls:"war",id:"armyMarch",fn:()=>{}},{label:"Close",fn:closeArmy}];
     // if standing where there is something to attack, offer a direct assault
     const here=ruler(a.loc);
     const outcome=assaultOutcomeAt(a.owner,a.loc);
@@ -6032,9 +6052,9 @@ function renderArmyDrawer(){
       h+=`<div class="sect">A Vassal's Host</div>`
         +`<div class="mini-note">This army answers to ${owner.name}, who answers to you. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
       if(!a.moving && totalMPs(a.owner)>0)
-        footActs=[{label:`Call Up a Levy from ${owner.name}`,cls:"gold",id:"armyLevyBtn",fn:()=>{}},{label:"Cancel",fn:closeArmy}];
+        footActs=[{label:`Call Up a Levy from ${owner.name}`,cls:"gold",id:"armyLevyBtn",fn:()=>{}},{label:"Close",fn:closeArmy}];
       else
-        footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":"Call Up a Levy · No Men Left to Muster",cls:"gold",disabled:true,fn:()=>{}},{label:"Cancel",fn:closeArmy}];
+        footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":"Call Up a Levy · No Men Left to Muster",cls:"gold",disabled:true,fn:()=>{}},{label:"Close",fn:closeArmy}];
     } else {
       h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
@@ -6191,7 +6211,7 @@ function renderCaravanDrawer(){
   $("modalHead").className="modal-head good";
   setModalPortrait(car.recipient);   // portrait of the power the goods are bound for
   $("modalBody").innerHTML=h; plGrammarDOM($("modalBody"));
-  setModalActions(canRaid?[{label:"Attempt to Raid This Caravan",cls:"war",id:"caravanRaidBtn",fn:()=>{}},{label:"Cancel",fn:closeCaravan}]:[{label:"Close",fn:closeCaravan}]);
+  setModalActions(canRaid?[{label:"Attempt to Raid This Caravan",cls:"war",id:"caravanRaidBtn",fn:()=>{}},{label:"Close",fn:closeCaravan}]:[{label:"Close",fn:closeCaravan}]);
   const rb=$("caravanRaidBtn"); if(rb) rb.onclick=()=>attemptPlayerRaid(car.id);
 }
 // Player-ordered raid, resolved immediately: one attempt per caravan, win or lose it sours
@@ -6303,7 +6323,7 @@ function openVeil(){
   // callers do just after this), hold that width, so a note growing as a slider moves wraps
   // instead of stretching the box.
   if(m){ m.style.width=""; const g=MODAL_GEN;
-    setTimeout(()=>{ if(modalOpen() && MODAL_GEN===g && m.classList.contains("has-portrait"))
+    setTimeout(()=>{ if(modalOpen() && MODAL_GEN===g && m.classList.contains("has-portrait") && !(window.matchMedia && matchMedia("(max-width:1100px)").matches))
       { const w=Math.ceil(m.getBoundingClientRect().width); if(w>0) m.style.width=w+"px"; } },0); }
 }
 function closeModal(){ if(!HAS_DOM)return; $("modal-veil").classList.remove("open"); resumeAfterDecision(); syncMap(); if(S.selCity)renderDrawer(); pumpDecisions(); }
@@ -6811,12 +6831,19 @@ function showStandings(){
 // scrolls) to move around. Only the SVG viewBox changes, so every click, hover and marker keeps
 // working in map coordinates. The choice is a preference, kept apart from the saved game.
 const MAP_W=1351, MAP_H=875, ZOOM_KEY="watersOfBabylon.mapZoom";
-const MZ={mode:"all", cx:MAP_W/2, cy:MAP_H/2, drag:null, suppress:false};
+const MZ={mode:"all", cx:MAP_W/2, cy:MAP_H/2, drag:null, suppress:false, phone:false};
+// On a phone-sized screen the map is always Zoom to Fit and the toggle is hidden (Paul, Dec 20).
+// The saved desktop choice is left alone, so a wide window goes back to it.
+function mzPhone(){ return !!(HAS_DOM && window.matchMedia && window.matchMedia("(max-width:1100px)").matches); }
+function mzFit(){ return MZ.mode==="fit" || mzPhone(); }
 function mapUnitsPerPx(){ const mv=$("mapview"); return 1/Math.max(mv.clientWidth/MAP_W, mv.clientHeight/MAP_H); }
 function applyMapZoom(){
   if(!HAS_DOM) return;
   const svg=$("mapsvg"), mv=$("mapview"); if(!svg||!mv) return;
-  if(MZ.mode!=="fit"){ svg.setAttribute("viewBox",`0 0 ${MAP_W} ${MAP_H}`); mv.classList.remove("zoomed"); return; }
+  const phone=mzPhone();
+  if(phone && !MZ.phone){ const c=CITIES[(S&&S.selCity)||(S&&S.playerId)]; if(c){ MZ.cx=c.x; MZ.cy=c.y; } }   // just went narrow: open on your city
+  MZ.phone=phone;
+  if(!mzFit()){ svg.setAttribute("viewBox",`0 0 ${MAP_W} ${MAP_H}`); mv.classList.remove("zoomed"); return; }
   const w=mv.clientWidth, h=mv.clientHeight; if(!w||!h) return;
   const sc=Math.max(w/MAP_W, h/MAP_H), vw=w/sc, vh=h/sc;
   MZ.cx=clamp(MZ.cx, vw/2, MAP_W-vw/2); MZ.cy=clamp(MZ.cy, vh/2, MAP_H-vh/2);   // never past the edge
@@ -6837,7 +6864,7 @@ function wireMapZoom(){
   const svg=$("mapsvg"), mv=$("mapview");
   document.querySelectorAll("#mapZoom button").forEach(b=>b.onclick=()=>setMapZoom(b.dataset.z));
   svg.addEventListener("pointerdown",e=>{
-    if(MZ.mode!=="fit" || e.button!==0) return;
+    if(!mzFit() || e.button!==0) return;
     MZ.drag={x:e.clientX, y:e.clientY, cx:MZ.cx, cy:MZ.cy, moved:false, id:e.pointerId};
   });
   svg.addEventListener("pointermove",e=>{
@@ -6853,7 +6880,9 @@ function wireMapZoom(){
   // A drag that ends over a city must not open it: swallow that one click before markers see it.
   svg.addEventListener("click",e=>{ if(MZ.suppress){ e.stopPropagation(); e.preventDefault(); MZ.suppress=false; } },true);
   svg.addEventListener("wheel",e=>{
-    if(MZ.mode!=="fit") return;
+    if(!mzFit()) return;
+    // On a phone layout the page scrolls up and down, so only a sideways wheel moves the map.
+    if(mzPhone() && !e.shiftKey && Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
     e.preventDefault();
     const u=mapUnitsPerPx(); let dx=e.deltaX||(e.shiftKey?e.deltaY:0), dy=e.shiftKey?0:e.deltaY;
     // The map only ever overflows one way, so an ordinary wheel scrolls whichever way it can.
@@ -6871,7 +6900,7 @@ function wireMapZoom(){
 function syncTopbarHeight(){
   if(!HAS_DOM) return; const tb=$("topbar"); if(!tb) return;
   const root=document.documentElement.style;
-  if(!(window.matchMedia&&window.matchMedia("(max-width:760px)").matches)){ root.removeProperty("--topbar-h"); return; }   // desktop keeps its 60px
+  if(!(window.matchMedia&&window.matchMedia("(max-width:1100px)").matches)){ root.removeProperty("--topbar-h"); return; }   // desktop keeps its 60px
   const h=Math.ceil(tb.getBoundingClientRect().height);
   if(h>0) root.setProperty("--topbar-h", h+"px");
 }
@@ -6879,7 +6908,7 @@ function syncTopbarHeight(){
 // goes back to its own left sidebar.
 function placeChronicle(){
   if(!HAS_DOM) return; const cb=$("chronbar"), dr=$("drawer"); if(!cb||!dr) return;
-  const phone=(window.matchMedia&&window.matchMedia("(max-width:760px)").matches);
+  const phone=(window.matchMedia&&window.matchMedia("(max-width:1100px)").matches);
   if(phone && cb.parentElement!==dr) dr.appendChild(cb);
   else if(!phone && cb.parentElement===dr) dr.parentElement.insertBefore(cb,dr);
 }
