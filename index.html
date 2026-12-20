@@ -605,8 +605,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   /* Phones: no dialog is ever wider than the screen. The width held by openVeil() and the
      desktop minimum widths give way, and wide content scrolls inside the body instead. */
   #modal-veil,#modal-veil.centered{padding:10px}
+  /* Each dialog keeps its own desktop width and only shrinks when the screen is narrower. */
   .modal,.modal.has-portrait,.modal.has-portrait.city-panel,.modal.has-portrait.trade-panel{
-    min-width:0 !important;max-width:100% !important;box-sizing:border-box}
+    min-width:0 !important;box-sizing:border-box}
+  .modal{max-width:min(520px,100%)}
+  .modal.has-portrait{max-width:min(700px,100%)}
+  .modal.has-portrait.trade-panel{max-width:min(820px,100%)}
   .modal-body{overflow-x:auto;padding:14px 16px}
   .modal-footrow{padding:10px 16px}
   :root{--rail-w:0px}
@@ -641,11 +645,17 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
     overflow:visible;border-left:none;border-top:3px solid var(--gold-deep);transform:none;box-shadow:none}
   /* overlays stay on screen while the page scrolls under them */
   #modal-veil,#splash,#toast{position:fixed}
+  /* A dialog never runs past the visible screen: the box is capped at the screen's height,
+     the title and buttons always show, and only the body scrolls. */
+  .modal{display:flex;flex-direction:column;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  .modal-head,.modal-footrow{flex:0 0 auto}
+  .modal-main{flex:1 1 auto;min-height:0}
+  .modal-body,.modal:has(.sg-body) .modal-body{max-height:none;overflow-y:auto}
 }
 /* Narrow screens (Paul, Dec 20): the portrait column is dropped so the text gets the width. */
 @media (max-width:600px){
   .modal.has-portrait .modal-portrait{display:none}
-  .modal.has-portrait{width:100% !important}
+  .modal.has-portrait{width:auto !important}
 }
 </style>
 </head>
@@ -5933,7 +5943,7 @@ function confirmLevy(vassalId){
         const n=parseInt(($("levyN")||{}).value||"0",10)||0;
         const err=callUpLevy(S.playerId,vassalId,n);
         if(err){ setModalMsg(err.text, err.ok?"ok":"err"); return; }
-        closeModal();
+        flashThenClose(`<b>${mpN(n)} from ${v.name} ${n===1?"answers":"answer"} your call.</b> The levy takes the field.`,"ok");
       }},
      {label:"Cancel",fn:closeModal}]);
   if(HAS_DOM){ setModalPortrait(vassalId); wireSliderCounts(["levyN"]); useModalMsg(); }
@@ -6236,11 +6246,14 @@ function attemptPlayerRaid(carId){
     car.raided=true; for(const k in stolen) car.goods[k]=0;
     for(const v of victims){ S.rel[v]=clamp((S.rel[v]||0)+RAID_REL_HIT,-100,100); bumpGrudge(v,S.playerId,RAID_GRUDGE); }
     logEvent(`Your raiders seize a ${sName}–${rName} caravan and carry off ${bundleStr(stolen)}.`,"war");
-    closeCaravan();   // outcome goes to the Chronicle only
+    // Say how it went in the dialog too: on a phone the Chronicle is below the fold (Paul, Dec 20).
+    if(HAS_DOM){ CLICK_GEN=MODAL_GEN; useModalMsg(); flashThenClose(`<b>The raid succeeds.</b> Your raiders carry off ${bundleStr(stolen)}.`,"ok",1800,closeCaravan); }
+    else closeCaravan();
   } else {
     for(const v of victims){ S.rel[v]=clamp((S.rel[v]||0)+RAID_REL_MISS,-100,100); bumpGrudge(v,S.playerId,RAID_GRUDGE_MISS); }
     logEvent(`Your raiders strike at a ${sName} caravan but are beaten off empty-handed.`,"war");
-    closeCaravan();
+    if(HAS_DOM){ CLICK_GEN=MODAL_GEN; useModalMsg(); flashThenClose(`<b>The raid fails.</b> Your raiders are beaten off empty-handed.`,"err",1800,closeCaravan); }
+    else closeCaravan();
   }
 }
 
@@ -6286,13 +6299,13 @@ function setModalActions(actions,war){
 // isn't known until you act (friendship, tribute, peace, aid, a counter-offer, a gift).
 // The buttons lock while it shows; a newer dialog opened meanwhile is never closed by it.
 let MODAL_GEN=0, CLICK_GEN=0;   // CLICK_GEN: which dialog the last footer click belonged to
-function flashThenClose(text,tone,ms){
+function flashThenClose(text,tone,ms,closer){
   if(!HAS_DOM) return;
   if(MODAL_GEN!==CLICK_GEN){ return; }   // the action already opened another dialog; leave that one alone
   setModalMsg(text,tone);
   $("modalFoot").querySelectorAll("button").forEach(b=>{ b.disabled=true; });
   const g=MODAL_GEN;
-  setTimeout(()=>{ if(modalOpen() && MODAL_GEN===g) closeModal(); }, ms||1800);
+  setTimeout(()=>{ if(modalOpen() && MODAL_GEN===g) (closer||closeModal)(); }, ms||1800);
 }
 function fillModal(title,war,bodyHtml,actions){
   MODAL_GEN++;
