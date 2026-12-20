@@ -59,7 +59,7 @@ body{
 /* View Entire Map | Zoom to Fit: a small switch along the bottom edge of the map */
 #mapZoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;
   border:1.5px solid var(--gold-deep);border-radius:6px;overflow:hidden;box-shadow:0 2px 6px var(--shadow)}
-#mapZoom button{font-family:inherit;font-size:13px;font-weight:600;padding:5px 12px;border:0;cursor:pointer;
+#mapZoom button{font-family:inherit;font-size:13.5px;font-weight:600;padding:5px 12px;border:0;cursor:pointer;
   background:linear-gradient(180deg,var(--lapis-lit),var(--lapis));color:var(--tan-lit)}
 #mapZoom button+button{border-left:1px solid var(--gold-deep)}
 #mapZoom button:hover{background:var(--lapis-glow)}
@@ -109,7 +109,7 @@ body{
 .army-ring{fill:none;stroke:var(--war-lit);stroke-width:2.5;opacity:0;transition:opacity .15s}
 .army-ring.hover:not(.on){opacity:.7}
 .army-ring.on{opacity:1}
-.army-count{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;fill:#fff;text-anchor:middle;pointer-events:none}
+.army-count{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;fill:#fff;text-anchor:middle;pointer-events:none}
 .army-bar.s-neutral + .army-count,.army-bar.s-hostile + .army-count{fill:#2a1c0c}
 .caravan-icon{cursor:pointer}
 .caravan-ring{fill:none;stroke:#57b04a;stroke-width:2.5;opacity:0;transition:opacity .15s}
@@ -137,13 +137,9 @@ body{
 /* calendar cluster: season progress bar + clock buttons, side by side */
 .clock-cluster{display:flex;align-items:center;gap:12px;flex:none}
 .crest{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  font-family:'Cinzel',serif;font-weight:700;font-size:26px;color:var(--gold-lit);
+  font-family:'Cinzel',serif;font-weight:700;font-size:24px;color:var(--gold-lit);
   letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 2px #000;
   pointer-events:none;line-height:1}
-.playing-as{display:flex;align-items:baseline;gap:7px;margin-right:12px;
-  white-space:nowrap}
-.playing-as .pl{font-family:'Spectral SC',serif;font-size:12px;letter-spacing:1px;color:var(--river-lit)}
-.playing-as .pn{font-family:'Cinzel',serif;font-weight:600;font-size:16px;color:var(--tan-lit)}
 /* Both header badges share one footprint so they read as a matched pair — the fixed
    min-width also stops the bar from shifting as the victory-point number grows. */
 .vp-badge{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 13px;margin-left:6px;
@@ -154,27 +150,30 @@ body{
 .vp-badge:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--gold-lit),0 4px 10px var(--shadow)}
 .vp-badge:active{transform:translateY(0)}
 .vp-badge .n{font-family:'Cinzel',serif;font-weight:700;font-size:19px;color:#2a1c06}
-.vp-badge .l{font-family:'Spectral SC',serif;font-size:9px;letter-spacing:1.5px;color:#4a3410;line-height:1}
+.vp-badge .l{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1.5px;color:#4a3410;line-height:1}
+/* Your Role — a gold header badge that opens your own city, like clicking it on the map */
+.role-badge{white-space:nowrap}
+.role-badge .n{font-size:16px}
 /* Strategy Guide — a second gold header badge, styled like the VP badge */
 .guide-badge{margin-left:8px}
 .guide-badge .guide-ico{width:21px;height:21px;flex:none}
 .guide-badge .guide-ico path,.guide-badge .guide-ico rect{fill:#2a1c06}
 /* Strategy Guide dialog */
-.sg-lead{font-size:14px;font-style:italic;color:var(--ink);line-height:1.55;margin:0 0 4px}
+.sg-lead{font-size:14.5px;font-style:italic;color:var(--ink);line-height:1.55;margin:0 0 4px}
 .sg-src{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--panel-line)}
 .sg-src:last-child{border-bottom:none}
 .sg-src .sg-ic{flex:none;margin-top:2px}
 .sg-src .sg-k{font-family:'Cinzel',serif;font-weight:600;font-size:13.5px;color:var(--ink)}
 .sg-src .sg-v{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:1px}
-.sg-body p{font-size:13px;color:var(--ink);line-height:1.6;margin:8px 0}
+.sg-body p{font-size:13.5px;color:var(--ink);line-height:1.6;margin:8px 0}
 .sg-choice{margin:9px 0;padding-left:12px;border-left:2px solid var(--gold-deep)}
-.sg-choice .sg-ct{font-family:'Cinzel',serif;font-weight:600;font-size:13px;color:var(--ink);display:block;margin-bottom:1px}
+.sg-choice .sg-ct{font-family:'Cinzel',serif;font-weight:600;font-size:13.5px;color:var(--ink);display:block;margin-bottom:1px}
 .sg-yield{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin:6px 0 0}
 .sg-yield b{color:var(--ink)}
 /* Advisor: the one or two moves worth most right now (New Year review + Standings) */
 .sg-choice .sg-cv{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
 .sg-choice .sg-cv b{color:var(--ink)}
-.sg-src .sg-n{margin-left:auto;font-family:'Cinzel',serif;font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;padding-left:10px}
+.sg-src .sg-n{margin-left:auto;font-family:'Cinzel',serif;font-weight:700;font-size:16px;color:var(--ink);white-space:nowrap;padding-left:10px}
 .sg-src .sg-n.neg{color:var(--war-deep)}
 .sg-src .sg-main{flex:1;min-width:0}
 
@@ -196,7 +195,7 @@ body{
   background:radial-gradient(circle at 40% 35%,#fff5d8,#f0c869 60%,#d9a441);
   box-shadow:0 0 8px rgba(255,225,150,.9);transform:translate(-50%,-50%);
   transition:left .25s linear;z-index:2}
-.season-band .yr{font-family:'Cinzel',serif;font-weight:600;font-size:14px;
+.season-band .yr{font-family:'Cinzel',serif;font-weight:600;font-size:14.5px;
   color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);z-index:3;letter-spacing:.5px;
   position:relative;pointer-events:none}
 .clock-controls{display:flex;align-items:center;gap:7px;padding:0}
@@ -248,7 +247,7 @@ body{
 button{font-family:'Alegreya',serif;cursor:pointer}
 .btn{padding:7px 15px;border-radius:5px;border:1.5px solid var(--panel-line);
   background:linear-gradient(180deg,var(--tan-lit),var(--tan));color:var(--ink);
-  font-weight:500;font-size:14px;transition:all .12s;box-shadow:0 2px 4px var(--shadow)}
+  font-weight:500;font-size:14.5px;transition:all .12s;box-shadow:0 2px 4px var(--shadow)}
 .btn:hover{background:var(--tan-lit);transform:translateY(-1px)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
@@ -271,9 +270,9 @@ button{font-family:'Alegreya',serif;cursor:pointer}
 #drawer.open{transform:translateX(0)}
 .drawer-head{padding:16px 20px 12px;border-bottom:2px solid var(--panel-line);
   background:linear-gradient(180deg,var(--lapis),var(--lapis-deep));position:relative}
-.drawer-head h2{font-family:'Cinzel',serif;font-weight:700;font-size:23px;margin:0;
+.drawer-head h2{font-family:'Cinzel',serif;font-weight:700;font-size:24px;margin:0;
   color:var(--gold-lit);text-shadow:0 1px 2px #000;letter-spacing:.5px}
-.drawer-head .tag{font-family:'Spectral SC',serif;font-size:12px;letter-spacing:1.5px;
+.drawer-head .tag{font-family:'Spectral SC',serif;font-size:12.5px;letter-spacing:1.5px;
   color:var(--river-lit);margin-top:2px}
 .drawer-body{flex:1;overflow-y:auto;padding:16px 20px 30px}
 .drawer-body::-webkit-scrollbar{width:7px}
@@ -282,24 +281,18 @@ button{font-family:'Alegreya',serif;cursor:pointer}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .stat-grid.city .stat:last-child:nth-child(odd){grid-column:1 / -1}
 .mil-stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mil-stat .btn{flex:none}
 .stat{background:rgba(255,250,235,.5);border:1px solid var(--panel-line);border-radius:5px;
   padding:8px 11px}
-.stat .k{font-family:'Spectral SC',serif;font-size:10.5px;letter-spacing:1px;color:var(--ink-soft);
+.stat .k{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;color:var(--ink-soft);
   text-transform:uppercase}
 .stat .v{font-family:'Cinzel',serif;font-weight:600;font-size:19px;color:var(--ink);margin-top:1px}
-.stat .v small{font-size:12px;font-weight:400;color:var(--ink-soft)}
+.stat .v small{font-size:12.5px;font-weight:400;color:var(--ink-soft)}
 
-.siege-panel{background:linear-gradient(180deg,rgba(176,71,43,.16),rgba(176,71,43,.09));
-  border:1.5px solid var(--war);border-left-width:5px;border-radius:6px;padding:12px 14px;margin-bottom:16px}
-.siege-title{font-family:'Cinzel',serif;font-weight:700;font-size:15px;color:var(--war-deep);margin-bottom:6px}
-.siege-who,.siege-grain{font-size:13.5px;color:var(--ink);line-height:1.45;margin:4px 0}
-.siege-acts{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 
-.sect{margin:18px 0 8px;font-family:'Cinzel',serif;font-weight:600;font-size:15px;
+.sect{margin:18px 0 8px;font-family:'Cinzel',serif;font-weight:600;font-size:16px;
   color:var(--ink);border-bottom:1.5px solid var(--panel-line);padding-bottom:4px;
   display:flex;align-items:center;gap:8px}
-.sect .em{font-size:13px;font-weight:400;font-family:'Alegreya',serif;font-style:italic;
+.sect .em{font-size:13.5px;font-weight:400;font-family:'Alegreya',serif;font-style:italic;
   color:var(--ink-soft);margin-left:auto}
 /* "You already have an order in" callout — work paid for that resolves next spring.
    Deliberately louder than .mini-note so a standing order isn't forgotten and paid twice. */
@@ -311,7 +304,7 @@ button{font-family:'Alegreya',serif;cursor:pointer}
   text-transform:uppercase;color:var(--gold-deep);flex:none;padding-top:2px;white-space:nowrap}
 .pending-note b{color:var(--ink);font-weight:600}
 /* how this army's combat strength was reckoned — sits under the strength boxes */
-.cf-why{font-family:'Alegreya',serif;font-style:italic;font-size:12.5px;color:var(--ink-soft);
+.cf-why{font-family:'Alegreya',serif;font-style:italic;font-size:14.5px;color:var(--ink-soft);
   line-height:1.5;margin:7px 0 2px}
 .cf-why b{color:var(--ink);font-style:normal;font-weight:600}
 /* trade-route blocks in the compose dialog: the optional desert crossing and the free sea lane */
@@ -320,18 +313,21 @@ button{font-family:'Alegreya',serif;cursor:pointer}
 .route-note.sea{background:rgba(42,90,150,.10);border:1px solid rgba(42,90,150,.32);border-left:3px solid var(--lapis)}
 .route-note label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:600}
 .route-note label input{margin-top:2px;flex:none}
-.route-note .rn-sub{margin-top:5px;font-size:12px;color:var(--ink-soft);line-height:1.45}
+.route-note .rn-sub{margin-top:5px;font-size:12.5px;color:var(--ink-soft);line-height:1.45}
 .works-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.works-row .btn{flex:1 1 100%}
 
 /* city drawer tabs (player city) */
 
 .field-row{display:flex;align-items:center;gap:10px;margin:9px 0}
-.field-row label{font-size:14px;flex:1}
-.field-row .hint{font-size:12px;color:var(--ink-soft);font-style:italic}
-input[type=number]{width:64px;font-family:'JetBrains Mono',monospace;font-size:14px;
+.field-row label{font-size:14.5px;flex:1}
+.field-row .hint{font-size:12.5px;color:var(--ink-soft);font-style:italic}
+input[type=number]{width:64px;font-family:'JetBrains Mono',monospace;font-size:14.5px;
   padding:5px 7px;border:1.5px solid var(--panel-line);border-radius:4px;background:#fffaef;color:var(--ink)}
 input[type=range]{flex:1;accent-color:var(--lapis-lit)}
-.mini-note{font-size:14px;color:var(--ink-soft);font-style:italic;line-height:1.45;margin:6px 0}
+.mini-note{font-size:14.5px;color:var(--ink-soft);font-style:italic;line-height:1.45;margin:6px 0}
+/* The main text of a decision dialog: one size everywhere, a step up from panel notes. */
+.mini-note.dlg-lead{font-size:16px;line-height:1.6}
 
 .res-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
 .res-pick{display:flex;align-items:center;gap:6px;background:rgba(255,250,235,.5);
@@ -342,11 +338,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .trib-pick label{cursor:pointer}
 .trib-pick:hover{border-color:var(--gold)}
 .trib-pick.on{background:linear-gradient(180deg,var(--gold-lit),var(--gold));border-color:var(--gold-deep)}
-.res-pick label{flex:1;font-size:13px}
+.res-pick label{flex:1;font-size:13.5px}
 .res-pick input{width:52px;padding:3px 5px}
-.tc-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tc-cols{display:grid;grid-template-columns:repeat(2,minmax(240px,1fr));gap:14px}   /* room for "Horse & Chariot (0)" on one line */
+.tc-cols .res-pick label{white-space:nowrap}
 .tc-head{font-family:'Spectral SC',serif;font-size:11px;letter-spacing:1px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:5px}
-.res-pick .stock{color:var(--ink-soft);font-weight:600;font-size:11px;opacity:.85}
+.res-pick .stock{color:var(--ink-soft);font-weight:400}
 
 .chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:10px;
   font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
@@ -358,14 +355,14 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .unit-row{display:flex;align-items:center;gap:10px;background:rgba(255,250,235,.55);
   border:1px solid var(--panel-line);border-radius:6px;padding:9px 12px;margin:7px 0}
 .unit-badge{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;
-  font-family:'Cinzel',serif;font-weight:700;font-size:14px;color:#fff;flex:none}
+  font-family:'Cinzel',serif;font-weight:700;font-size:14.5px;color:#fff;flex:none}
 .unit-badge.militia{background:linear-gradient(180deg,#8a6d42,#6a5232)}
 .unit-badge.guards{background:linear-gradient(180deg,var(--lapis-lit),var(--lapis))}
 .unit-badge.nomads{background:linear-gradient(180deg,var(--field-lit),var(--field))}
 .unit-badge.hcs{background:linear-gradient(180deg,var(--gold-lit),var(--gold));color:#2a1c06}
 .unit-row .un{flex:1}
-.unit-row .un .nm{font-family:'Cinzel',serif;font-weight:600;font-size:14px}
-.unit-row .un .ds{font-size:11.5px;color:var(--ink-soft);font-style:italic}
+.unit-row .un .nm{font-family:'Cinzel',serif;font-weight:600;font-size:14.5px}
+.unit-row .un .ds{font-size:11px;color:var(--ink-soft);font-style:italic}
 .split-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13.5px}
 .split-row label{flex:1}
 .split-row .rng{display:flex;align-items:center;gap:8px;flex:1}
@@ -379,7 +376,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 #toast{position:absolute;left:calc(var(--chron-w) + 20px);top:calc(var(--topbar-h) + 20px);
   z-index:60;background:linear-gradient(180deg,var(--war),var(--war-deep));
   border:2px solid var(--gold-deep);border-radius:8px;padding:15px 24px;
-  max-width:460px;font-family:'Cinzel',serif;font-weight:600;font-size:16.5px;
+  max-width:460px;font-family:'Cinzel',serif;font-weight:600;font-size:16px;
   letter-spacing:.3px;line-height:1.35;color:var(--gold-lit);text-shadow:0 1px 2px #000;
   box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(240,200,105,.22);
   opacity:0;pointer-events:none;transform:translateX(-10px) scale(.99);
@@ -394,7 +391,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   padding:20px 20px 20px calc(var(--chron-w) + 20px)}
 #modal-veil.open{display:flex}
 #modal-veil.centered{align-items:center;justify-content:center;padding:20px}
-.army-tag-line{font-family:'Alegreya',serif;font-style:italic;color:var(--war-deep);font-size:13px;margin-bottom:8px;font-weight:600}
+.army-tag-line{font-family:'Alegreya',serif;font-style:italic;color:var(--war-deep);font-size:13.5px;margin-bottom:8px;font-weight:600}
 .modal{background:linear-gradient(160deg,var(--parch),var(--clay));border:2px solid var(--gold-deep);
   border-radius:10px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);
   overflow:hidden;animation:modalIn .3s cubic-bezier(.2,.9,.3,1.2)}
@@ -402,11 +399,11 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .modal.dragging-enabled{position:absolute;margin:0;animation:none}
 @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:none}}
 .modal-head{padding:15px 22px;background:linear-gradient(180deg,var(--lapis),var(--lapis-deep));
-  font-family:'Cinzel',serif;font-weight:700;font-size:20px;color:var(--gold-lit);
+  font-family:'Cinzel',serif;font-weight:700;font-size:19px;color:var(--gold-lit);
   text-shadow:0 1px 2px #000;cursor:grab;user-select:none;position:relative;padding-right:44px}
 .modal-head:active{cursor:grabbing}
 .modal-head::after{content:"⠿";position:absolute;right:18px;top:50%;transform:translateY(-50%);
-  font-size:18px;color:var(--gold-lit);opacity:.5;letter-spacing:-2px}
+  font-size:19px;color:var(--gold-lit);opacity:.5;letter-spacing:-2px}
 .modal-head.war{background:linear-gradient(180deg,var(--war),var(--war-deep))}
 .modal-head.good{background:linear-gradient(180deg,var(--field-lit),var(--field-dark))}
 /* flex:1 + min-width:0 — next to a portrait the body is a flex item in .modal-main, and without
@@ -421,7 +418,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
    The footer is always there, so a result appearing never resizes the box. */
 .modal-footrow{display:flex;align-items:center;gap:14px;padding:12px 22px;border-top:1.5px solid var(--panel-line)}
 .modal-msg{display:none}
-.modal-msg.on{display:block;flex:1 1 auto;min-width:0;font-family:'Alegreya',serif;font-size:14px;font-style:italic;
+.modal-msg.on{display:block;flex:1 1 auto;min-width:0;font-family:'Alegreya',serif;font-size:14.5px;font-style:italic;
   line-height:1.35;color:var(--ink-soft)}
 .modal-msg.ok{color:var(--field-dark)}
 .modal-msg.warn{color:var(--gold-deep)}
@@ -430,10 +427,10 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 /* live notes under a slider keep two lines of room, so sliding never shifts the box */
 .note2{min-height:2.9em}
 /* work already paid for, named in its section heading */
-.sect .sect-pend{font-family:'Spectral SC',serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
+.sect .sect-pend{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;
   color:var(--gold-deep);background:rgba(198,150,40,.15);border:1px solid rgba(166,120,24,.42);border-radius:3px;padding:1px 6px}
 /* a slider that repeats every spring and costs nothing to move (no button) */
-.sect .sect-order{font-family:'Spectral SC',serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
+.sect .sect-order{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;
   color:var(--lapis-deep);background:rgba(52,92,150,.12);border:1px solid rgba(52,92,150,.38);border-radius:3px;padding:1px 6px}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;margin-left:auto}
 /* Safari before 14.1 ignores `gap` in flexbox, which bunches the footer buttons together.
@@ -442,8 +439,11 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .modal-foot > *+ *{margin-left:0}
 @supports not (gap:10px){ .modal-foot > *+*{margin-left:10px} }
 .modal-main{display:flex;align-items:stretch}
-.modal-portrait{flex:0 0 160px;display:none;overflow:hidden;border-right:2px solid var(--gold-deep);background:rgba(42,31,18,.22)}
-.modal-portrait img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.modal-portrait{flex:0 0 160px;display:none;overflow:hidden;border-right:2px solid var(--gold-deep);background:transparent}
+/* The portrait is shown whole, at its own shape, at the top of its column: the name is part of
+   the picture, so stretching it to a tall dialog's height used to crop the name off. */
+.modal-portrait img{width:100%;height:auto;display:block}
+.modal-portrait .stance-badge{margin:8px 10px}
 /* Shrink-wrap the dialog to its content (portrait + text, 440 to 700px) so a lone Close button
    sits at the box's right edge, not far off on its own. This used width:fit-content, which
    Chrome honours on a flex item but Safari does not reliably: Safari kept the box at full
@@ -452,34 +452,35 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .modal.has-portrait{max-width:700px;width:auto;min-width:440px;flex:0 1 auto}
 /* the city panels (irrigation, military, improvements) get a little more room */
 .modal.has-portrait.city-panel{min-width:min(680px,100%)}
+.modal.has-portrait.trade-panel{max-width:min(820px,100%)}
 /* Standings needs room for eleven rows of point breakdowns — wider than the guide's 700px */
 .modal.has-portrait .modal-portrait{display:block}
 .battle-line{padding:5px 0;border-bottom:1px dotted var(--panel-line)}
 .battle-vs{display:flex;justify-content:space-around;align-items:center;gap:18px;margin:14px 0;text-align:center}
 .battle-vs .side{flex:1;padding:0 6px}
 .battle-vs .cf{display:flex;flex-direction:column;align-items:center;gap:1px}
-.battle-vs .cf-label{font-family:'Spectral SC',serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
-.battle-vs .cf-num{font-family:'Cinzel',serif;font-size:23px;font-weight:700;line-height:1.05}
-.battle-vs .nm{font-family:'Spectral SC',serif;font-size:12px;letter-spacing:1px;color:var(--ink-soft)}
-.battle-vs .x{font-family:'Cinzel',serif;font-size:20px;color:var(--war);padding:0 6px;flex:0 0 auto}
+.battle-vs .cf-label{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.battle-vs .cf-num{font-family:'Cinzel',serif;font-size:24px;font-weight:700;line-height:1.05}
+.battle-vs .nm{font-family:'Spectral SC',serif;font-size:12.5px;letter-spacing:1px;color:var(--ink-soft)}
+.battle-vs .x{font-family:'Cinzel',serif;font-size:19px;color:var(--war);padding:0 6px;flex:0 0 auto}
 /* trade offer modal */
 .modal-head.trade{background:linear-gradient(180deg,var(--lapis-lit),var(--lapis-deep))}
 .trade-offer{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:6px 0 14px}
 .trade-side{flex:1;text-align:center}
-.trade-side .tl{font-family:'Spectral SC',serif;font-size:10.5px;letter-spacing:1.5px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:5px}
-.trade-side .tv{font-family:'Cinzel',serif;font-weight:600;font-size:18px;padding:8px 6px;border-radius:6px}
+.trade-side .tl{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1.5px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:5px}
+.trade-side .tv{font-family:'Cinzel',serif;font-weight:600;font-size:19px;padding:8px 6px;border-radius:6px}
 .trade-side .tv.gain{background:rgba(107,122,58,.16);color:var(--field-dark);border:1px solid var(--field)}
 .trade-side .tv.cost{background:rgba(176,71,43,.12);color:var(--war-deep);border:1px solid var(--war)}
 .trade-arrow{font-size:24px;color:var(--lapis-lit);flex:none}
 .trade-note{font-size:13.5px;color:var(--ink-soft);font-style:italic;text-align:center;line-height:1.45;margin:4px 0}
 .counter-box{margin-top:14px;padding-top:12px;border-top:1.5px solid var(--panel-line)}
-.counter-head{font-family:'Cinzel',serif;font-weight:600;font-size:14px;margin-bottom:8px}
+.counter-head{font-family:'Cinzel',serif;font-weight:600;font-size:14.5px;margin-bottom:8px}
 .counter-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .counter-cols .tl{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;color:var(--ink-soft);margin-bottom:5px}
 .counter-row{display:flex;align-items:center;gap:6px;margin:5px 0}
 .counter-row .sym{width:17px;height:17px;flex:none}
-.counter-row .cn{flex:1;font-size:13px}
-.counter-row input{width:56px;padding:4px 6px;border:1.5px solid var(--panel-line);border-radius:4px;background:#fffaef;font-family:'JetBrains Mono',monospace;font-size:13px}
+.counter-row .cn{flex:1;font-size:13.5px}
+.counter-row input{width:56px;padding:4px 6px;border:1.5px solid var(--panel-line);border-radius:4px;background:#fffaef;font-family:'JetBrains Mono',monospace;font-size:13.5px}
 /* standings table: scores only */
 /* scoring rules, drawn like the suggestion blocks above them */
 .st-count .sg-ct{display:flex;align-items:center;gap:7px}
@@ -492,24 +493,24 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .st-table .num{width:76px;text-align:center}
 .st-table td{font-family:'JetBrains Mono',monospace;text-align:center;padding:5px 6px;border-bottom:1px solid rgba(138,109,66,.25);white-space:nowrap}
 .st-table .st-rank{font-family:'Cinzel',serif;font-weight:700;color:var(--ink-soft);text-align:center;width:22px;padding-left:2px;padding-right:2px}
-.st-table .st-name{font-family:'Cinzel',serif;font-weight:600;font-size:14px;text-align:left;width:100%}
-.st-table td.st-total{font-family:'Cinzel',serif;font-weight:700;font-size:15px}
+.st-table .st-name{font-family:'Cinzel',serif;font-weight:600;font-size:14.5px;text-align:left;width:100%}
+.st-table td.st-total{font-family:'Cinzel',serif;font-weight:700;font-size:16px}
 .st-table .st-mvcol{width:34px;text-align:left}
 .st-table tr.me td{background:rgba(217,164,65,.18)}
 .st-table tr.me .st-rank,.st-table tr.me .st-total{color:var(--gold-deep)}
 .st-pen{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;color:var(--war-deep)}
-.st-mv{font-family:'JetBrains Mono',monospace;font-size:11.5px;display:inline-block;min-width:24px;text-align:left}
+.st-mv{font-family:'JetBrains Mono',monospace;font-size:11px;display:inline-block;min-width:24px;text-align:left}
 .st-mv.up{color:var(--field-dark)} .st-mv.down{color:var(--war-deep)} .st-mv.flat{color:var(--ink-soft);opacity:.6}
 /* "YOU" tag beside the player's name in the Standings table */
-.you-tag{font-family:'Spectral SC',serif;font-size:9px;letter-spacing:1px;background:var(--gold);
+.you-tag{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;background:var(--gold);
   color:#2a1c06;padding:1px 6px;border-radius:8px}
-.st-tag{font-family:'Spectral SC',serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:600;
+.st-tag{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;
   border-radius:3px;padding:1px 5px;vertical-align:2px;margin-left:4px;border:1px solid}
 .st-tag.war{color:var(--war-deep);background:rgba(150,60,45,.13);border-color:rgba(150,60,45,.45)}
 .st-tag.hostile{color:var(--gold-deep);background:rgba(198,150,40,.13);border-color:rgba(166,120,24,.45)}
 .st-tag.friend{color:var(--field-dark);background:rgba(122,150,74,.15);border-color:rgba(90,120,50,.45)}
 .st-tag.mine{color:var(--lapis-deep);background:rgba(52,92,150,.12);border-color:rgba(52,92,150,.4)}
-.ny-herald{font-family:'Alegreya',serif;font-size:14px;color:var(--ink);line-height:1.6;margin:6px 0 0}
+.ny-herald{font-family:'Alegreya',serif;font-size:14.5px;color:var(--ink);line-height:1.6;margin:6px 0 0}
 .intel-dossier{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
 /* stance badge beneath the dossier portrait — same palette as the map bars */
 .intel-side{flex:none;display:flex;flex-direction:column;gap:4px;align-items:stretch}
@@ -521,11 +522,11 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .stance-badge.s-neutral{background:var(--stance-neutral);color:#2a1c0c}
 .stance-badge.s-hostile{background:var(--stance-hostile);color:#2a1c0c}
 .stance-badge.s-war{background:var(--stance-war)}
-.intel-portrait{flex:none;width:76px;height:76px;border-radius:6px;object-fit:cover;border:2px solid var(--gold-deep);background:rgba(42,31,18,.18)}
+.intel-portrait{flex:none;width:76px;height:auto;border-radius:6px;   /* shown whole, name included */border:2px solid var(--gold-deep);background:rgba(42,31,18,.18)}
 .intel-text{flex:1;min-width:0}
 .intel-head{font-family:'Cinzel',serif;font-weight:600;font-size:13.5px;color:var(--ink);margin-bottom:3px}
 .intel-text .mini-note{margin:2px 0}
-.intel-para{margin:4px 0 0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.intel-para{margin:4px 0 0;font-size:14.5px;color:var(--ink-soft);font-style:italic;line-height:1.45}
 .intel-para b{color:var(--ink);font-weight:600}
 
 /* ---- New Year review modal ----
@@ -563,12 +564,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 #splash{overflow-y:auto}
 #resumeBox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-8px 0 20px}
 #resumeBox.hidden{display:none}
-.resume-note{color:var(--tan-lit);font-size:14px;font-style:italic;opacity:.9}
-.resume-or{font-family:'Spectral SC',serif;font-size:12px;letter-spacing:3px;color:var(--river-lit);text-transform:uppercase}
+.resume-note{color:var(--tan-lit);font-size:14.5px;font-style:italic;opacity:.9}
+.resume-or{font-family:'Spectral SC',serif;font-size:12.5px;letter-spacing:3px;color:var(--river-lit);text-transform:uppercase}
 #splash .byline{margin:12px 0 0}
 #rolePicker{display:flex;flex-direction:column;gap:13px;margin:2px 0 6px;max-width:780px;width:100%}
 .pgroup{display:flex;flex-direction:column;gap:6px}
-.pglabel{font-family:'Spectral SC',serif;font-size:12px;letter-spacing:3px;color:var(--river-lit);opacity:.9}
+.pglabel{font-family:'Spectral SC',serif;font-size:12.5px;letter-spacing:3px;color:var(--river-lit);opacity:.9}
 .ptiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .ptile{width:80px;cursor:pointer;border:2px solid transparent;border-radius:9px;padding:5px 4px 6px;
   background:rgba(18,54,92,.45);transition:transform .13s,background .13s,border-color .13s,box-shadow .13s;
@@ -579,26 +580,27 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   border:1px solid rgba(0,0,0,.35);background:var(--lapis-deep);display:block}
 .ptile .mono{display:none;width:60px;height:60px;border-radius:7px;
   background:linear-gradient(160deg,var(--lapis-lit),var(--lapis-deep));color:var(--gold-lit);
-  font-family:'Cinzel',serif;font-size:26px;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:24px;align-items:center;justify-content:center;
   border:1px solid rgba(0,0,0,.35)}
 .ptile.noart .pface{display:none}
 .ptile.noart .mono{display:flex}
-.ptile .pname{font-family:'Cinzel',serif;font-size:12px;color:var(--tan-lit);text-align:center;line-height:1.1}
+.ptile .pname{font-family:'Cinzel',serif;font-size:12.5px;color:var(--tan-lit);text-align:center;line-height:1.1}
 .ptile.sel .pname{color:var(--gold-lit)}
 #roleFlavor{max-width:580px;min-height:66px;margin:2px 0 18px;display:flex;flex-direction:column;justify-content:center}
-#roleFlavor .rf-line{color:var(--tan-lit);font-size:15.5px;line-height:1.5;font-style:italic;margin:0 0 6px}
-#roleFlavor .rf-note{color:var(--river-lit);font-size:13px;line-height:1.45;margin:0;opacity:.85}
+#roleFlavor .rf-line{color:var(--tan-lit);font-size:16px;line-height:1.5;font-style:italic;margin:0 0 6px}
+#roleFlavor .rf-note{color:var(--river-lit);font-size:13.5px;line-height:1.45;margin:0;opacity:.85}
 .hidden{display:none!important}
 
 @media (max-width:760px){
   .modal-footrow{flex-wrap:wrap}
   .modal-msg.on{flex-basis:100%}
+  .tc-cols{grid-template-columns:1fr}
   :root{--rail-w:0px}
   :root{--chron-w:0px}
   #chronbar{display:none}
   #toast{left:20px}
   #topbar{height:auto;flex-wrap:wrap;padding:6px 10px;gap:6px;position:absolute}
-  .crest{font-size:15px;margin-right:8px}
+  .crest{font-size:16px;margin-right:8px}
   .hud-spacer{display:none}
   .clock-cluster{order:3;width:100%;justify-content:flex-start}
   .season-band{flex:1;width:auto;min-width:130px}
@@ -639,7 +641,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
       </div>
     </div>
     <div class="hud-spacer"></div>
-    <div class="playing-as"><span class="pl">Your Role:</span><span class="pn" id="playingName">Babylon</span></div>
+    <button class="vp-badge role-badge" id="roleBtn" title="Open your city"><div class="l">YOUR<br>ROLE</div><div class="n" id="playingName">Babylon</div></button>
     <button class="vp-badge" id="vpBadge" title="View standings"><div><div class="n" id="vpNum">0</div></div><div class="l">VICTORY<br>POINTS</div></button>
     <button class="vp-badge guide-badge" id="guideBtn" title="Strategy guide for your role"><svg class="guide-ico" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M6 15h10a3 3 0 0 1 3 3 3 3 0 0 1-3 3H7a2 2 0 0 1-2-2v-3a1 1 0 0 0 1-1z" opacity="0.55"/><rect x="8" y="6.5" width="7" height="1.5" rx="0.75"/><rect x="8" y="9.5" width="7" height="1.5" rx="0.75"/></svg><div class="l">STRATEGY<br>GUIDE</div></button>
     <div class="crest">The Waters of Babylon</div>
@@ -662,7 +664,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
     <div class="modal">
       <div class="modal-head" id="modalHead">Report</div>
       <div class="modal-main">
-        <div class="modal-portrait" id="modalPortrait"><img id="modalPortraitImg" alt=""></div>
+        <div class="modal-portrait" id="modalPortrait"><img id="modalPortraitImg" alt=""><div class="stance-badge" id="modalStance" style="display:none"></div></div>
         <div class="modal-body" id="modalBody"></div>
       </div>
       <div class="modal-footrow">
@@ -956,6 +958,20 @@ function plGrammar(msg){
   }
   return msg;
 }
+// Dialog text gets the same plural-people grammar as the Chronicle. Only sentence holders are
+// touched (paragraphs, notes, list items, the siege title), never tables, headings or anything
+// with a control inside, so a table cell never gains a lowercase "the".
+const PL_SENT_SEL="p,.mini-note,.note2,li,.army-tag-line,.reach-note";
+function plGrammarDOM(root){
+  if(!root||!root.querySelectorAll) return;
+  root.querySelectorAll(PL_SENT_SEL).forEach(el=>{
+    if(el.querySelector("button,input,select,textarea,a,p,li,.mini-note,.note2")) return;
+    const h=el.innerHTML, g=plGrammar(h); if(g!==h) el.innerHTML=g; });
+  // Button labels too ("Send a Gift to the Kassites"); text only, so handlers stay put.
+  root.querySelectorAll("button").forEach(btn=>{
+    if(btn.children.length) return;
+    const t=btn.textContent, g=plGrammar(t); if(g!==t) btn.textContent=g; });
+}
 function logEvent(msg,cls,actions){
   msg=plGrammar(msg);
   const e={msg,cls:cls||"",when:dateLabel(),actions:actions||null,id:"e"+Math.random().toString(36).slice(2,8)};
@@ -1151,7 +1167,7 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome){
       queueDecision(()=>{
         showModal(`${defR.name} Falls Back Behind the Walls`, true,
           `<p>${defR.name} will not meet your <b>${attMP} MP</b> in the open with only <b>${defMP}</b>. They have shut the gates of <b>${CITIES[cid].name}</b> and wait behind the walls.</p>
-           <p class="mini-note">There is no battle to fight. Your army now besieges the city: it must be starved out, or offered terms. Each year it holds out costs them 10 grain a head.</p>`,
+           <p class="mini-note">There is no battle to fight. Your army now besieges the city: it must be starved out, or offered terms. Each year it holds out costs them 10 Grain a head.</p>`,
           [{label:"Hold the Siege",fn:closeModal}]);
         setModalPortrait(defR.id);
       });
@@ -1348,12 +1364,12 @@ function confirmPlayerRevolt(masterId){
   const wallLine = me.walls
     ? `<p class="mini-note">Your walls stand, so a defeat in the field would put you under siege rather than end you outright.</p>`
     : canWall
-      ? `<p class="mini-note">Your walls lie thrown down. You hold <b>${Math.floor(me.res.grain)}</b> grain and may raise them as you rise, for <b>${cost}</b>.</p>`
-      : `<p class="mini-note"><b>Your walls lie thrown down and you cannot afford to raise them</b> (${cost} grain needed, you hold ${Math.floor(me.res.grain||0)}). Beaten in the field, ${me.name} would fall at once — there would be no siege.</p>`;
+      ? `<p class="mini-note">Your walls lie thrown down. You hold <b>${Math.floor(me.res.grain)}</b> Grain and may raise them as you rise, for <b>${cost}</b>.</p>`
+      : `<p class="mini-note"><b>Your walls lie thrown down and you cannot afford to raise them</b> (${cost} Grain needed, you hold ${Math.floor(me.res.grain||0)}). Beaten in the field, ${me.name} would fall at once — there would be no siege.</p>`;
   const acts=[{label:"Not Yet",fn:closeModal}];
   acts.unshift({label:"Raise the Standard",cls:"war",fn:()=>{ closeModal(); doPlayerRevolt(masterId,false); }});
   if(canWall) acts.unshift({label:`Rise, and Raise the Walls (${cost} Grain)`,cls:"war",fn:()=>{ closeModal(); doPlayerRevolt(masterId,true); }});
-  showModal(`Rise Against ${master.name}?`, true,
+  showModal(`Rise Against ${master.name}`, true,
     `<p>To throw off ${master.name} is to be at open war with them from this hour. ${garLine}</p>${wallLine}
      <p class="mini-note">Your fields would count for ${me.name} again, and the ${10} victory points lost in your defeat would be restored.</p>`,
     acts);
@@ -1448,7 +1464,7 @@ function conquerCity(victorId,cid){
   const loot={};
   for(const k of RES_KEYS){ const take=Math.floor(def.res[k]/2); def.res[k]-=take; loot[k]=take; }
   let templeNote="";
-  if(def.temple){ def.temple=false; loot.gold=(loot.gold||0)+12; loot.lapis=(loot.lapis||0)+12; templeNote=" Its temple is stripped of 12 gold and 12 lapis."; }
+  if(def.temple){ def.temple=false; loot.gold=(loot.gold||0)+12; loot.lapis=(loot.lapis||0)+12; templeNote=" Its temple is stripped of 12 Gold and 12 Lapis."; }
   // Divide by men present. Floor each share, then hand the remainder to the city's new holder so
   // nothing evaporates in the rounding.
   const partners=Object.keys(share.by);
@@ -1677,19 +1693,19 @@ function confirmSuePeace(cid){
   const besieging=besiegersOf(P().city).some(a=>a.owner===cid);
   const purse = GIFT_KEYS.reduce((n,k)=>n+Math.floor(P().res[k]||0),0);
   const lead = besieging
-    ? `You would send envoys out through the siege lines to ${r.name}, asking that they strike their camp and lay down arms. They may accept — or, believing ${P().name} close to breaking, spurn your outstretched hand.`
-    : `You would send envoys to ${r.name} to lay down arms. They may accept — or, sensing ${P().name} weak, spurn your outstretched hand.`;
+    ? `You would send envoys out through the siege lines to ${r.name}, asking that they strike their camp and lay down arms. They may accept — or, believing your city close to breaking, spurn your outstretched hand.`
+    : `You would send envoys to ${r.name} to lay down arms. They may accept — or, sensing you weak, spurn your outstretched hand.`;
   // Silver sweetens the offer. It only changes hands if they ACCEPT — envoys turned away bring
   // the treasure home again — so the gamble is whether peace is worth the price, not whether the
   // payment is wasted. A court that already has no reason to refuse takes the silver gladly.
   // Same three goods, same rows and validation as Send a Gift, so the two dialogs read alike.
   const rows = treasureSliders("peace",P()).html;
   const purseLine = purse>0
-    ? `<div class="mini-note" style="font-size:15px;line-height:1.6">Treasure has turned harder hearts than theirs. You may send a purse with your envoys — <b>it is paid only if they accept</b>, and the richer the offering, the harder it is to refuse.</div>
-       ${rows}`
-    : `<div class="mini-note" style="font-size:15px;line-height:1.6">Your treasury is empty — you have nothing to send with them but words.</div>`;
-  showModal(`Sue for Peace with ${r.name}?`, false,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">${lead}</div>${purseLine}`,
+    ? ` Treasure has turned harder hearts than theirs, so you may send a purse with your envoys: <b>it is paid only if they accept</b>, and the richer the offering, the harder it is to refuse.`
+    : ` Your treasury is empty, so you have nothing to send with them but words.`;
+  // One paragraph, then the purse sliders.
+  showModal(`Sue for Peace with ${r.name}`, false,
+    `<div class="mini-note dlg-lead">${lead}${purseLine}</div>${purse>0?rows:""}`,
     [{label:"Offer Peace", cls:"lapis", fn:()=>{
         // Gather and validate the purse exactly as the gift dialog does.
         const bundle={};
@@ -1747,8 +1763,8 @@ function confirmSally(cid){
   const theirForce=bs.reduce((s,a)=>s+mpCount(a),0);
   const theirHC=bs.reduce((s,a)=>s+Math.floor(a.hcs),0);
   const names=joinNames([...new Set(bs.map(a=>S.roles[a.owner].name))]);
-  showModal(`Open the Gates of ${r.name}?`, true,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">Every soldier within the walls — <b>${myForce} MP</b>${myHC?` and <b>${myHC}</b> chariot${myHC>1?"s":""}`:""} — would sally out against the siege lines of <b>${names}</b>, <b>${theirForce} MP</b>${theirHC?` and ${theirHC} chariot${theirHC>1?"s":""}`:""} strong.
+  showModal(`Open the Gates of ${r.name}`, true,
+    `<div class="mini-note dlg-lead">Every soldier within the walls — <b>${myForce} MP</b>${myHC?` and <b>${myHC}</b> chariot${myHC>1?"s":""}`:""} — would sally out against the siege lines of <b>${names}</b>, <b>${theirForce} MP</b>${theirHC?` and ${theirHC} chariot${theirHC>1?"s":""}`:""} strong.
      <br><br>Your men fight on their own ground and take heart from it. But a sortie thrown back leaves the walls thinly held, and the siege goes on regardless.</div>`,
     [{label:"Open the Gates", cls:"war", fn:()=>{ closeModal(); setTimeout(()=>playerSally(cid),260); }},
      {label:"Cancel", fn:closeModal}]);
@@ -1955,7 +1971,7 @@ function showNomadRaidReport(attackerId, defR, outcome, need, roll, loot){
       <br><br>You hold the ground they camped on, which is worth nothing at all.`;
   }
   queueDecision(()=>{
-    showModal(title, !cls, `<div class="mini-note" style="font-size:15px;line-height:1.6">${body}</div>`,
+    showModal(title, !cls, `<div class="mini-note dlg-lead">${body}</div>`,
       [{label:"Close",cls:cls?"gold":"war",fn:closeModal}]);
     setModalPortrait(defR.id);
   });
@@ -1996,7 +2012,7 @@ function showCampRaidedReport(attackerId, defR, outcome, loot){
   }
   body+=`<br><br><span class="mini-note">With your warriors away, your camp had no one to defend it.</span>`;
   queueDecision(()=>{
-    showModal(title, war, `<div class="mini-note" style="font-size:15px;line-height:1.6">${body}</div>`,
+    showModal(title, war, `<div class="mini-note dlg-lead">${body}</div>`,
       [{label:"Close",cls:war?"war":"gold",fn:closeModal}]);
     setModalPortrait(attackerId);
   });
@@ -2014,7 +2030,7 @@ function showSiegeBeginsReport(cid, besiegerId){
   const gar=garrisonOf(cid), myMP=gar.reduce((s,a)=>s+mpCount(a),0);
   const daysGrain=r.pop>0?Math.floor((r.res.grain||0)/(r.pop*10)*360):9999;
   const holdOut = daysGrain>=720 ? "well over two years"
-                : daysGrain>=360 ? `about ${(daysGrain/360).toFixed(1)} years`
+                : daysGrain>=360 ? `about ${Math.round(daysGrain/30)} months`
                 : daysGrain>=60  ? `about ${Math.round(daysGrain/30)} months`
                 : daysGrain>=14  ? `only about ${Math.round(daysGrain/7)} weeks`
                 : "a matter of days";
@@ -2023,14 +2039,14 @@ function showSiegeBeginsReport(cid, besiegerId){
     : `<b>No soldiers</b> remain within the walls — there is no one to sally with.`;
   queueDecision(()=>{
     showModal(`${P().name} Is Besieged!`, true,
-      `<div class="mini-note" style="font-size:15px;line-height:1.6">
+      `<div class="mini-note dlg-lead">
         <b>${names}</b> have thrown a ring around ${P().name} with <b>${theirMP} MP</b>. Nothing enters and nothing leaves: no harvest reaches your storehouses while the siege holds, and any caravan you send must run their lines.
-        <br><br>Your granary holds <b>${Math.floor(r.res.grain||0)} grain</b> and empties as the days pass — the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves. ${garLine}
+        <br><br>Your granary holds <b>${Math.floor(r.res.grain||0)} Grain</b> and empties as the days pass — the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves. ${garLine}
         <br><br>${myMP>0
-          ? "Sally out, sue for peace, or endure and pray your grain outlasts their patience."
-          : "With no one to sally, your choices are terms or endurance — sue for peace, or pray your grain outlasts their patience."}
+          ? "Sally out, sue for peace, or endure and pray your Grain outlasts their patience."
+          : "With no one to sally, your choices are terms or endurance — sue for peace, or pray your Grain outlasts their patience."}
        </div>`,
-      [{label:"See to the Defence",cls:"war",fn:()=>{ closeModal(); S.selCity=S.playerId; renderDrawer(); }}]);
+      [{label:"See to the Defense",cls:"war",fn:()=>{ closeModal(); S.selCity=S.playerId; renderDrawer(); }}]);
     setModalPortrait(besiegerId);
   });
 }
@@ -2061,7 +2077,7 @@ function beginSiege(army,cid){
   if(army.besieging===cid) return; // already besieging — don't re-announce
   army.besieging=cid; army.mission=null; defR.underSiege=true;
   if(!hostile(army.owner,defR.id)){ if(isPlayer(army.owner))S.wars[defR.id]=true; else if(isPlayer(defR.id))S.wars[army.owner]=true; else { S.aiWars.push({a:army.owner,b:defR.id}); yrNote('war',army.owner,defR.id); } }
-  logEvent(`${S.roles[army.owner].name} lays siege to ${CITIES[cid].name}. The city will burn through 10 grain per head each year it holds out.`,"war");
+  logEvent(`${S.roles[army.owner].name} lays siege to ${CITIES[cid].name}. The city will burn through 10 Grain per head each year it holds out.`,"war");
   recallToDefend(defR.id);   // the besieged power pulls its field armies home to attempt relief (no-op for the player)
   if(isPlayer(defR.id)) showSiegeBeginsReport(cid, army.owner);
 }
@@ -2212,7 +2228,7 @@ function processYear(){
     const inc={}; if(r.prod)for(const k in r.prod)inc[k]=(inc[k]||0)+r.prod[k];
     const landIncome=(r.type==="city"||r.type==="mking"||(r.type==="nomad"&&r.civilized));
     if(landIncome){
-      if(r.cropsBurned){ r.cropsBurned=false; if(isPlayer(r.id))logEvent("Your fields were burned — no grain or silver taxes this year.","war"); }
+      if(r.cropsBurned){ r.cropsBurned=false; if(isPlayer(r.id))logEvent("Your fields were burned — no Grain or Silver taxes this year.","war"); }
       else { inc.silver=(inc.silver||0)+2*r.plots; inc.grain=(inc.grain||0)+2*r.plots; }
     }
     // Remember the year's output: tribute is levied on what a subject PRODUCES, not what it
@@ -2845,15 +2861,15 @@ function aiEvaluateTrade(id,give,get){
   if(margin>10) return {verdict:"refuse",why:"We are at war — send soldiers, not caravans."};
   if(inCoalitionAgainst(id,S.playerId)) return {verdict:"refuse",why:`${TheName(ai.name)} ${plName(ai.name)?"have":"has"} joined the league against you and will not trade.`};
   for(const k in get){ if(k==="hcs"){if(totalHCs(id)<get[k])return{verdict:"refuse",why:"They won't part with that many chariots."};}
-    else if((ai.res[k]||0)<get[k]) return {verdict:"refuse",why:`They won't part with that much ${(RES_LABEL[k]||k).toLowerCase()}.`}; }
+    else if((ai.res[k]||0)<get[k]) return {verdict:"refuse",why:`They won't part with that much ${(RES_LABEL[k]||k)}.`}; }
   // No price buys a city's last granary. Whatever the offer, they hold back enough grain to
   // sit out a siege — the alternative is being bought empty and then invested.
   if(get.grain>0){
     const spare=tradableStock(ai,"grain");
     if(get.grain>spare){
       const why = spare<=0
-        ? `${ai.name} will not sell grain at all — their granary is their life if they are besieged.`
-        : `${ai.name} will part with at most ${spare} grain; the rest is held back against a siege.`;
+        ? `${ai.name} will not sell Grain at all — their granary is their life if they are besieged.`
+        : `${ai.name} will part with at most ${spare} Grain; the rest is held back against a siege.`;
       return {verdict:"refuse",why};
     }
   }
@@ -2862,9 +2878,9 @@ function aiEvaluateTrade(id,give,get){
     // precious while they alone have them, and cheapen once the world is full of them. Their
     // own surplus still softens the price a little on top of that.
     const ask=Math.max(8, marketValue("hcs")*1.4 - Math.min(12, Math.floor(totalHCs(id))*0.5));
-    if(per<ask) return {verdict:"counter",why:`The nomads ${marketMood("hcs")==="plentiful"?"can spare chariots, but not for nothing":"prize their chariots"} — they want about ${Math.ceil(ask)} silver's worth each.`}; }
+    if(per<ask) return {verdict:"counter",why:`The nomads ${marketMood("hcs")==="plentiful"?"can spare chariots, but not for nothing":"prize their chariots"} — they want about ${Math.ceil(ask)} Silver's worth each.`}; }
   if(vIn>=vOut*margin) return {verdict:"accept"};
-  if(vIn>=vOut*margin*0.7){ const need=Math.ceil(vOut*margin-vIn); return {verdict:"counter",why:`Close — add about ${need} silver's worth to your side.`}; }
+  if(vIn>=vOut*margin*0.7){ const need=Math.ceil(vOut*margin-vIn); return {verdict:"counter",why:`Close — add about ${need} Silver's worth to your side.`}; }
   return {verdict:"refuse",why:"They scoff at the offer."};
 }
 function executeTrade(id,give,get,viaDesert){
@@ -2977,6 +2993,12 @@ function aidOdds(c,pl){
 function chanceWord(c){
   return c>=0.75?"almost certain" : c>=0.60?"likely" : c>=0.40?"an even chance" : c>=0.22?"doubtful" : "a slender hope";
 }
+// The greyed label for a friend you can't call on right now, saying what came of the last call.
+function aidWaitLabel(c){
+  if(c.marching) return titleCase(`Already Marching Against ${theName(S.roles[c.foe].name)}`);
+  const m=Math.max(1,Math.round(c.cd/30)), wait=`Ask Again in ${m} Month${m>1?"s":""}`;
+  return titleCase(c.refused ? `Refused Your Appeal · ${wait}` : c.answered ? `Answered Your Last Call · ${wait}` : `Petitioned Lately · ${wait}`);   // the last for saves made before outcomes were kept
+}
 function aidCandidates(foeId){
   const foes=playerFoes();
   if(!foes.length) return [];
@@ -2988,7 +3010,10 @@ function aidCandidates(foeId){
                chance:aidChance(f.id,foe),
                cd: f.lastAidCall ? Math.max(0, AID_COOLDOWN-(S.day-f.lastAidCall)) : 0,
                power:powerOf(f.id), mp:totalMPs(f.id),
-               already: hostile(f.id,foe) }));
+               already: hostile(f.id,foe),
+               // answered: they took up your call against this foe and are still fighting it
+               marching: f.lastAidAnswer===true && f.lastAidFoe===foe && hostile(f.id,foe),
+               refused: f.lastAidAnswer===false, answered: f.lastAidAnswer===true }));
 }
 // How likely a friend is to take up your quarrel. Friends have their own interests: they weigh
 // how warmly they regard you, whether they can actually win, whether they already have a war of
@@ -3012,7 +3037,7 @@ function callForAid(friendId, foeId){
   const foe0 = foeId || (bs[0]||{}).owner || playerFoes()[0];
   if(!foe0) return {answered:false, why:"You are at war with no one."};
   const foe=S.roles[foe0];
-  f.lastAidCall=S.day;
+  f.lastAidCall=S.day; f.lastAidFoe=foe0; f.lastAidAnswer=false;   // the outcome is shown on the button while they wait
   const chance=aidChance(friendId,foe0);
   if(rnd()>=chance){
     logEvent(`${f.name} hears your appeal but will not take up arms against ${foe.name}.`,"war");
@@ -3020,6 +3045,7 @@ function callForAid(friendId, foeId){
   }
   // They enter the war. Everything else follows from that: aiCommandArmies will march them at
   // the enemy, and `recallToDefend` will pull the besiegers home if their own city is threatened.
+  f.lastAidAnswer=true;
   if(!hostile(friendId,foe0)){ S.aiWars.push({a:friendId,b:foe0}); yrNote('war',friendId,foe0); }
   bumpGrudge(friendId,foe0,15);
   // A friend strong enough to break a siege comes to your walls; otherwise they carry the war
@@ -3047,7 +3073,7 @@ function confirmCallForAid(friendId, foeId){
   const f=S.roles[friendId];
   const cand=aidCandidates(foeId).find(c=>c.id===friendId);
   if(!cand){ showToast(`${f.name} cannot be called upon just now.`); renderDrawer(); return; }
-  if(cand.cd>0){ showToast(`You have lately petitioned ${f.name}.`); renderDrawer(); return; }
+  if(cand.marching||cand.cd>0){ showToast(cand.marching?`${f.name} is already marching against ${S.roles[cand.foe].name}.`:`${f.name} ${cand.refused?"refused":cand.answered?"answered":"heard"} your last appeal. Ask again in ${Math.max(1,Math.round(cand.cd/30))} months.`); renderDrawer(); return; }
   const foe=S.roles[cand.foe];
   const odds = cand.chance>=0.60?"They are likely to come"
              : cand.chance>=0.40?"They may well come" : "It is a slender hope";
@@ -3060,8 +3086,8 @@ function confirmCallForAid(friendId, foeId){
     : `If they agree, they declare war on ${foe.name} and press it in their own way — a second front you do not have to man.`;
   const alreadyNote = cand.already
     ? `<br><br><i>${f.name} is already at war with ${foe.name}, so you would only be asking them to press it harder.</i>` : "";
-  showModal(`Call on ${f.name} for Aid?`, false,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">
+  showModal(`Call on ${f.name} for Aid`, false,
+    `<div class="mini-note dlg-lead">
       ${lead}
       <br><br>This is no small thing to ask. There is no pact between you — only friendship — and answering means <b>making war on ${foe.name}</b> for your sake. <b>${odds}.</b>${alreadyNote}
       <br><br>${howHelp}
@@ -3089,15 +3115,17 @@ function showAidChooser(foeId){
   const foe=S.roles[(cands[0]||{}).foe];
   if(!cands.length){
     showModal(`No Friends to Call Upon`, false,
-      `<div class="mini-note" style="font-size:15px;line-height:1.6">You have no friend both willing and able to march for you. Friendship is built in peacetime — and spent in war.</div>`,
+      `<div class="mini-note dlg-lead">You have no friend both willing and able to march for you. Friendship is built in peacetime — and spent in war.</div>`,
       [{label:"Close",cls:"gold",fn:closeModal}]);
     return;
   }
   const rows=cands.map(c=>{
     const cdm=Math.max(1,Math.round(c.cd/30));
-    const dis = c.cd>0 ? ` disabled` : "";
-    const btnLabel = c.cd>0 ? titleCase(`Ask Again in ${cdm} Month${cdm>1?"s":""}`) : "Appeal";
-    const note = c.cd>0 ? `${TheName(c.name)} can field ${c.mp} MP. You petitioned ${plName(c.name)?"them":"it"} lately.`
+    const wait = c.marching || c.cd>0;
+    const dis = wait ? ` disabled` : "";
+    const btnLabel = c.marching ? "Marching" : c.cd>0 ? titleCase(`Ask Again in ${cdm} Month${cdm>1?"s":""}`) : "Appeal";
+    const note = c.marching ? `${TheName(c.name)} answered your call and ${plName(c.name)?"are":"is"} at war with ${theName(S.roles[c.foe].name)} on your side.`
+               : c.cd>0 ? `${TheName(c.name)} can field ${c.mp} MP. ${plName(c.name)?"They":"It"} ${c.refused?"refused your appeal lately.":c.answered?"answered your last call.":"heard your appeal lately."}`
                         : `${TheName(c.name)} can field ${c.mp} MP. ${aidOdds(c.chance,plName(c.name))}${c.already?` ${plName(c.name)?"They are":"It is"} already at war with ${theName(S.roles[c.foe].name)}.`:""}`;
     return `<div class="sg-src" style="align-items:center">
       <div style="flex:1"><div class="sg-k">${c.name}</div><div class="sg-v">${note}</div></div>
@@ -3177,7 +3205,7 @@ function showPeaceChooser(cid){
 // The AI could already send you presents and shake you down for silver; you had neither
 // instrument, so your only moves short of war were friendship or trade. These close that gap
 // using the relations scale that already exists in this direction.
-const GIFT_KEYS=["silver","gold","lapis"];
+const GIFT_KEYS=["gold","silver","lapis"];   // storehouse order
 // Warmth bought with treasure has diminishing returns: a present means far more to a court that
 // barely knows you than to one already fond of you. Gifts soften the ground — the actual offer
 // of friendship is still what seals it.
@@ -3195,7 +3223,7 @@ function giftValue(bundle){
 const DEMAND_KEYS=["silver","gold","lapis","grain","bronze","copper","tin","hcs"];
 function heldOf(id,k){ return k==="hcs" ? Math.floor(totalHCs(id)) : Math.floor(S.roles[id].res[k]||0); }
 function goodLabel(k,n){ return k==="hcs" ? `Horse & Chariot${n===1?"":" Teams"}` : RES_LABEL[k]; }
-function goodsStr(k,n){ return k==="hcs" ? `${n} horse & chariot team${n===1?"":"s"}` : `${n} ${RES_LABEL[k].toLowerCase()}`; }
+function goodsStr(k,n){ return k==="hcs" ? `${n} Horse & Chariot Team${n===1?"":"s"}` : `${n} ${RES_LABEL[k]}`; }
 // What you may demand: a set worth in silver, scaled to the size of the power you lean on, asked
 // in whichever good you choose at today's market price. It never depends on what they hold, so
 // the demand gives nothing away about their stores; if they lack it, they say so and refuse.
@@ -3242,14 +3270,14 @@ function wireSliderCounts(ids){
 // Resource rows for the gift and peace dialogs: only goods you actually hold get a slider.
 function treasureSliders(prefix,p){
   const held=GIFT_KEYS.filter(k=>Math.floor(p.res[k]||0)>0);
-  return { held, html: held.map(k=>sliderRowHTML(`${prefix}-${k}`, `${RES_LABEL[k]} <span class="hint">(you hold ${Math.floor(p.res[k]||0)})</span>`, Math.floor(p.res[k]||0), 0)).join("") };
+  return { held, html: held.map(k=>sliderRowHTML(`${prefix}-${k}`, `${RES_LABEL[k]} <span class="hint">(${Math.floor(p.res[k]||0)})</span>`, Math.floor(p.res[k]||0), 0)).join("") };
 }
 function confirmSendGift(cid){
   const r=S.roles[cid], p=P();
   const ts=treasureSliders("gift",p);
   const rows=ts.held.length ? ts.html : `<div class="mini-note">Your storehouse holds nothing fit to send.</div>`;
-  showModal(`Send a Gift to ${r.name}?`, false,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">A well-timed present opens doors that argument cannot. Treasure sent to ${r.name}'s court will warm their regard for ${p.name} — though a gift means more to a power that barely knows you than to one already fond of you, and no amount of silver alone will make a friend of them.</div>
+  showModal(`Send a Gift to ${r.name}`, false,
+    `<div class="mini-note dlg-lead">You would send treasure to ${r.name}'s court to warm their regard for you, for a well-timed present opens doors that argument cannot. A gift means more to a power that barely knows you than to one already fond of you, and no amount of Silver alone will make a friend of them.</div>
      ${rows}`,
     [{label:"Send It",cls:"gold",fn:()=>{
         const bundle={}; let any=false;
@@ -3279,11 +3307,9 @@ function confirmDemandTribute(cid){
   let pick=opts[0];
   const chips=opts.map(k=>{ const n=tributeAsk(cid,k);
     return `<button type="button" class="res-pick trib-pick${k===pick?" on":""}" data-k="${k}">${resSymbol(k)}<label>${n} ${goodLabel(k,n)}</label></button>`; }).join("");
-  showModal(`Demand Tribute from ${r.name}?`, true,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">You would send envoys to ${r.name} demanding tribute as the price of your forbearance. Choose what to ask for.</div>
-     <div class="res-picker">${chips}</div>
-     <div class="mini-note" style="font-size:15px;line-height:1.6"><b>${odds}.</b> Strength is the whole of the argument — a power that does not fear you will simply refuse.
-     <br><br><b>Either way they will resent it.</b> Tribute taken this way is paid for in goodwill, and a court that has been shaken down remembers it.</div>`,
+  showModal(`Demand Tribute from ${r.name}`, true,
+    `<div class="mini-note dlg-lead">You would send envoys to ${r.name} demanding tribute as the price of your forbearance. <b>${odds}</b>, for strength is the whole of the argument. <b>Either way they will resent it:</b> tribute taken this way is paid for in goodwill, and a court that has been shaken down remembers it. Choose what to ask for.</div>
+     <div class="res-picker">${chips}</div>`,
     [{label:"Demand Tribute",cls:"war",fn:()=>{
         const ask=tributeAsk(cid,pick);
         const short = heldOf(cid,pick)<ask;
@@ -3435,7 +3461,7 @@ function finalizeTrade(partnerId, playerGives, playerReceives, viaDesert){
   // the agreement, not per caravan. (Affordability is checked before the trade is committed.)
   if(viaDesert){
     p.res.grain=(p.res.grain||0)-DESERT_TOLL;
-    logEvent(`Guides and pack animals for the desert crossing consume ${DESERT_TOLL} grain.`,"trade");
+    logEvent(`Guides and pack animals for the desert crossing consume ${DESERT_TOLL} Grain.`,"trade");
   }
   // one caravan each way; goods are delivered on arrival (and can be raided en route)
   if(Object.keys(outGoods).length) launchCaravan(p.city, r.city, outGoods, partnerId, partnerId, true, viaDesert);
@@ -3534,7 +3560,7 @@ function showCaravanRaidReport(raiderId,senderId,recipId,cityId,goods,success){
        <br><br>Nothing was lost. But the attempt was made, and the hand behind it is known.`;
   queueDecision(()=>{
     showModal(success?`Your Caravan Is Plundered!`:`Your Caravan Is Attacked`, true,
-      `<div class="mini-note" style="font-size:16px;line-height:1.6">${body}</div>`,
+      `<div class="mini-note dlg-lead">${body}</div>`,
       [{label:success?"They Will Answer for This":"Press On",cls:"war",fn:closeModal}]);
     if(HAS_DOM) setModalPortrait(raiderId);
   });
@@ -3757,17 +3783,17 @@ function ambitionOf(id){
   if(r.type==="nomad"&&!r.civilized) return "to raid the settled lands, and perhaps one day settle richly";
   if(r.type==="mking") return "to grow rich as the great middleman between the powers";
   if(ag>=.7) return "to widen its borders by the sword";
-  if(gr>=1.25 && ag<.5) return "to fill its vaults with gold and lapis";
+  if(gr>=1.25 && ag<.5) return "to fill its vaults with Gold and Lapis";
   if(ag>=.5) return "to make itself the foremost power of the region";
   return "to prosper in peace and raise a temple to its gods";
 }
 function powerWordVsPlayer(id){
   const mine=Math.max(1,powerOf(S.playerId)), ratio=powerOf(id)/mine;
-  if(ratio<0.4) return `far weaker than ${P().name}`;
-  if(ratio<0.75) return `weaker than ${P().name}`;
-  if(ratio<1.34) return `an even match for ${P().name}`;
-  if(ratio<2.5) return `stronger than ${P().name}`;
-  return `far mightier than ${P().name}`;
+  if(ratio<0.4) return `far weaker than you`;
+  if(ratio<0.75) return `weaker than you`;
+  if(ratio<1.34) return `an even match for you`;
+  if(ratio<2.5) return `stronger than you`;
+  return `far mightier than you`;
 }
 function warsList(id){
   const foes=[];
@@ -3794,9 +3820,9 @@ function standingWord(id){
   if(r.conqueredBy) return "held in another's vassalage";
   switch(stanceOf(id)){
     case "war":     return "at open war with you";
-    case "friend":  return `a trusted friend of ${P().name}`;
-    case "hostile": return `openly hostile to ${P().name}`;
-    default:        return `at ordinary peace with ${P().name}`;
+    case "friend":  return `a trusted friend of yours`;
+    case "hostile": return `openly hostile to you`;
+    default:        return `at ordinary peace with you`;
   }
 }
 // What a power is presently pouring its effort into (read from its live state).
@@ -3814,7 +3840,9 @@ function currentFocus(id){
 // Full dossier block for a foreign city's side panel.
 function intelDossier(cid){
   const r=S.roles[cid], nm=r.name, wl=warsList(cid);
-  const warTxt = wl.length ? `Presently at war with ${joinNames(wl)}.` : `At peace with its neighbors for now.`;
+  // One clause on where it stands with you, one on everyone else, so no war is named twice.
+  const others=wl.filter(n=>n!==P().name).map(theName);
+  const restTxt = others.length ? `at war with ${joinNames(others)}` : `at peace with its other neighbors`;
   const st=stanceOf(cid);
   return `<div class="sect">Intelligence Dossier</div>
     <div class="intel-dossier">
@@ -3824,7 +3852,7 @@ function intelDossier(cid){
       </div>
       <div class="intel-text">
         <div class="intel-head"><b>${cap(dispositionWord(cid))}</b> by temperament</div>
-        <p class="intel-para">Its ambition is ${ambitionOf(cid)}. Your spies reckon ${nm} <b>${powerWordVsPlayer(cid)}</b>, its fortunes <b>${momentumWord(cid)}</b>. It is ${standingWord(cid)}, and is presently ${currentFocus(cid)}.${grudgeToward(cid,S.playerId)>=20?` <span style="color:var(--war)">Its court harbors a grudge against ${P().name}.</span>`:""} ${warTxt} ${webLine(cid)}</p>
+        <p class="intel-para">${plGrammar(plPron(`Its ambition is ${ambitionOf(cid)}. Your spies reckon ${nm} <b>${powerWordVsPlayer(cid)}</b>, its fortunes <b>${momentumWord(cid)}</b>. It is ${standingWord(cid)}, and ${restTxt}. It is presently ${currentFocus(cid)}.${grudgeToward(cid,S.playerId)>=20?` Its court harbors a grudge against you.`:""} ${webLine(cid)}`,nm))}</p>
       </div>
     </div>`;
 }
@@ -3914,7 +3942,7 @@ function strongestNeighbor(id){
 function ambitionText(amb){
   switch(amb.kind){
     case "coast":  return `to seize the coastal riches of ${S.roles[amb.target].name}`;
-    case "humble": return `to humble ${S.roles[amb.target].name} and break their power`;
+    case "humble": return `to humble ${theName(S.roles[amb.target].name)} and break ${plName(S.roles[amb.target].name)?"their":"its"} power`;
     case "expand": return "to widen its borders by the sword";
     case "wealth": return "to become the richest power in all the land";
     case "temple": return "to raise a great temple and win the favor of the gods";
@@ -4063,6 +4091,14 @@ function friendsOf(id){ return ROLE_DEFS.map(d=>d.id).filter(o=>aiFriends(id,o) 
 const plName=n=>/(ites|ians)$/i.test(n);             // "the Kassites swear", "Byblos swears"
 const theName=n=>(plName(n)?"the ":"")+n;
 const TheName=n=>(plName(n)?"The ":"")+n;
+// For a people ("the Kassites"), turn "it/its" sentences about them into "they/their".
+function plPron(s,n){
+  if(!plName(n)) return s;
+  return s.replace(/\bIts\b/g,"Their").replace(/\bits\b/g,"their")
+    .replace(/\bIt is\b/g,"They are").replace(/\bit is\b/g,"they are")
+    .replace(/\bIt has\b/g,"They have").replace(/\bit has\b/g,"they have")
+    .replace(/\bIt (\w+?)s\b/g,"They $1").replace(/\bit (\w+?)s\b/g,"they $1");
+}
 // A fresh world: small likings and dislikings, a little friction between neighbours, and the
 // settled cities wary of the steppe peoples.
 function seedRelations(){
@@ -4327,7 +4363,7 @@ const ATMOSPHERE=[
   "Scribes press the day's tallies into wet clay.",
   "Herdsmen drive their flocks down from the high pastures.",
   "In the temple courts, priests read the omens in the stars.",
-  "Barges heavy with grain drift down the great river."
+  "Barges heavy with Grain drift down the great river."
 ];
 const ATMOSPHERE_CHANCE=0.35;   // per season
 function maybeAtmosphere(){
@@ -4363,7 +4399,7 @@ function envoyIntel(senderId, threat){
 /* ============ ENVOYS: occasional modal visits from other courts ============ */
 function envoyModal(senderId, title, body, actions){
   if(!HAS_DOM){ if(actions&&actions[0])actions[0].fn(); return; }
-  queueDecision(()=>{ showModal(title, false, `<div class="mini-note" style="font-size:16px;line-height:1.6">${body}</div>`, actions);
+  queueDecision(()=>{ showModal(title, false, `<div class="mini-note dlg-lead">${body}</div>`, actions);
     if(HAS_DOM){ $("modalHead").className="modal-head trade"; setModalPortrait(senderId); } });
 }
 function maybeEnvoy(){
@@ -5039,7 +5075,7 @@ function updateFeedFade(){
 function showToast(msg,ok){
   if(!HAS_DOM)return;
   const t=$("toast");
-  t.textContent=msg; t.className=ok?"show ok":"show";
+  t.textContent=plGrammar(msg); t.className=ok?"show ok":"show";
   clearTimeout(t._t);
   t._t=setTimeout(()=>{ t.classList.remove("show"); },2600);
 }
@@ -5061,14 +5097,14 @@ function shortfallNote(r,cost,what,cls){
   const short=Object.keys(cost).filter(k=>Math.floor(r.res[k]||0)<cost[k])
     .map(k=>`${cost[k]-Math.floor(r.res[k]||0)} More ${RES_LABEL[k]}`);
   const need=short.length>1?short.slice(0,-1).join(", ")+" and "+short.slice(-1):short[0];
-  return `<div class="works-row"><button class="btn sm${cls?" "+cls:""}" disabled>${titleCase(`Need ${need} to ${what}`)}</button></div>`;
+  return `<div class="works-row"><button class="btn${cls?" "+cls:""}" disabled>${titleCase(`Need ${need} to ${what}`)}</button></div>`;
 }
 const POP_CAP=15;   // the same ceiling the AI's population growth already respects
 function irrNoteText(r,n){
   const left=r.plots-n;
   return left<=0
-    ? `All <b>${r.plots}</b> plots kept up each spring for <b>${r.plots} silver</b>, including new plots as they bloom.`
-    : `<b>${n} silver</b> each spring keeps ${n} of ${r.plots} plots. The other <b>${left}</b> fall slowly to ruin, a quarter of them each year.`;
+    ? `All <b>${r.plots}</b> plots kept up each spring for <b>${r.plots} Silver</b>, including new plots as they bloom.`
+    : `<b>${n} Silver</b> each spring keeps ${n} of ${r.plots} plots. The other <b>${left}</b> fall slowly to ruin, a quarter of them each year.`;
 }
 // The "Standing Order" tag shows only while the order is above zero, and follows the slider live.
 // It is hidden with visibility, not display, so its room is always kept and the box never shifts.
@@ -5077,7 +5113,7 @@ function guardNoteText(n,trained,soldiers){
   if(soldiers!=null && n>soldiers)
     return `Only <b>${soldiers}</b> soldier${soldiers===1?"":"s"} to train. The other <b>${n-soldiers}</b> wait until you muster more.`;
   if(n<=0) return `No guards ordered.${trained?` Your <b>${trained}</b> trained guard${trained>1?"s":""} will stand down next spring.`:""} Only guards and nomad warriors can drive chariots.`;
-  return `Retrained every spring from your militia for <b>${n*2} silver and ${n*4} grain a year</b>.${trained?` <b>${trained}</b> ${trained>1?"are":"is"} trained now.`:""}`;
+  return `Retrained every spring from your militia for <b>${n*2} Silver and ${n*4} Grain a year</b>.${trained?` <b>${trained}</b> ${trained>1?"are":"is"} trained now.`:""}`;
 }
 function irrigationHTML(cid){
   const r=S.roles[cid]; let h="";
@@ -5093,7 +5129,7 @@ function irrigationHTML(cid){
       <span class="n" id="irrCountN">${irrCur}</span></div></div>`;
     h+=`<div class="mini-note note2" id="irrNote">${irrNoteText(r,irrCur)}</div>`;
     // An order already placed shows in the heading, so you don't unknowingly order twice.
-    h+=`<div class="sect">Develop${r._devPending?` <span class="sect-pend">${r._devPending} plot${r._devPending>1?"s":""} pending</span>`:""} <span class="em">4 Silver per plot; bloom next spring</span></div>`;
+    h+=`<div class="sect">Develop${r._devPending?` <span class="sect-pend">${r._devPending} Plot${r._devPending>1?"s":""} Pending</span>`:""} <span class="em">4 Silver per plot; bloom next spring</span></div>`;
     const devMax=Math.max(0, Math.min(r.maxPlots-r.plots-(r._devPending||0), Math.floor(r.res.silver/4)));
     const devWhy = r.plots+(r._devPending||0)>=r.maxPlots ? `At Your Limit of ${r.maxPlots} Plots` : `Need 4 Silver to Dig a Plot`;
     h+=sliderActionHTML("devPlots","New plots to dig",devMax,"doDevelop","lapis","Choose How Many Plots to Dig",devWhy);
@@ -5133,15 +5169,15 @@ function improvementsHTML(cid){
   if(canTemple||r.temple){
     h+=`<div class="sect">Temple <span class="em">12 Gold, 24 Silver, 12 Lapis, and 75 Grain</span></div><div class="works-row">`;
     const tCost=TEMPLE_COST;
-    if(canTemple&&!r.temple) h+= canAfford(r,tCost) ? `<button class="btn gold sm" id="doTemple">Build Temple</button>` : "";
+    if(canTemple&&!r.temple) h+= canAfford(r,tCost) ? `<div class="works-row"><button class="btn gold" id="doTemple">Build Temple</button></div>` : "";
     // Sacking can't be undone, so it asks first, inside the panel.
-    if(r.temple) h+=`<button class="btn sm" id="doSack">Sack Own Temple (+12G +12L)</button>`;
+    if(r.temple) h+=`<div class="works-row"><button class="btn war" id="doSack">Sack Own Temple (+12G +12L)</button></div>`;
     h+=`</div>`;
     if(canTemple&&!r.temple&&!canAfford(r,tCost)) h+=shortfallNote(r,tCost,"Build a Temple","gold");
   }
   // Population — settled realms grow their people
   if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="sect">Population${r._popPending?` <span class="sect-pend">+${r._popPending} pending</span>`:""} <span class="em">${r.pop*5} Grain per person; they arrive next spring</span></div>`;
+    h+=`<div class="sect">Population${r._popPending?` <span class="sect-pend">+${r._popPending} Pending</span>`:""} <span class="em">${r.pop*5} Grain per person; they arrive next spring</span></div>`;
     const room=Math.max(0, POP_CAP - r.pop - (r._popPending||0)), each=r.pop*5;
     const popMax=Math.min(room, Math.floor((r.res.grain||0)/each));
     h+=sliderActionHTML("popN","People to add next spring",popMax,"doPop","","Choose How Many People to Add",
@@ -5150,11 +5186,11 @@ function improvementsHTML(cid){
   // Settle — an uncivilized nomad puts down roots
   if(r.type==="nomad"&&!r.civilized)
     h+=`<div class="sect">Settle <span class="em">50 Grain</span></div>`
-      +(r.res.grain>=50 ? `<div class="works-row"><button class="btn sm" id="doCiv">Become Civilized</button></div>` : shortfallNote(r,{grain:50},"Become Civilized"));
+      +(r.res.grain>=50 ? `<div class="works-row"><button class="btn gold" id="doCiv">Become Civilized</button></div>` : shortfallNote(r,{grain:50},"Become Civilized","gold"));
   // Walls — fortify the city. Once ordered, the button is withdrawn: walls stay `false` until
   // spring, so leaving it live let the grain be paid twice for the same set of walls.
   if(!r.walls&&canTemple){
-    h+=`<div class="sect">Walls${r._wallsPending?` <span class="sect-pend">being raised</span>`:""} <span class="em">${r.pop*5} Grain</span></div>`;
+    h+=`<div class="sect">Walls${r._wallsPending?` <span class="sect-pend">Being Raised</span>`:""} <span class="em">${r.pop*5} Grain</span></div>`;
     if(r.conqueredBy){
       // ⚠️ STOPGAP, to be lifted when revolts arrive. A subject may not refortify without its
       // overlord's leave — matching `aiMaybeBuildWalls`, which skips subjects so that walls
@@ -5164,8 +5200,8 @@ function improvementsHTML(cid){
       // not. See §7 — the fuller answer is to let a quiet subject earn the right back.
       h+=`<div class="mini-note">${S.roles[r.conqueredBy].name} will not suffer ${CITIES[r.city].name} to raise walls again. A subject does not fortify itself without its overlord's leave.</div>`;
     }
-    else if(r._wallsPending) h+=`<div class="works-row"><button class="btn sm" disabled>Walls Stand by Next Spring</button></div>`;
-    else h+= r.res.grain>=r.pop*5 ? `<div class="works-row"><button class="btn sm" id="doWalls">Build Walls</button></div>` : shortfallNote(r,{grain:r.pop*5},"Build Walls");
+    else if(r._wallsPending) h+=`<div class="works-row"><button class="btn gold" disabled>Walls Stand by Next Spring</button></div>`;
+    else h+= r.res.grain>=r.pop*5 ? `<div class="works-row"><button class="btn gold" id="doWalls">Build Walls</button></div>` : shortfallNote(r,{grain:r.pop*5},"Build Walls","gold");
   }
   // Same slider pattern as digging and arming: capped at what your tin AND copper allow.
   const smeltMax=Math.max(0, Math.min(Math.floor(r.res.tin||0), Math.floor((r.res.copper||0)/5)));
@@ -5180,7 +5216,7 @@ function sliderActionHTML(id,label,max,btnId,cls,blank,why){
   return `<div class="split-row"><label>${label}</label>
       <div class="rng"><input type="range" id="${id}" min="0" max="${Math.max(0,max)}" value="0"${can?"":" disabled"}>
       <span class="n" id="${id}N">0</span></div></div>
-      <button class="btn ${cls} sm" id="${btnId}" style="width:100%" disabled>${can?blank:why}</button>`;
+      <button class="btn ${cls}" id="${btnId}" style="width:100%" disabled>${can?blank:why}</button>`;
 }
 function cityPanelHTML(cid,which){ return (which==="irr"?irrigationHTML(cid):which==="mil"?militaryHTML(cid):improvementsHTML(cid)); }
 function openCityPanel(cid,which){
@@ -5193,7 +5229,7 @@ function openCityPanel(cid,which){
 function wireCityPanel(cid,which){
   const r=S.roles[cid];
   const on=(id,fn)=>{ const e=$(id); if(e)e.addEventListener("click",fn); };
-  const refresh=()=>{ const b=$("cityPanelBody"); if(b){ b.innerHTML=cityPanelHTML(cid,which); wireCityPanel(cid,which); } syncTop(); };
+  const refresh=()=>{ const b=$("cityPanelBody"); if(b){ b.innerHTML=cityPanelHTML(cid,which); plGrammarDOM(b); wireCityPanel(cid,which); } syncTop(); };
   const setTxt=(id,t)=>{ const e=$(id); if(e)e.innerHTML=t; };
   // Irrigation: slider at the top means "all plots, always" (irrigateAuto); lower is a fixed count.
   const irc=$("irrCount"); if(irc)irc.addEventListener("input",()=>{ const v=parseInt(irc.value,10)||0; showOrderTag("irrOrderTag",v>0);
@@ -5215,11 +5251,11 @@ function wireCityPanel(cid,which){
   const say=(msg,ok)=>{ refresh(); setModalMsg(msg, ok?"ok":"err"); };
   on("doDevelop",()=>{ const n=num("devPlots");
     if(n<=0)return; if(r.plots+r._devPending+n>r.maxPlots){say("Beyond your maximum plots.",false);return;}
-    const cost=n*4; if(!paySilverFlex(r,cost,0)){say(`Need ${cost} silver. Deficit spending is not allowed.`,false);return;}
+    const cost=n*4; if(!paySilverFlex(r,cost,0)){say(`Your treasury holds only ${Math.floor(r.res.silver||0)} Silver, and the digging costs ${cost}.`,false);return;}
     r._devPending=(r._devPending||0)+n; say(`${n} new plots ordered — they bloom next spring.`,true); });
   on("doBuild",()=>{ const n=num("buildMP");
     if(n<=0)return; if(totalMPs(cid)+n>r.pop){say(`Only ${r.pop} population to draw soldiers from.`,false);return;}
-    if(r.res.bronze<n*4){say(`Need ${n*4} bronze; you have ${Math.floor(r.res.bronze)}.`,false);return;}
+    if(r.res.bronze<n*4){say(`Need ${n*4} Bronze; you have ${Math.floor(r.res.bronze)}.`,false);return;}
     r.res.bronze-=n*4; homeArmy(cid).militia+=n; syncMap(); say(`${n} soldiers armed.`,true); });
   on("doTemple",()=>{ const c=TEMPLE_COST;
     if(!canAfford(r,c)){say("You cannot afford the temple yet.",false);return;}
@@ -5228,31 +5264,31 @@ function wireCityPanel(cid,which){
   // Sacking can't be undone, so it asks first, on the message line, with the buttons changed.
   const closeOnly=()=>setModalActions([{label:"Close",fn:closeModal}]);
   on("doSack",()=>{
-    setModalMsg(`<b>Sack it for 12 gold and 12 lapis?</b> Your soldiers lose +1 morale, and rebuilding costs the full price.`,"warn");
+    setModalMsg(`<b>Sack it for 12 Gold and 12 Lapis?</b> Your soldiers lose +1 morale, and rebuilding costs the full price.`,"warn");
     setModalActions([
       {label:"Sack the Temple",cls:"war",fn:()=>{ r.temple=false; gain(r,{gold:12,lapis:12});
-        logEvent("In desperation you sack your own temple.","war"); syncMap(); closeOnly(); say("You strip your own temple for 12 gold and 12 lapis.",false); }},
+        logEvent("In desperation you sack your own temple.","war"); syncMap(); closeOnly(); say("You strip your own temple for 12 Gold and 12 Lapis.",false); }},
       {label:"Keep It",cls:"lapis",fn:()=>{ closeOnly(); setModalMsg(""); }}]);
   });
   on("doPop",()=>{ const n=num("popN"); if(n<=0) return; const cost=n*r.pop*5;
     if(r.pop+(r._popPending||0)+n>POP_CAP){say(`Your people cannot grow past ${POP_CAP}.`,false);return;}
-    if(r.res.grain<cost){say(`Need ${cost} grain.`,false);return;}
+    if(r.res.grain<cost){say(`Need ${cost} Grain.`,false);return;}
     r.res.grain-=cost; r._popPending=(r._popPending||0)+n; say(`${n} more ${n>1?"people":"person"} will join you next spring.`,true); });
-  on("doCiv",()=>{ if(r.res.grain<50){say("Need 50 grain.",false);return;}
+  on("doCiv",()=>{ if(r.res.grain<50){say("Need 50 Grain.",false);return;}
     r.res.grain-=50; r.civilized=true; r.plots=6; r.maxPlots=30; r.startPlots=0;
     for(const a of armyOf(cid)){a.militia+=a.nomads;a.nomads=0;}
     logEvent(`The ${r.name} become civilized.`,"good"); syncMap(); say("Your people settle and become civilized.",true); });
-  on("doWalls",()=>{ const cost=r.pop*5; if(r.res.grain<cost){say(`Need ${cost} grain.`,false);return;}
+  on("doWalls",()=>{ const cost=r.pop*5; if(r.res.grain<cost){say(`Need ${cost} Grain.`,false);return;}
     r.res.grain-=cost; r._wallsPending=true; say("Walls will be raised by next spring.",true); });
   on("doSmelt",()=>{ const n=num("smeltN");
-    if(n<=0)return; if(r.res.tin<n||r.res.copper<n*5){say(`Need ${n} tin and ${n*5} copper.`,false);return;}
-    r.res.tin-=n; r.res.copper-=n*5; r.res.bronze+=n; say(`Smelted ${n} bronze.`,true); });
+    if(n<=0)return; if(r.res.tin<n||r.res.copper<n*5){say(`Need ${n} Tin and ${n*5} Copper.`,false);return;}
+    r.res.tin-=n; r.res.copper-=n*5; r.res.bronze+=n; say(`Smelted ${n} Bronze.`,true); });
 }
 // ---- Diplomacy: full-width buttons that open a confirmation modal with the rival's portrait ----
 function confirmDeclareWar(cid){
   const r=S.roles[cid];
-  showModal(`Declare War on ${r.name}?`, true,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">Steel, not words, will settle matters with ${r.name}. They become your sworn enemy from this day, and their court will long remember it. Do you loose the dogs of war?</div>`,
+  showModal(`Declare War on ${r.name}`, true,
+    `<div class="mini-note dlg-lead">You would declare war on ${r.name}, and let steel, not words, settle matters between you. They become your sworn enemy from this day, and their court will long remember it.</div>`,
     [{label:"Declare War", cls:"war", fn:()=>{ closeModal();
         S.wars[cid]=true; S.rel[cid]=clamp((S.rel[cid]||0)-60,-100,100); bumpGrudge(cid,S.playerId,20);
         logEvent(`You declare war on ${r.name}!`,"war");
@@ -5281,8 +5317,8 @@ function sealFriendship(id, bump){
 }
 function confirmOfferFriendship(cid){
   const r=S.roles[cid];
-  showModal(`Offer Friendship to ${r.name}?`, false,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">You would send envoys bearing tokens of friendship and warm words to ${r.name}, seeking closer ties between your peoples. They may embrace your friendship — or, if their court mistrusts ${P().name}, turn your envoys away.</div>`,
+  showModal(`Offer Friendship to ${r.name}`, false,
+    `<div class="mini-note dlg-lead">You would send envoys bearing tokens of friendship and warm words to ${r.name}, seeking closer ties between your peoples. They may embrace your friendship — or, if their court mistrusts you, turn your envoys away.</div>`,
     [{label:"Offer Friendship", cls:"field", fn:()=>{
         const rel=S.rel[cid]||0, grudge=grudgeToward(cid,S.playerId);
         // A court that took your gift lately is readier to say yes. Without this a power could
@@ -5346,8 +5382,8 @@ function assaultOutcomeAt(attackerId, cid){
 }
 function confirmAssault(cid){
   const r=S.roles[cid];
-  showModal(`Attack ${r.name}?`, true,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">Your soldiers stand at the gates of ${r.name}. Give the word, and they storm the walls.</div>`,
+  showModal(`Attack ${r.name}`, true,
+    `<div class="mini-note dlg-lead">Your soldiers stand at the gates of ${r.name}. Give the word, and they storm the walls.</div>`,
     [{label:"Attack", cls:"war", fn:()=>{ closeModal(); closeCity(); setTimeout(()=>playerAssault(cid),260); }},
      {label:"Cancel", fn:closeModal}]);
   if(HAS_DOM) setModalPortrait(cid);
@@ -5375,10 +5411,8 @@ function renderDrawer(){
   h+=`<div class="stat"><div class="k">Population</div><div class="v">${r.pop}</div></div>`;
   h+=`<div class="stat"><div class="k">Temple</div><div class="v">${r.temple?"standing":(r.templeBuilt?"sacked":"none")}</div></div>`;
   h+=`<div class="stat"><div class="k">Walls</div><div class="v">${r.walls?"standing":(mine&&r._wallsPending?"rising":"none")}</div></div>`;
-  const _gar=garrisonAt(cid);
-  const milBtn=_gar ? `<button class="btn sm" id="cityMilBtn">View</button>`
-              : `<span class="hint" style="font-size:12.5px;font-style:italic">None here</span>`;
-  h+=`<div class="stat mil-stat"><div><div class="k">Military</div><div class="v">${totalMPs(cid)} <small>MP${Math.floor(totalHCs(cid))?` +${Math.floor(totalHCs(cid))} HC`:""}</small></div></div>${milBtn}</div>`;
+  // The realm's whole army, wherever it stands. To see an army itself, click it on the map.
+  h+=`<div class="stat mil-stat"><div><div class="k">Military</div><div class="v">${totalMPs(cid)} <small>MP${Math.floor(totalHCs(cid))?` +${Math.floor(totalHCs(cid))} HC`:""}</small></div></div></div>`;
   h+=`</div>`;
 
   if(mine){
@@ -5390,7 +5424,6 @@ function renderDrawer(){
       const bHC=bs.reduce((s,a)=>s+Math.floor(a.hcs),0);
       const daysGrain=r.pop>0?Math.floor(r.res.grain/(r.pop*10)*360):9999;
       const holdOut = daysGrain>=720 ? "well over two years"
-                    : daysGrain>=360 ? `about ${(daysGrain/360).toFixed(1)} years`
                     : daysGrain>=60  ? `about ${Math.round(daysGrain/30)} months`
                     : daysGrain>=14  ? `only about ${Math.round(daysGrain/7)} weeks`
                     : `a matter of days`;
@@ -5398,33 +5431,30 @@ function renderDrawer(){
       const myForce=gar.reduce((s,a)=>s+mpCount(a),0);
       const myHC=Math.floor(gar.reduce((s,a)=>s+a.hcs,0));
       const away=Math.max(0,totalMPs(cid)-myForce);
-      h+=`<div class="siege-panel">
-        <div class="siege-title">⚔ ${r.name} is under siege</div>
-        <div class="siege-who">Besieged by <b>${names.join(" & ")||"an enemy army"}</b>
-          — ${force} MP${bHC?` +${bHC} HC`:""} encamped outside your walls.</div>
-        <div class="siege-grain">Your granary holds <b>${Math.floor(r.res.grain)} grain</b> and empties as the days pass —
-          the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves.</div>
-        <div class="siege-acts">`;
-      if(myForce>0){
-        h+=`<button class="btn war sm" id="doSally">Sally Out — Attack the Besiegers (${myForce} MP${myHC?` +${myHC} HC`:""})</button>`;
-        if(names.length>1) h+=`<div class="mini-note" style="margin:2px 0">A sortie falls on the whole siege line — you would fight <b>${joinNames(names)}</b> together, all ${force} MP of them.</div>`;
-      } else {
-        h+=`<button class="btn war sm" disabled>Sally Out · No Soldiers Within the Walls</button>`;
-        if(away>0) h+=`<div class="mini-note" style="margin:2px 0">Your <b>${away} MP</b> are away in the field, not behind the walls. Order them home if you would break the siege from within.</div>`;
-      }
-      // One button rather than a row per enemy. With a single foe there is nothing to choose,
-      // so name them directly and skip the extra click; with several, the chooser lists each
-      // one's strength and how likely they are to treat.
+      // Under Siege is an ordinary section, like Storehouse and Governance: heading, note,
+      // full-width buttons.
+      const BW='style="width:100%;margin-bottom:8px"';
+      h+=`<div class="sect">Under Siege</div>`;
+      h+=`<div class="mini-note">Besieged by <b>${names.join(" & ")||"an enemy army"}</b>, ${force} MP${bHC?` +${bHC} HC`:""} encamped outside your walls. Your granary holds <b>${Math.floor(r.res.grain)} Grain</b>, and the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves.${
+        myForce<=0 && away>0 ? ` Your <b>${away} MP</b> are away in the field, so no one is behind the walls to sally out.`
+        : myForce>0 && names.length>1 ? ` A sally would fall on the whole siege line, <b>${joinNames(names)}</b> together.` : ""}</div>`;
+      // One note above, then a plain column of buttons, like Governance.
+      h+= myForce>0
+        ? `<button class="btn war" id="doSally" ${BW}>Sally Out · Attack the Besiegers (${myForce} MP${myHC?` +${myHC} HC`:""})</button>`
+        : `<button class="btn war" disabled ${BW}>Sally Out · No Soldiers Within the Walls</button>`;
       const foePowers=[...new Set(bs.map(a=>a.owner))];
       h+= foePowers.length===1
-        ? `<button class="btn lapis sm" id="doSiegePeace-${foePowers[0]}">Sue for Peace with ${S.roles[foePowers[0]].name}</button>`
-        : `<button class="btn lapis sm" id="doPeaceChooser">Sue for Peace (${foePowers.length} Enemies)</button>`;
+        ? `<button class="btn lapis" id="doSiegePeace-${foePowers[0]}" ${BW}>Sue for Peace with ${S.roles[foePowers[0]].name}</button>`
+        : `<button class="btn lapis" id="doPeaceChooser" ${BW}>Sue for Peace (${foePowers.length} Enemies)</button>`;
       const friends=aidCandidates();
-      if(friends.length)
-        h+= friends.length===1
-          ? `<button class="btn field sm" id="doCallAidOneSiege">Call on ${friends[0].name} for Aid</button>`
-          : `<button class="btn field sm" id="doCallAid">Call for Aid (${friends.length} Friends)</button>`;
-      h+=`</div></div>`;
+      // A friend already marching or asked lately can't be called, so the button says so.
+      const free=friends.filter(c=>!c.marching&&!(c.cd>0));
+      if(friends.length===1)
+        h+= free.length ? `<button class="btn field" id="doCallAidOneSiege" ${BW}>Call on ${friends[0].name} for Aid</button>`
+                        : `<button class="btn field" disabled ${BW}>${aidWaitLabel(friends[0])}</button>`;
+      else if(friends.length)
+        h+= free.length ? `<button class="btn field" id="doCallAid" ${BW}>Call for Aid (${free.length===friends.length?`${friends.length} Friends`:`${free.length} of ${friends.length} Friends Free`})</button>`
+                        : `<button class="btn field" disabled ${BW}>Call for Aid · Every Friend Answered or Asked Lately</button>`;
     }
     // treasury detail — always visible, above the tabs
     h+=`<div class="sect">Storehouse</div>`;
@@ -5433,7 +5463,7 @@ function renderDrawer(){
     const _wealthClause = r.type==="city"
       ? "and a city-state's are counted at <b>half</b>"
       : "counted in <b>full</b>";
-    h+=`<div class="mini-note">Your scribes tally the storehouse. Only <b>gold</b>, <b>silver</b>, and <b>lapis</b> score toward victory — ${_wealthClause} — the rest are the sinews of trade and war.</div>`;
+    h+=`<div class="mini-note">Your scribes tally the storehouse. Only <b>Gold</b>, <b>Silver</b>, and <b>Lapis</b> score toward victory — ${_wealthClause} — the rest are the sinews of trade and war.</div>`;
     h+=`<div class="res-picker">`;
     for(const k of RES_KEYS) h+=`<div class="res-pick">${resSymbol(k)}<label>${RES_LABEL[k]}</label><b style="font-family:'JetBrains Mono',monospace">${Math.floor(r.res[k]||0)}</b></div>`;
     h+=`</div>`;
@@ -5463,10 +5493,8 @@ function renderDrawer(){
     let relLabel, relLine;
     // Enemies standing on your vassal's ground can be attacked from their panel too, so the
     // city route matches the army route.
-    if(r.conqueredBy===S.playerId && assaultOutcomeAt(S.playerId,cid)==="battle"){
-      const fn=foeNamesAt(S.playerId,cid);
-      h+=`<button class="btn war" id="doAssault" style="width:100%;margin-bottom:8px">Attack ${fn||"the Besiegers"} at ${r.name}</button>`;
-    }
+    const vassalAttackBtn = (r.conqueredBy===S.playerId && assaultOutcomeAt(S.playerId,cid)==="battle")
+      ? `<button class="btn war" id="doAssault" style="width:100%;margin-bottom:8px">Attack ${foeNamesAt(S.playerId,cid)||"the Besiegers"} at ${r.name}</button>` : "";
     if(r.conqueredBy===S.playerId){ relLabel="your vassal";
       const due={}; for(const k of TRIBUTE_KEYS){ const t=Math.floor((r.res[k]||0)*TRIBUTE_SHARE); if(t>0) due[k]=t; }
       const dueStr=bundleStr(due);
@@ -5480,7 +5508,7 @@ function renderDrawer(){
         const f=revoltForces(r);
         relLine+=` <b>The city is ${mood}.</b> ${f.ownMP} of their men stand at home`
           + (f.garMP>0?` against your garrison of ${f.garMP}.`:` and you keep no garrison over them.`)
-          + (r.walls?``:` Their walls lie thrown down, and they have the grain to raise them again.`);
+          + (r.walls?``:` Their walls lie thrown down, and they have the Grain to raise them again.`);
       } }
     else if(atWar){ relLabel="at war";
       relLine=`${P().name} and ${r.name} are at open war — steel, not words, will settle it.`; }
@@ -5497,13 +5525,19 @@ function renderDrawer(){
                    : st==="friend"?"var(--stance-friend)"
                    : st==="hostile"?"var(--stance-hostile)":"var(--ink-soft)";
     h+=`<div class="sect">Diplomatic Relations</div>`;
-    h+=`<div class="mini-note" style="margin-bottom:10px">${relLine}</div>`;
-    if(myForce>0){
-      h+=`<div class="mini-note">You have <b>${myForce} MP${myHCHere?` +${myHCHere} HC`:""}</b> standing at ${r.name}.</div>`;
-    }
+    // One paragraph: the relationship, your men here, and (at war) what they can do.
+    let warLine="";
+    const outcome=atWar&&myForce>0 ? assaultOutcomeAt(S.playerId,cid) : null;
     if(atWar){
-      const outcome=myForce>0 ? assaultOutcomeAt(S.playerId,cid) : null;
       const besiegingHere=S.armies.some(a=>a.owner===S.playerId&&a.besieging===cid&&!a.moving);
+      warLine = outcome ? ""
+        : (myForce>0 && besiegingHere) ? ` Your army invests ${r.name}. No defenders remain in the field to fight, so there is nothing to storm; the city must be starved out, or offered terms.`
+        : myForce>0 ? ` There is no enemy force here to meet your soldiers.`
+        : ` To attack, click your army on the map and march it to ${r.name}.`;
+    }
+    h+=`<div class="mini-note" style="margin-bottom:10px">${relLine}${myForce>0?` You have <b>${myForce} MP${myHCHere?` +${myHCHere} HC`:""}</b> standing at ${r.name}.`:""}${warLine}</div>`;
+    h+=vassalAttackBtn;
+    if(atWar){
       if(outcome){
         const foeNames=foeNamesAt(S.playerId,cid);
         const label = outcome==="siege" ? `Lay Siege to ${r.name}`
@@ -5511,19 +5545,15 @@ function renderDrawer(){
                     : outcome==="raid" ? `Hunt Down the ${r.name}`
                     : `Attack ${foeNames||r.name} Now`;
         h+=`<button class="btn war" id="doAssault" style="width:100%;margin-bottom:8px">${label}</button>`;
-      } else if(myForce>0 && besiegingHere){
-        // Beaten their field army and now investing the walls — there is nothing left to storm.
-        h+=`<div class="mini-note" style="margin-bottom:8px">Your army invests ${r.name}. No defenders remain in the field to fight, so there is nothing to storm — the city must be starved out, or offered terms.</div>`;
-      } else if(myForce>0){
-        h+=`<div class="mini-note" style="margin-bottom:8px">Your soldiers stand at ${r.name}, but there is no enemy force here to meet them.</div>`;
-      } else {
-        h+=`<div class="mini-note" style="margin-bottom:8px">March an army here to attack — open ${P().name} (or any city where you have troops) and send them to ${r.name}.</div>`;
       }
       h+=`<button class="btn lapis" id="doSuePeace" style="width:100%">Offer Peace to ${r.name}</button>`;
       // You need not be besieged to ask friends into a war — rally them against this enemy.
       {
         const allies=aidCandidates(cid);
-        if(allies.length) h+=`<button class="btn field" id="doRallyFriends" style="width:100%;margin-top:8px">Call Your Friends Against ${r.name} (${allies.length})</button>`;
+        const free=allies.filter(c=>!c.marching&&!(c.cd>0));
+        if(allies.length) h+= free.length
+          ? `<button class="btn field" id="doRallyFriends" style="width:100%;margin-top:8px">Call Your Friends Against ${r.name} (${free.length===allies.length?allies.length:`${free.length} of ${allies.length} Free`})</button>`
+          : `<button class="btn field" disabled style="width:100%;margin-top:8px">Call Your Friends · Every Friend Answered or Asked Lately</button>`;
       }
     } else if(P().conqueredBy===cid){
       // ⚠️ YOU ARE THIS CITY'S SUBJECT. Almost none of the peacetime ladder makes sense from
@@ -5548,13 +5578,13 @@ function renderDrawer(){
         // …unless enemies are at your gates, in which case there is something to ask.
         const cand=aidCandidates().find(c=>c.id===cid);
         if(cand){
-          if(cand.cd>0){ const m=Math.max(1,Math.round(cand.cd/30));
-            h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${titleCase(`Petitioned Lately · Ask Again in ${m} Month${m>1?"s":""}`)}</button>`; }
+          if(cand.marching||cand.cd>0)
+            h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${aidWaitLabel(cand)}</button>`;
           else h+=`<button class="btn field" id="doCallAidOne" style="width:100%;margin-bottom:8px">Call on ${r.name} for Aid</button>`;
         }
       } else if(cdLeft>0){
         const months=Math.max(1,Math.round(cdLeft/30));
-        const wait=months>=12?`About ${(cdLeft/DAYS_PER_YEAR).toFixed(1)} Years`:`${months} Month${months>1?"s":""}`;
+        const wait=`${months} Month${months>1?"s":""}`;
         h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${titleCase(`Envoys Turned Away · Try Again in ${wait}`)}</button>`;
       } else {
         h+=`<button class="btn field" id="doOfferFriend" style="width:100%;margin-bottom:8px">Offer Friendship to ${r.name}</button>`;
@@ -5563,12 +5593,12 @@ function renderDrawer(){
       h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${r.name}</button>`;
     }
   }
-  body.innerHTML=h;
+  body.innerHTML=h; plGrammarDOM(body);
   wireDrawer(cid);
 }
 // Turn a list of resource keys into a readable phrase, e.g. ["silver","grain"] -> "silver and grain".
 function merchantGoodsList(list){
-  const names=list.map(k=> k==="hcs" ? "horse & chariot" : (RES_LABEL[k]||k).toLowerCase());
+  const names=list.map(k=> k==="hcs" ? "Horse & Chariot" : (RES_LABEL[k]||k));
   if(!names.length) return "";
   if(names.length===1) return names[0];
   if(names.length===2) return names[0]+" and "+names[1];
@@ -5589,9 +5619,10 @@ function merchantReport(cid){
   else             s=`Your merchant reports that ${nm} shows little interest in trade at the moment.`;
   // Run the report and the offer instruction together as one neat paragraph.
   s+=` Offer goods below — if they accept, caravans travel both ways, and may be raided if they cross hostile land.`;
-  return `<div class="mini-note" style="font-style:italic;margin-bottom:8px">${s}</div>`;
+  return `<div class="mini-note" style="font-style:italic;margin-bottom:8px">${plPron(plName(nm)?s.replace(", and is willing",", and are willing").replace(", but has little",", but have little"):s,nm)}</div>`;
 }
 function renderTradeUI(cid){
+  if(atWarWithPlayer(cid)) return `<button class="btn gold" disabled style="margin-top:10px;width:100%">Propose Trade Agreement · Not While at War</button>`;
   return `<button class="btn gold" id="openTradeCompose" style="margin-top:10px;width:100%">Propose Trade Agreement</button>`;
 }
 // The trade-composition modal: all the offer/ask fields, with the player's storehouse totals in parentheses.
@@ -5599,9 +5630,9 @@ function openTradeCompose(cid){
   const p=P(), r=S.roles[cid];
   const have=(k)=> k==="hcs"?totalHCs(p.id):Math.floor(p.res[k]||0);
   const offerRows=RES_KEYS.map(k=>`<div class="res-pick">${resSymbol(k)}<label>${RES_LABEL[k]} <span class="stock">(${have(k)})</span></label><input type="number" min="0" value="0" id="tc-give-${k}"></div>`).join("")
-    +`<div class="res-pick"><label>Horse &amp; Chariot <span class="stock">(${have("hcs")})</span></label><input type="number" min="0" value="0" id="tc-give-hcs"></div>`;
+    +`<div class="res-pick">${resSymbol("hcs")}<label>Horse &amp; Chariot <span class="stock">(${have("hcs")})</span></label><input type="number" min="0" value="0" id="tc-give-hcs"></div>`;
   const wantRows=RES_KEYS.map(k=>`<div class="res-pick">${resSymbol(k)}<label>${RES_LABEL[k]}</label><input type="number" min="0" value="0" id="tc-get-${k}"></div>`).join("")
-    +`<div class="res-pick"><label>Horse &amp; Chariot</label><input type="number" min="0" value="0" id="tc-get-hcs"></div>`;
+    +`<div class="res-pick">${resSymbol("hcs")}<label>Horse &amp; Chariot</label><input type="number" min="0" value="0" id="tc-get-hcs"></div>`;
   // --- special trade routes between certain pairs (optional desert crossing / free sea lane) ---
   let routeBlock="";
   if(P().underSiege){
@@ -5617,8 +5648,8 @@ function openTradeCompose(cid){
     const through=(land||[]).slice(1,-1).map(c=>CITIES[c].name);
     const hops=land?land.length-1:0;
     routeBlock=`<div class="route-note desert">
-      <label><input type="checkbox" id="tcDesert"> Send the caravans across the desert — <b>${DESERT_TOLL} grain</b></label>
-      <div class="rn-sub">The overland road runs ${hops} stage${hops>1?"s":""}${through.length?` through ${joinNames(through)}`:""}, where any hostile power may cut it. The desert track (the dotted line) crosses straight to ${r.name} in a single stage, beyond their reach. The ${DESERT_TOLL} grain feeds the guides and pack animals — <b>no one receives it</b>, so count it on top of any grain you send.</div>
+      <label><input type="checkbox" id="tcDesert"> Send the caravans across the desert — <b>${DESERT_TOLL} Grain</b></label>
+      <div class="rn-sub">The overland road runs ${hops} stage${hops>1?"s":""}${through.length?` through ${joinNames(through)}`:""}, where any hostile power may cut it. The desert track (the dotted line) crosses straight to ${r.name} in a single stage, beyond their reach. The ${DESERT_TOLL} Grain feeds the guides and pack animals — <b>no one receives it</b>, so count it on top of any Grain you send.</div>
     </div>`;
   } else if(seaLinkBetween(p.city, r.city)){
     routeBlock=`<div class="route-note sea">
@@ -5637,7 +5668,8 @@ function openTradeCompose(cid){
     {label:"Propose Offer", cls:"gold", fn:()=>tcSubmit(cid)},
     {label:"Cancel", cls:"lapis", fn:closeModal}
   ]);
-  if(HAS_DOM){ $("modalHead").className="modal-head trade"; useModalMsg(); }
+  if(HAS_DOM){ $("modalHead").className="modal-head trade"; useModalMsg();
+    const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("trade-panel"); }   // two columns of goods need more room
   setModalPortrait(cid);
 }
 function tcSubmit(cid){
@@ -5647,14 +5679,14 @@ function tcSubmit(cid){
   if(!Object.keys(give).length&&!Object.keys(get).length){ say("Fill in the offer first."); return; }
   const p=P();
   for(const k in give){ if(k==="hcs"){ if(totalHCs(p.id)<give[k]){ say("You don't have that many chariots."); return; } }
-    else if((p.res[k]||0)<give[k]){ say(`You don't have ${give[k]} ${RES_LABEL[k]}. Deficit spending is not allowed.`); return; } }
+    else if((p.res[k]||0)<give[k]){ say(`Your storehouse holds only ${Math.floor(p.res[k]||0)} ${goodLabel(k,2)}.`); return; } }
   // The desert toll is grain SPENT ON TOP of anything the agreement sends, so a trade that
   // gives grain away must cover both out of the same storehouse.
   const viaDesert = !!($("tcDesert") && $("tcDesert").checked);
   if(viaDesert){
     const sending=give.grain||0, need=sending+DESERT_TOLL, held=Math.floor(p.res.grain||0);
     if(held<need){
-      say(`The desert crossing costs ${DESERT_TOLL} grain on top of the ${sending} you send, ${need} in all. You hold ${held}.`);
+      say(`The desert crossing costs ${DESERT_TOLL} Grain on top of the ${sending} you send, ${need} in all. You hold ${held}.`);
       return;
     }
   }
@@ -5676,9 +5708,6 @@ function num(id){ const e=$(id); return e?Math.max(0,parseInt(e.value,10)||0):0;
 function wireDrawer(cid){
   const r=ruler(cid), mine=isPlayer(cid);
   const on=(id,fn)=>{ const e=$(id); if(e)e.addEventListener("click",fn); };
-  // Military box shortcut → the army panel (manage yours, view theirs)
-  const _gar=garrisonAt(cid);
-  on("cityMilBtn",()=>{ if(_gar) openArmy(_gar.id); else if(mine){ openCityPanel(cid,"mil"); } });
   if(mine){
     on("openIrr",()=>openCityPanel(cid,"irr"));
     on("openMil",()=>openCityPanel(cid,"mil"));
@@ -5735,7 +5764,7 @@ function proposeTrade(cid, give, get){
   if(!Object.keys(give).length&&!Object.keys(get).length){ if(v)v.textContent="Fill in the offer first."; return {verdict:"refuse",why:"empty offer"}; }
   const p=P();
   for(const k in give){ if(k==="hcs"){if(totalHCs(p.id)<give[k]){if(v)v.textContent="You don't have that many chariots.";return {verdict:"refuse",why:"not enough"};}}
-    else if((p.res[k]||0)<give[k]){if(v)v.textContent=`You don't have ${give[k]} ${k}. Deficit spending is not allowed.`;return {verdict:"refuse",why:"not enough"};} }
+    else if((p.res[k]||0)<give[k]){if(v)v.textContent=`Your storehouse holds only ${Math.floor(p.res[k]||0)} ${goodLabel(k,2)}.`;return {verdict:"refuse",why:"not enough"};} }
   const res=aiEvaluateTrade(cid,give,get);
   if(res.verdict==="accept"){ executeTrade(cid,give,get); if(v){v.innerHTML=`<b style="color:var(--field-dark)">Agreed! The caravans set out.</b>`; setTimeout(renderDrawer,900);} }
   else if(res.verdict==="counter"){ if(v)v.textContent=`${S.roles[cid].name}: ${res.why}`; }
@@ -5854,8 +5883,8 @@ function confirmLevy(vassalId){
   const v=S.roles[vassalId];
   const have=totalMPs(vassalId);
   if(have<=0){ showToast(`${v.name} has no men left to muster.`); return; }
-  showModal(`Call Up a Levy from ${v.name}?`, false,
-    `<div class="mini-note" style="font-size:15px;line-height:1.6">
+  showModal(`Call Up a Levy from ${v.name}`, false,
+    `<div class="mini-note dlg-lead">
        ${v.name} can put <b>${have} MP</b> into the field. Those you call up will march to join your nearest host and serve under your banner.
        <br><br>They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.
        <br><br>Their common muster answers first; ${v.name} keeps its trained guards for its own walls as long as it can.
@@ -5945,7 +5974,10 @@ function renderArmyDrawer(){
     // Sliders are ALWAYS shown and start MAXED, so marching the whole host is simply "touch
     // nothing." The old March Entire Army / Split Forces toggle is gone: splitAndMarch already
     // short-circuits to moving the army itself when everything is sent, so one path serves both.
-    h+=`<div class="mini-note">All your men march by default. Draw a slider back to leave some behind as a separate force.</div>`;
+    // Notes go above the controls, never between buttons.
+    const investNote = (!assaultOutcomeAt(a.owner,a.loc) && a.besieging===a.loc)
+      ? `This army invests ${ruler(a.loc).name}. With no defenders left in the field, there is nothing to storm, so hold the siege and let hunger do the work. ` : "";
+    h+=`<div class="mini-note">${investNote}All your men march by default. Draw a slider back to leave some behind as a separate force.</div>`;
     for(const k of ["militia","guards","nomads","hcs"]){
       const max=k==="hcs"?Math.floor(a.hcs):a[k];
       if(max<=0) continue;
@@ -5971,8 +6003,6 @@ function renderArmyDrawer(){
                   : outcome==="raid" ? `Hunt Down the ${here.name}`
                   : `Attack ${foeNames||here.name} (Where You Stand)`;
       h+=`<button class="btn war" id="armyAssaultHere" style="width:100%;margin-top:8px">${label}</button>`;
-    } else if(a.besieging===a.loc){
-      h+=`<div class="mini-note" style="margin-top:8px">This army invests ${here.name}. With no defenders left in the field, there is nothing to storm — hold the siege and let hunger do the work.</div>`;
     }
   } else if(mine && a.moving){
     h+=`<div class="sect">On the March</div><div class="mini-note">This army is en route to ${CITIES[a.moving.to].name}. You can give new orders once it arrives.</div>`;
@@ -5989,10 +6019,10 @@ function renderArmyDrawer(){
       h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
   }
-  $("modalHead").textContent = mine?"Your Army":`${owner.name} Army`;
+  $("modalHead").textContent = mine?"Your Army":`${plName(owner.name)?owner.name.replace(/s$/,""):owner.name} Army`;   // "Hittite Army", "Assur Army"
   $("modalHead").className="modal-head war";
   setModalPortrait(a.owner);
-  $("modalBody").innerHTML = `<div class="army-tag-line">${tag}</div>` + h;
+  $("modalBody").innerHTML = `<div class="army-tag-line">${tag}</div>` + h; plGrammarDOM($("modalBody"));
   setModalActions([{label:"Close",fn:closeArmy}]);
   wireArmyDrawer(a);
   if(mine){ useModalMsg(); if(S._armyMsg) setModalMsg(S._armyMsg.text, S._armyMsg.ok?"ok":"err"); }
@@ -6141,7 +6171,7 @@ function renderCaravanDrawer(){
   $("modalHead").textContent="Trade Caravan";
   $("modalHead").className="modal-head good";
   setModalPortrait(car.recipient);   // portrait of the power the goods are bound for
-  $("modalBody").innerHTML=h;
+  $("modalBody").innerHTML=h; plGrammarDOM($("modalBody"));
   setModalActions([{label:"Close",fn:closeCaravan}]);
   const rb=$("caravanRaidBtn"); if(rb) rb.onclick=()=>attemptPlayerRaid(car.id);
 }
@@ -6184,6 +6214,10 @@ function setModalPortrait(roleId){
   if(!r||!img){ if(modal)modal.classList.remove("has-portrait"); if(img)img.removeAttribute("src"); return; }
   img.onerror=()=>{ if(modal)modal.classList.remove("has-portrait"); };  // missing file → no portrait
   img.alt=r.name; img.src=`${r.name}.png`;
+  // Where you stand with them, under their portrait (not under your own).
+  const tag=$("modalStance");
+  if(tag){ if(isPlayer(r.id)) tag.style.display="none";
+    else { const st=stanceOf(r.id); tag.className=`stance-badge s-${st}`; tag.textContent=`${st==="war"?"⚔ ":""}${STANCE_WORD[st]}`; tag.style.display=""; } }
   modal.classList.add("has-portrait");
 }
 function showModal(title,war,bodyHtml,actions){
@@ -6199,7 +6233,7 @@ function showModal(title,war,bodyHtml,actions){
 function useModalMsg(){ if(!HAS_DOM) return; const m=$("modalMsg"); if(m){ m.className="modal-msg on"; m.innerHTML=""; } }
 function setModalMsg(text,tone){
   if(!HAS_DOM) return; const m=$("modalMsg"); if(!m) return;
-  m.className="modal-msg on"+(text?" "+(tone||"info"):""); m.innerHTML=text||"";
+  m.className="modal-msg on"+(text?" "+(tone||"info"):""); m.innerHTML=plGrammar(text||"");
 }
 // Close and Cancel are always plain, so colour in a footer marks only a real action.
 function btnTone(a,war){ return /^(Close|Cancel)$/.test(a.label) ? "" : (a.cls||(war?"war":"gold")); }
@@ -6223,11 +6257,11 @@ function flashThenClose(text,tone,ms){
 }
 function fillModal(title,war,bodyHtml,actions){
   MODAL_GEN++;
-  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.remove("city-panel"); }
+  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.remove("city-panel","trade-panel"); }
   setModalPortrait(null);   // most modals have no portrait; specific ones set one after
   { const m=$("modalMsg"); if(m){ m.className="modal-msg"; m.innerHTML=""; } }   // only dialogs that report results show it
-  $("modalHead").textContent=title; $("modalHead").className="modal-head"+(war?" war":"");
-  $("modalBody").innerHTML=bodyHtml;
+  $("modalHead").textContent=plGrammar(title); $("modalHead").className="modal-head"+(war?" war":"");
+  $("modalBody").innerHTML=bodyHtml; plGrammarDOM($("modalBody"));
   const foot=$("modalFoot"); foot.innerHTML="";
   (actions||[{label:"Continue",fn:closeModal}]).forEach(a=>{
     const b=document.createElement("button");
@@ -6394,7 +6428,7 @@ function renderTradeOffer(id, give, get, isCounter){
     if(!Object.keys(nGive).length||!Object.keys(nGet).length){ setModalMsg("A trade needs something on both sides.","err"); return; }
     const p=P();
     for(const k in nGet){ const have=k==="hcs"?totalHCs(p.id):(p.res[k]||0); if(have<nGet[k]){ setModalMsg(`You don't have ${nGet[k]} ${k==="hcs"?"HC":RES_LABEL[k]} to give.`,"err"); return; } }
-    for(const k in nGive){ const has=k==="hcs"?totalHCs(id):(S.roles[id].res[k]||0); if(has<nGive[k]){ setModalMsg(`${r.name} won't part with that much ${k==="hcs"?"chariotry":RES_LABEL[k].toLowerCase()}.`,"err"); return; } }
+    for(const k in nGive){ const has=k==="hcs"?totalHCs(id):(S.roles[id].res[k]||0); if(has<nGive[k]){ setModalMsg(`${r.name} won't part with that much ${k==="hcs"?"chariotry":RES_LABEL[k]}.`,"err"); return; } }
     const theirGain=val(nGet), theirCost=val(nGive);
     if(theirGain >= theirCost*0.97){
       logEvent(`${r.name} accepts your counter.`,"trade"); settleTrade(id, nGive, nGet); refreshPanels();
@@ -6495,7 +6529,7 @@ function showTributeDemand(aid, tid){
   }
   const note = canPay ? `You hold ${goodsStr(k,have)}.`
     : silverOk ? `You have only ${goodsStr(k,have)}, but the envoy will take <b>${goodsStr("silver",sv)}</b> in its place.`
-    : `You have only ${goodsStr(k,have)}${k!=="silver"?`, and not the ${sv} silver they would take instead`:""} — refusal means war.`;
+    : `You have only ${goodsStr(k,have)}${k!=="silver"?`, and not the ${sv} Silver they would take instead`:""} — refusal means war.`;
   const actions=[];
   if(canPay || !silverOk) actions.push({label:titleCase(`Pay ${n} ${goodLabel(k,n)}`),cls:"gold",disabled:!canPay,fn:()=>{ closeModal(); pay(k,n); refreshPanels(); }});
   if(silverOk) actions.push({label:titleCase(`Pay ${sv} Silver Instead`),cls:"gold",fn:()=>{ closeModal(); pay("silver",sv); refreshPanels(); }});
@@ -6539,32 +6573,32 @@ function strategyGuide(){
   if(type==="city"){
     road=`
       <p>You rule one of the great <b>river cities</b>: the broadest irrigated fields, the most people, and the strongest armies at the start. Land is where your strength lies. Your storehouse counts for only half, so treat coin as the means to more land and a temple, not as the goal.</p>
-      <div class="sg-choice"><span class="sg-ct">Grow your land — your surest climb</span>Each new irrigated plot is <b>+1 VP</b> and richer taxes (2 silver &amp; 2 grain a year). Maintain what you hold — 1 silver per plot each year, or a quarter falls to ruin — and develop more at 4 silver a plot. It compounds, and no one can trade it away from you.</div>
-      <div class="sg-choice"><span class="sg-ct">Raise a temple — the great prize</span>Save toward <b>12 gold, 24 silver, 12 lapis, 75 grain</b> for a one-time <b>+25</b> and a stronger army. Your fields make silver and grain, so trade them for the gold and lapis a temple demands.</div>
-      <div class="sg-choice"><span class="sg-ct">Fill your storehouse — but it pays half</span>Your gold, silver, and lapis score at <b>half value</b> for a city-state, so coin is your <b>supporting</b> road, not your main one. Bank what is left once your fields and temple are seen to.</div>
+      <div class="sg-choice"><span class="sg-ct">Grow your land — your surest climb</span>Each new irrigated plot is <b>+1 VP</b> and richer taxes (2 Silver &amp; 2 Grain a year). Maintain what you hold — 1 Silver per plot each year, or a quarter falls to ruin — and develop more at 4 Silver a plot. It compounds, and no one can trade it away from you.</div>
+      <div class="sg-choice"><span class="sg-ct">Raise a temple — the great prize</span>Save toward <b>12 Gold, 24 Silver, 12 Lapis, 75 Grain</b> for a one-time <b>+25</b> and a stronger army. Your fields make Silver and Grain, so trade them for the Gold and Lapis a temple demands.</div>
+      <div class="sg-choice"><span class="sg-ct">Fill your storehouse — but it pays half</span>Your Gold, Silver, and Lapis score at <b>half value</b> for a city-state, so coin is your <b>supporting</b> road, not your main one. Bank what is left once your fields and temple are seen to.</div>
       <p class="mini-note">And never end a year <b>under siege</b>: a quarter of your fields fall to ruin, and the year's taxes are lost with them.</p>`;
   } else if(type==="mking"){
     const partner = r.id==="ugarit" ? "Byblos" : "Ugarit";
     road=`
       <p>You rule a <b>trading port</b> on the coast: few fields and no irrigation, but your storehouse scores in <b>full</b>, so wealth is your straightest road to greatness. You are smaller than the river cities, so let them fight one another while you sell to all of them.</p>
-      <div class="sg-choice"><span class="sg-ct">Master the bronze trade</span>You command much of the age's <b>bronze</b> — the metal every king needs to arm soldiers. Sell it dear, and let the kings bid against one another.</div>
-      <div class="sg-choice"><span class="sg-ct">Grow land without the plow</span>You farm without irrigation: spend grain to raise your people, and each new person brings <b>2 new plots</b>, each still <b>+1 VP</b>, with no upkeep and no decay. Each new person costs 5 grain for every person you already have, and your people stop at <b>15</b>.</div>
-      <div class="sg-choice"><span class="sg-ct">Raise a temple too</span>A one-time <b>+25</b> is within reach — 12 gold, 24 silver, 12 lapis, 75 grain.</div>
+      <div class="sg-choice"><span class="sg-ct">Master the Bronze trade</span>You command much of the age's <b>Bronze</b> — the metal every king needs to arm soldiers. Sell it dear, and let the kings bid against one another.</div>
+      <div class="sg-choice"><span class="sg-ct">Grow land without the plow</span>You farm without irrigation: spend Grain to raise your people, and each new person brings <b>2 new plots</b>, each still <b>+1 VP</b>, with no upkeep and no decay. Each new person costs 5 Grain for every person you already have, and your people stop at <b>15</b>.</div>
+      <div class="sg-choice"><span class="sg-ct">Raise a temple too</span>A one-time <b>+25</b> is within reach — 12 Gold, 24 Silver, 12 Lapis, 75 Grain.</div>
       <p class="mini-note">Keep <b>${partner}</b> friendly: trade between you crosses the <b>sea</b> and can never be raided — even under siege.</p>`;
   } else { // nomad
     road=`
-      <p>You ride to war with the <b>horse and chariot</b> — the terror weapon of the age, doubling your armies' strength and nearly doubling their speed. No settled king has it… yet. Your storehouse scores in <b>full</b>, so turn plunder and chariot-sales into gold, silver, and lapis.</p>
+      <p>You ride to war with the <b>horse and chariot</b> — the terror weapon of the age, doubling your armies' strength and nearly doubling their speed. No settled king has it… yet. Your storehouse scores in <b>full</b>, so turn plunder and chariot-sales into Gold, Silver, and Lapis.</p>
       <div class="sg-choice"><span class="sg-ct">Sell your chariots — or hoard them?</span>Your herds grow fast, about <b>half again each year</b>, until they fill your pastures at about <b>3 teams per person</b>, which soon outnumbers the warriors who can ride them. Every king will pay a fortune — but the moment you sell, the advantage spreads to all within a few years.</div>
-      <div class="sg-choice"><span class="sg-ct">Settle — or stay free?</span>While nomadic you are locked at 3 people, 3 warriors, and score <b>no land</b>. Spend <b>50 grain</b> to go civilized: you gain 6 fields (<b>+6 VP</b>), plus the freedom to grow your people (each new person brings 2 more plots, up to 15 people), build walls, and raise a temple — but your warriors soften, and you can no longer melt away into the hills.</div>
-      <p class="mini-note">Mind the <b>grain trap</b>: you begin with none and grow none until you settle, yet settling costs 50 grain, and once settled, each trained guard costs 4 grain a year. Trade for it early.</p>`;
+      <div class="sg-choice"><span class="sg-ct">Settle — or stay free?</span>While nomadic you are locked at 3 people, 3 warriors, and score <b>no land</b>. Spend <b>50 Grain</b> to go civilized: you gain 6 fields (<b>+6 VP</b>), plus the freedom to grow your people (each new person brings 2 more plots, up to 15 people), build walls, and raise a temple — but your warriors soften, and you can no longer melt away into the hills.</div>
+      <p class="mini-note">Mind the <b>Grain trap</b>: you begin with none and grow none until you settle, yet settling costs 50 Grain, and once settled, each trained guard costs 4 Grain a year. Trade for it early.</p>`;
   }
 
   // --- WHAT YOUR REALM YIELDS (data-driven from prod + land income) ---
-  const py=[]; if(r.prod) for(const k of RES_KEYS){ if(r.prod[k]) py.push(`<b>${r.prod[k]}</b> ${RES_LABEL[k].toLowerCase()}`); }
+  const py=[]; if(r.prod) for(const k of RES_KEYS){ if(r.prod[k]) py.push(`<b>${r.prod[k]}</b> ${RES_LABEL[k]}`); }
   let yieldStr = py.length ? `Each year your mines and workshops bring ${joinNames(py)}.` : "";
   const landHolder=(type==="city"||type==="mking"||civ);
   if(landHolder){
-    yieldStr += ` Your fields add <b>2 silver</b> and <b>2 grain</b> per plot — about <b>${r.plots*2} silver</b> and <b>${r.plots*2} grain</b> at your present ${r.plots} plots.`;
+    yieldStr += ` Your fields add <b>2 Silver</b> and <b>2 Grain</b> per plot — about <b>${r.plots*2} Silver</b> and <b>${r.plots*2} Grain</b> at your present ${r.plots} plots.`;
   } else if(type==="nomad"){
     yieldStr += ` You draw nothing from the land until you settle — but your chariot herds grow each year until your pastures are full.`;
   }
@@ -6572,8 +6606,8 @@ function strategyGuide(){
   // Wealth scores at full value for merchant-kings and nomads, but at HALF for a
   // city-state (whose road to victory is meant to run through land and temple).
   const wealthV = type==="city"
-    ? `2 gold = 1 VP · 8 silver = 1 VP · 4 lapis = 1 VP — a city-state's storehouse is scored at <b>half value</b>, for your riches are meant to flow into land and temple, not sit as coin. Only gold, silver, and lapis count — bronze, copper, tin, and grain are tools, worth nothing in themselves.`
-    : `1 gold = 1 VP · 4 silver = 1 VP · 2 lapis = 1 VP, all at <b>full value</b>. Only gold, silver, and lapis count — bronze, copper, tin, and grain are tools, worth nothing in themselves.`;
+    ? `2 Gold = 1 VP · 8 Silver = 1 VP · 4 Lapis = 1 VP — a city-state's storehouse is scored at <b>half value</b>, for your riches are meant to flow into land and temple, not sit as coin. Only Gold, Silver, and Lapis count — Bronze, Copper, Tin, and Grain are tools, worth nothing in themselves.`
+    : `1 Gold = 1 VP · 4 Silver = 1 VP · 2 Lapis = 1 VP, all at <b>full value</b>. Only Gold, Silver, and Lapis count — Bronze, Copper, Tin, and Grain are tools, worth nothing in themselves.`;
 
   const body=`
     <div class="sg-body">
@@ -6582,7 +6616,7 @@ function strategyGuide(){
       <div class="sect">How the Score Is Counted</div>
       <div class="sg-src">${coinIco}<div><div class="sg-k">Wealth in your storehouse</div><div class="sg-v">${wealthV}</div></div></div>
       <div class="sg-src">${landIco}<div><div class="sg-k">Land you hold</div><div class="sg-v">${landText}</div></div></div>
-      <div class="sg-src">${templeIco}<div><div class="sg-k">A temple raised</div><div class="sg-v">A one-time <b>+25</b> — the single greatest prize — and it steels your soldiers' morale. It costs 12 gold, 24 silver, 12 lapis, and 75 grain, and may be built once.</div></div></div>
+      <div class="sg-src">${templeIco}<div><div class="sg-k">A temple raised</div><div class="sg-v">A one-time <b>+25</b> — the single greatest prize — and it steels your soldiers' morale. It costs 12 Gold, 24 Silver, 12 Lapis, and 75 Grain, and may be built once.</div></div></div>
       <p class="mini-note">Beware the losses: each plot fallen below your start costs 1 VP, and losing your <b>independence</b> costs 10 VP. You win those 10 back if you rise and throw off your master.</p>
       <p class="mini-note">Mind the other powers, too: they make friends among themselves, and striking one may bring its friends against you. Pull too far ahead, or conquer too often, and your neighbors may form a league to stop you.</p>
 
@@ -6626,39 +6660,39 @@ function advisorTips(){
   if(r.type==="city" && !r.underSiege){
     const paying = r.irrigateAuto===false ? Math.min(r.irrigateCount??r.plots, r.plots) : r.plots;
     if(paying<r.plots) tips.push({t:`Maintain all your fields`, x:`You are paying for only <b>${paying} of ${r.plots}</b> plots. A quarter of the rest will fall to ruin, and each lost plot costs <b>1 VP</b>.`});
-    else if(Math.floor(r.res.silver||0)<r.plots) tips.push({t:`Keep silver for your fields`, x:`Upkeep is <b>${r.plots} silver</b> a year and you hold ${Math.floor(r.res.silver||0)}. A quarter of whatever you can't pay for falls to ruin.`});
+    else if(Math.floor(r.res.silver||0)<r.plots) tips.push({t:`Keep Silver for your fields`, x:`Upkeep is <b>${r.plots} Silver</b> a year and you hold ${Math.floor(r.res.silver||0)}. A quarter of whatever you can't pay for falls to ruin.`});
   }
   // --- the big prizes ---
   if(r.type==="nomad" && !r.civilized){
     const g=Math.floor(r.res.grain||0);
     tips.push(g>=50
-      ? {t:`Settle, if you're ready`, x:`You hold the <b>50 grain</b> it costs to go civilized: <b>+6 VP</b> at once, room to grow, and a temple within reach. You give up melting away into the hills.`}
-      : {t:`Trade for grain`, x:`You hold <b>${g}</b> of the 50 grain it takes to settle, and you grow none until you do. Your copper and tin will buy it.`});
+      ? {t:`Settle, if you're ready`, x:`You hold the <b>50 Grain</b> it costs to go civilized: <b>+6 VP</b> at once, room to grow, and a temple within reach. You give up melting away into the hills.`}
+      : {t:`Trade for Grain`, x:`You hold <b>${g}</b> of the 50 Grain it takes to settle, and you grow none until you do. Your Copper and Tin will buy it.`});
   }
   if(landed && !(r.temple||r.templeBuilt)){
     const short=shortList(r,TEMPLE_COST);
     if(!short.length) tips.push({t:`Raise your temple`, x:`You can afford it now: a one-time <b>+25 VP</b> and stronger soldiers. Open <b>Improvements and Public Works</b>.`});
     else {
-      const missing=joinNames(short.map(o=>`${o.n} ${RES_LABEL[o.k].toLowerCase()}`));
+      const missing=joinNames(short.map(o=>`${o.n} ${RES_LABEL[o.k]}`));
       const firstK=short.find(o=>o.k!=="grain")||short[0], sup=supplierOf(firstK.k, firstK.n);
-      tips.push({t:`Save for a temple`, x:`A temple is worth <b>+25 VP</b>. You still need <b>${missing}</b>.${sup?` ${sup.name} has ${RES_LABEL[firstK.k].toLowerCase()} to trade.`:``}`});
+      tips.push({t:`Save for a temple`, x:`A temple is worth <b>+25 VP</b>. You still need <b>${missing}</b>.${sup?` ${sup.name} has ${RES_LABEL[firstK.k]} to trade.`:``}`});
     }
   }
   // --- steady growth ---
   if(r.type==="city" && !r.underSiege && r.plots<r.maxPlots){
     const can=Math.min(r.maxPlots-r.plots-(r._devPending||0), Math.floor(Math.max(0,(r.res.silver||0)-r.plots)/4));
-    if(can>0) tips.push({t:`Dig new fields`, x:`After this year's upkeep you can afford about <b>${can}</b> new plot${can>1?"s":""} at 4 silver each, <b>+1 VP</b> apiece and more taxes every year after.`});
+    if(can>0) tips.push({t:`Dig new fields`, x:`After this year's upkeep you can afford about <b>${can}</b> new plot${can>1?"s":""} at 4 Silver each, <b>+1 VP</b> apiece and more taxes every year after.`});
   }
   if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop<POP_CAP){
     const each=r.pop*5, can=Math.min(POP_CAP-r.pop-(r._popPending||0), Math.floor((r.res.grain||0)/each));
     tips.push(can>0
-      ? {t:`Raise your people`, x:`You can feed <b>${can}</b> more ${can>1?"people":"person"} at ${each} grain each. Each brings <b>2 new plots</b>, +2 VP.`}
-      : {t:`Gather grain to grow`, x:`Each new person costs <b>${each} grain</b> and brings 2 new plots, +2 VP. You hold ${Math.floor(r.res.grain||0)}.`});
+      ? {t:`Raise your people`, x:`You can feed <b>${can}</b> more ${can>1?"people":"person"} at ${each} Grain each. Each brings <b>2 new plots</b>, +2 VP.`}
+      : {t:`Gather Grain to grow`, x:`Each new person costs <b>${each} Grain</b> and brings 2 new plots, +2 VP. You hold ${Math.floor(r.res.grain||0)}.`});
   }
   if(r.type!=="city"){
-    tips.push({t:`Sell what doesn't score`, x:`Your gold, silver, and lapis count in <b>full</b>. Copper, tin, bronze, and spare grain count for nothing until you trade them for those.`});
+    tips.push({t:`Sell what doesn't score`, x:`Your Gold, Silver, and Lapis count in <b>full</b>. Copper, Tin, Bronze, and spare Grain count for nothing until you trade them for those.`});
   } else {
-    tips.push({t:`Bank what is left`, x:`Your treasure counts at half, but it still counts. Once your fields and temple are seen to, keep your gold, silver, and lapis.`});
+    tips.push({t:`Bank what is left`, x:`Your treasure counts at half, but it still counts. Once your fields and temple are seen to, keep your Gold, Silver, and Lapis.`});
   }
   return tips.slice(0,2);
 }
@@ -6673,7 +6707,7 @@ function scoreRowsHTML(){
   const row=(ico,k,v,n,neg)=>`<div class="sg-src">${ico}<div class="sg-main"><div class="sg-k">${k}</div><div class="sg-v">${v}</div></div><div class="sg-n${neg?" neg":""}">${n}</div></div>`;
   const rows=[];
   rows.push(row(SG_ICO.coin,"Wealth in your storehouse",
-    b.isCity ? `Your gold, silver, and lapis are worth ${fmt(b.rawWealth)}, counted at <b>half</b> for a city-state.` : `Your gold, silver, and lapis, counted in full.`, fmt(b.wealth)));
+    b.isCity ? `Your Gold, Silver, and Lapis are worth ${fmt(b.rawWealth)}, counted at <b>half</b> for a city-state.` : `Your Gold, Silver, and Lapis, counted in full.`, fmt(b.wealth)));
   rows.push(row(SG_ICO.land,"Land you hold",
     (r.type==="nomad"&&!r.civilized&&!b.heldLand) ? `None while you roam. Settle or conquer to score land.`
       : `${b.ownLand>=0?`${b.ownLand} plot${b.ownLand===1?"":"s"} above`:`${-b.ownLand} plot${b.ownLand===-1?"":"s"} below`} your start${b.heldLand?`, plus <b>${b.heldLand}</b> held in your vassals`:``}.`,
@@ -6739,7 +6773,7 @@ function showStandings(){
     ${advisorHTML(myRank===1?"To Keep Your Lead":"To Improve Your Standing")}
     <div class="sect">How the Score Is Counted</div>
     <div class="st-count">
-      <div class="sg-choice"><span class="sg-ct">${SG_ICO.coin}Wealth</span><div class="sg-cv">1 gold, 4 silver, or 2 lapis = 1 VP. A city-state's wealth counts at half. Other goods count for nothing.</div></div>
+      <div class="sg-choice"><span class="sg-ct">${SG_ICO.coin}Wealth</span><div class="sg-cv">1 Gold, 4 Silver, or 2 Lapis = 1 VP. A city-state's wealth counts at half. Other goods count for nothing.</div></div>
       <div class="sg-choice"><span class="sg-ct">${SG_ICO.land}Land</span><div class="sg-cv">+1 for each plot above your starting land, plus every plot of your vassals. −1 for each plot below your start.</div></div>
       <div class="sg-choice"><span class="sg-ct">${SG_ICO.temple}Temple</span><div class="sg-cv">+25, once.</div></div>
       <div class="sg-choice"><span class="sg-ct">${SG_ICO.loss}Penalty</span><div class="sg-cv">−10 for losing your independence, won back if you rise and break free.</div></div>
@@ -6820,6 +6854,7 @@ function boot(resumed){
   $("btnFast").onclick=()=>setSpeed("fast");
   $("vpBadge").onclick=showStandings;
   $("guideBtn").onclick=strategyGuide;
+  $("roleBtn").onclick=()=>openCity(S.playerId);
   $("playingName").textContent=S.roles[S.playerId].name;
   // Keep the edge-fades in sync with any scroll (wheel, trackpad swipe, or drag).
   $("feed").addEventListener("scroll",updateFeedFade,{passive:true});
@@ -6873,18 +6908,18 @@ function loadGame(sv){
 const ROLE_FLAVOR={
   babylon:"The great city on the Euphrates, rich in fields and favored by the gods. You begin first among equals — and every rival knows it.",
   assur:"A hard northern power, warlike and proud. Assur's spears are feared from the mountains to the plain.",
-  larsa:"A canny southern rival, patient and rich in copper, its barges crowding the great river.",
+  larsa:"A canny southern rival, patient and rich in Copper, its barges crowding the great river.",
   eshnunna:"Guardian of the eastern approaches, ever watchful of the highland peoples at its back.",
-  mari:"Master of the middle Euphrates and its caravan roads — wealthy in lapis, and in intrigue.",
-  aleppo:"A western crossroads of trade and war, its markets bright with copper and worked stone.",
-  ugarit:"A merchant-king of the coast — thin in land, fat in bronze, growing rich as the middleman of the age.",
-  byblos:"The cedar port, trading copper and craft across the sea. Wealth, not soil, is your road to greatness.",
+  mari:"Master of the middle Euphrates and its caravan roads — wealthy in Lapis, and in intrigue.",
+  aleppo:"A western crossroads of trade and war, its markets bright with Copper and worked stone.",
+  ugarit:"A merchant-king of the coast — thin in land, fat in Bronze, growing rich as the middleman of the age.",
+  byblos:"The cedar port, trading Copper and craft across the sea. Wealth, not soil, is your road to greatness.",
   kassites:"Horse-peoples of the eastern hills, raiders by blood. Plunder the settled lands — or one day settle richly yourself.",
   hittites:"Iron-willed highlanders from the far northwest, swift to raid and slow to forget a wrong.",
   hurrians:"Northern nomads pressing down from the mountains, hungry for the green fields of the plain."
 };
 const PICKER_GROUPS=[
-  {type:"city",  label:"CITY-STATES",    note:"Win through land and irrigation — your fields count for much toward victory, your gold for less."},
+  {type:"city",  label:"CITY-STATES",    note:"Win through land and irrigation — your fields count for much toward victory, your Gold for less."},
   {type:"mking", label:"MERCHANT-KINGS", note:"Few fields, but your storehouses score in full. Grow rich, and outlast them all."},
   {type:"nomad", label:"NOMAD PEOPLES",  note:"Begin uncivilized — no fields, no walls. Raid, grow strong, and perhaps settle into a city of your own."}
 ];
