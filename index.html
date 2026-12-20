@@ -390,7 +390,8 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   display:none;align-items:flex-end;justify-content:flex-start;
   padding:20px 20px 20px calc(var(--chron-w) + 20px)}
 #modal-veil.open{display:flex}
-#modal-veil.centered{align-items:center;justify-content:center;padding:20px}
+#modal-veil.centered{align-items:center;justify-content:center;
+  padding:calc(var(--topbar-h) + 20px) calc(var(--rail-w) + 20px) 20px calc(var(--chron-w) + 20px)}   /* centered over the map: clear of the top bar, Chronicle and city panel */
 .army-tag-line{font-family:'Alegreya',serif;font-style:italic;color:var(--war-deep);font-size:13.5px;margin-bottom:8px;font-weight:600}
 .modal{background:linear-gradient(160deg,var(--parch),var(--clay));border:2px solid var(--gold-deep);
   border-radius:10px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);
@@ -595,14 +596,26 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   .modal-footrow{flex-wrap:wrap}
   .modal-msg.on{flex-basis:100%}
   .tc-cols{grid-template-columns:1fr}
+  #modal-veil.centered{padding:20px}
   :root{--rail-w:0px}
   :root{--chron-w:0px}
-  #chronbar{display:none}
+  /* The Chronicle moves into the bottom sheet, under the city panel (placeChronicle() moves it). */
+  #drawer{overflow-y:auto}
+  #drawer .drawer-body{flex:none;overflow:visible}
+  #drawer #chronbar{position:static;width:auto;border-right:none;box-shadow:none;
+    border-top:3px solid var(--gold-deep);pointer-events:auto}
+  #drawer #chronbar::before{content:"Chronicle";font-family:'Cinzel',serif;font-weight:600;font-size:16px;
+    color:var(--gold-lit);padding:12px 16px 0}
+  #drawer #feed{max-height:60vh}
   #toast{left:20px}
-  #topbar{height:auto;flex-wrap:wrap;padding:6px 10px;gap:6px;position:absolute}
-  .crest{font-size:16px;margin-right:8px}
+  /* Phone top bar in three rows: the title, the three gold badges, then the clock. */
+  #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:absolute}
+  .crest{position:static;transform:none;order:0;width:100%;text-align:center;font-size:16px}
+  .vp-badge{order:1;flex:1 1 0;min-width:0;margin-left:0;padding:4px 8px}
+  .guide-badge{margin-left:0}
+  .role-badge .n{font-size:14.5px;overflow:hidden;text-overflow:ellipsis}
   .hud-spacer{display:none}
-  .clock-cluster{order:3;width:100%;justify-content:flex-start}
+  .clock-cluster{order:2;width:100%;justify-content:flex-start}
   .season-band{flex:1;width:auto;min-width:130px}
   /* map on top; the city panel is the always-open bottom sheet (Chronicle is desktop-only for now) */
   #mapview{right:0;bottom:42vh}
@@ -6290,11 +6303,13 @@ function openVeil(){
 function closeModal(){ if(!HAS_DOM)return; $("modal-veil").classList.remove("open"); resumeAfterDecision(); syncMap(); if(S.selCity)renderDrawer(); pumpDecisions(); }
 
 /* ---- draggable modal: reset to centered on open, drag by the header ---- */
+const MODALS_CENTERED=true;
 function resetModalPosition(){
   if(!HAS_DOM)return;
   const m=$("modal-veil").querySelector(".modal");
   if(!m)return;
-  $("modal-veil").classList.remove("centered");   // default corner; centered modals re-add this after showModal
+  // Trial (Paul, Dec 20): every dialog opens centered over the map. Set to false for the old lower-left corner.
+  $("modal-veil").classList.toggle("centered", MODALS_CENTERED);
   m.classList.remove("dragging-enabled");
   m.style.left=""; m.style.top=""; m.style.right=""; m.style.bottom="";
 }
@@ -6845,7 +6860,27 @@ function wireMapZoom(){
   let saved="all"; try{ saved=localStorage.getItem(ZOOM_KEY)||"all"; }catch(e){}
   setMapZoom(saved);
 }
+// The top bar wraps to three rows on a phone, so its height is measured, not assumed:
+// the map, Chronicle, city panel and dialogs all start at --topbar-h.
+function syncTopbarHeight(){
+  if(!HAS_DOM) return; const tb=$("topbar"); if(!tb) return;
+  const root=document.documentElement.style;
+  if(!(window.matchMedia&&window.matchMedia("(max-width:760px)").matches)){ root.removeProperty("--topbar-h"); return; }   // desktop keeps its 60px
+  const h=Math.ceil(tb.getBoundingClientRect().height);
+  if(h>0) root.setProperty("--topbar-h", h+"px");
+}
+// On a phone the Chronicle sits in the bottom sheet under the city panel; on a wide screen it
+// goes back to its own left sidebar.
+function placeChronicle(){
+  if(!HAS_DOM) return; const cb=$("chronbar"), dr=$("drawer"); if(!cb||!dr) return;
+  const phone=(window.matchMedia&&window.matchMedia("(max-width:760px)").matches);
+  if(phone && cb.parentElement!==dr) dr.appendChild(cb);
+  else if(!phone && cb.parentElement===dr) dr.parentElement.insertBefore(cb,dr);
+}
 function boot(resumed){
+  syncTopbarHeight(); placeChronicle();
+  if(!window._tbHooked){ window._tbHooked=true; window.addEventListener("resize",()=>{ syncTopbarHeight(); placeChronicle(); });
+    if(window.ResizeObserver) new ResizeObserver(syncTopbarHeight).observe($("topbar")); }
   buildMapStatic();
   wireMapZoom();
   syncTop(); syncClock(); syncClockButtons(); renderFeed(); syncMap();
