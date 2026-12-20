@@ -5923,6 +5923,7 @@ function renderArmyDrawer(){
   const a=S.armies.find(x=>x.id===S.selArmy); 
   if(!a){ closeArmy(); return; }
   const mine=isPlayer(a.owner), owner=S.roles[a.owner];
+  let footActs=[{label:"Close",fn:closeArmy}];
   let tag = a.moving ? `on the march from ${CITIES[a.moving.from].name} to ${CITIES[a.moving.to].name}`
           : a.besieging ? `besieging ${CITIES[a.besieging].name}`
           : `standing at ${CITIES[a.loc].name}`;
@@ -6011,7 +6012,7 @@ function renderArmyDrawer(){
     if(a.besieging){
       h+=`<label class="field-row" style="margin-top:4px"><input type="checkbox" id="armyBurn"${draft&&draft.burn?" checked":""}> Burn the fields around ${CITIES[a.loc].name} when you leave</label>`;
     }
-    h+=`<button class="btn war" id="armyMarch" style="width:100%;margin-top:8px">Issue Marching Orders</button>`;
+    footActs=[{label:"Issue Marching Orders",cls:"war",id:"armyMarch",fn:()=>{}},{label:"Cancel",fn:closeArmy}];
     // if standing where there is something to attack, offer a direct assault
     const here=ruler(a.loc);
     const outcome=assaultOutcomeAt(a.owner,a.loc);
@@ -6021,7 +6022,7 @@ function renderArmyDrawer(){
                   : outcome==="conquer" ? `Seize ${here.name} (Where You Stand)`
                   : outcome==="raid" ? `Hunt Down the ${here.name}`
                   : `Attack ${foeNames||here.name} (Where You Stand)`;
-      h+=`<button class="btn war" id="armyAssaultHere" style="width:100%;margin-top:8px">${label}</button>`;
+      h+=`<div class="sect">Attack Where You Stand</div><button class="btn war" id="armyAssaultHere" style="width:100%;margin-top:8px">${label}</button>`;
     }
   } else if(mine && a.moving){
     h+=`<div class="sect">On the March</div><div class="mini-note">This army is en route to ${CITIES[a.moving.to].name}. You can give new orders once it arrives.</div>`;
@@ -6031,9 +6032,9 @@ function renderArmyDrawer(){
       h+=`<div class="sect">A Vassal's Host</div>`
         +`<div class="mini-note">This army answers to ${owner.name}, who answers to you. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
       if(!a.moving && totalMPs(a.owner)>0)
-        h+=`<button class="btn gold" id="armyLevyBtn" style="width:100%;margin-top:8px">Call Up a Levy from ${owner.name}</button>`;
+        footActs=[{label:`Call Up a Levy from ${owner.name}`,cls:"gold",id:"armyLevyBtn",fn:()=>{}},{label:"Cancel",fn:closeArmy}];
       else
-        h+=`<button class="btn gold" disabled style="width:100%;margin-top:8px">${a.moving?"Call Up a Levy · Once Their Men Halt":"Call Up a Levy · No Men Left to Muster"}</button>`;
+        footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":"Call Up a Levy · No Men Left to Muster",cls:"gold",disabled:true,fn:()=>{}},{label:"Cancel",fn:closeArmy}];
     } else {
       h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
@@ -6042,7 +6043,7 @@ function renderArmyDrawer(){
   $("modalHead").className="modal-head war";
   setModalPortrait(a.owner);
   $("modalBody").innerHTML = `<div class="army-tag-line">${tag}</div>` + h; plGrammarDOM($("modalBody"));
-  setModalActions([{label:"Close",fn:closeArmy}]);
+  setModalActions(footActs);
   wireArmyDrawer(a);
   if(mine){ useModalMsg(); if(S._armyMsg) setModalMsg(S._armyMsg.text, S._armyMsg.ok?"ok":"err"); }
   else { const m=$("modalMsg"); if(m){ m.className="modal-msg"; m.innerHTML=""; } }
@@ -6180,7 +6181,6 @@ function renderCaravanDrawer(){
     h+=`<div class="sect">Waylay the Caravan</div>`
       +`<div class="mini-note">${via}, so you could fall upon it and seize its cargo — success is <b>${word}</b>. `
       +`${victimNames} will hold it against you whether you succeed or fail.</div>`;
-    h+=`<button class="btn war" id="caravanRaidBtn" style="width:100%;margin-top:8px">Attempt to Raid This Caravan</button>`;
   } else if(info.pinned){
     h+=`<div class="mini-note">${P().name} is ringed with enemies and you have no MPs left within the walls. You can only watch the caravan pass.</div>`;
   } else if(car.playerRaidTried){
@@ -6191,7 +6191,7 @@ function renderCaravanDrawer(){
   $("modalHead").className="modal-head good";
   setModalPortrait(car.recipient);   // portrait of the power the goods are bound for
   $("modalBody").innerHTML=h; plGrammarDOM($("modalBody"));
-  setModalActions([{label:"Close",fn:closeCaravan}]);
+  setModalActions(canRaid?[{label:"Attempt to Raid This Caravan",cls:"war",id:"caravanRaidBtn",fn:()=>{}},{label:"Cancel",fn:closeCaravan}]:[{label:"Close",fn:closeCaravan}]);
   const rb=$("caravanRaidBtn"); if(rb) rb.onclick=()=>attemptPlayerRaid(car.id);
 }
 // Player-ordered raid, resolved immediately: one attempt per caravan, win or lose it sours
@@ -6260,7 +6260,7 @@ function btnTone(a,war){ return /^(Close|Cancel)$/.test(a.label) ? "" : (a.cls||
 function setModalActions(actions,war){
   if(!HAS_DOM) return; const foot=$("modalFoot"); foot.innerHTML="";
   for(const a of actions){ const b=document.createElement("button"); b.className="btn "+btnTone(a,war);
-    b.textContent=a.label; if(a.disabled) b.disabled=true; else b.onclick=()=>{ CLICK_GEN=MODAL_GEN; a.fn(); }; foot.appendChild(b); }
+    b.textContent=a.label; if(a.id) b.id=a.id; if(a.disabled) b.disabled=true; else b.onclick=()=>{ CLICK_GEN=MODAL_GEN; a.fn(); }; foot.appendChild(b); }
 }
 // Show an outcome on the message line for a moment, then close: for dialogs whose answer
 // isn't known until you act (friendship, tribute, peace, aid, a counter-offer, a gift).
