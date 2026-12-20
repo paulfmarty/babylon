@@ -48,7 +48,7 @@ body{
   -webkit-font-smoothing:antialiased;
   user-select:none;
 }
-#stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+#stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden}   /* dvh: the phone's visible height, below its address bar */
 
 /* ============ MAP ============ */
 /* map fills everything left of the rail; the rail sits beside it, never over it */
@@ -562,7 +562,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   transition:all .15s}
 .big-start:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 9px 26px rgba(0,0,0,.5)}
 .big-start:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-#splash{overflow-y:auto}
+/* Centred when it fits, scrollable from the very top when it doesn't: justify-content:center on
+   an overflowing column cuts off the top and bottom, so the start button could be unreachable
+   on a phone. Auto margins on the first and last children centre it without that trap. */
+#splash{overflow-y:auto;justify-content:flex-start}
+#splash > :first-child{margin-top:auto}
+#splash > :last-child{margin-bottom:auto}
 #resumeBox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:-8px 0 20px}
 #resumeBox.hidden{display:none}
 .resume-note{color:var(--tan-lit);font-size:14.5px;font-style:italic;opacity:.9}
