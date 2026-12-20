@@ -1156,16 +1156,16 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome){
     if(mpCount(army)>0) retreatHome([army],army.owner);
     const where=CITIES[cid].name;
     if(isPlayer(army.owner)){
-      logEvent(`Your army finds ${defMP} MP drawn up at ${where} against its ${attMP} and turns back, losing 1 MP on the road.`,"war");
+      logEvent(`Your army finds ${mpN(defMP)} drawn up at ${where} against its ${attMP} and turns back, losing 1 MP on the road.`,"war");
       queueDecision(()=>{
         showModal("Your Army Turns Back", true,
-          `<p>Your captains come in sight of <b>${where}</b> and find <b>${defMP} MP</b> drawn up against their <b>${attMP}</b> — worse than two to one.</p>
+          `<p>Your captains come in sight of <b>${where}</b> and find <b>${mpN(defMP)}</b> drawn up against their <b>${attMP}</b> — worse than two to one.</p>
            <p>They will not throw the army away on those odds. The column turns for home, and <b>1 MP</b> is lost covering the withdrawal.</p>`,
           [{label:"They Were Right to Turn Back",fn:closeModal}]);
         setModalPortrait(S.playerId);
       });
     } else if(defArmies.some(a=>isPlayer(a.owner))){
-      logEvent(`${attName} comes within sight of ${where}, finds your ${defMP} MP waiting, and withdraws.`,"good");
+      logEvent(`${attName} comes within sight of ${where}, finds your ${mpN(defMP)} waiting, and withdraws.`,"good");
     } else {
       logEvent(`${attName} draws off from ${where} rather than face odds of ${defMP} to ${attMP}.`);
     }
@@ -1177,14 +1177,14 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome){
   // destroyed in the open. Without walls there is nowhere to withdraw TO, so it must fight.
   if(defHome && attMP > defMP*RETREAT_ODDS
      && defR.walls && !(defR.type==="nomad" && !defR.civilized)){
-    logEvent(`${defR.name} will not meet ${attMP} MP in the open with ${defMP}, and falls back behind the walls of ${CITIES[cid].name}.`,"war");
+    logEvent(`${defR.name} will not meet ${mpN(attMP)} in the open with ${defMP}, and falls back behind the walls of ${CITIES[cid].name}.`,"war");
     beginSiege(army,cid);          // announces the siege, and recalls their field armies
     // The player attacked and nothing visible happened except a Chronicle line, which is easy to
     // miss (and with the old attack loop, the button just came back). Say it plainly.
     if(isPlayer(army.owner)){
       queueDecision(()=>{
         showModal(`${defR.name} Falls Back Behind the Walls`, true,
-          `<p>${defR.name} will not meet your <b>${attMP} MP</b> in the open with only <b>${defMP}</b>. They have shut the gates of <b>${CITIES[cid].name}</b> and wait behind the walls.</p>
+          `<p>${defR.name} will not meet your <b>${mpN(attMP)}</b> in the open with only <b>${defMP}</b>. They have shut the gates of <b>${CITIES[cid].name}</b> and wait behind the walls.</p>
            <p class="mini-note">There is no battle to fight. Your army now besieges the city: it must be starved out, or offered terms. Each year it holds out costs them 10 Grain a head.</p>`,
           [{label:"Hold the Siege",fn:closeModal}]);
         setModalPortrait(defR.id);
@@ -1777,12 +1777,12 @@ function confirmSally(cid){
   const gar=garrisonOf(cid);
   const myForce=gar.reduce((s,a)=>s+mpCount(a),0);
   const myHC=Math.floor(gar.reduce((s,a)=>s+a.hcs,0));
-  if(myForce<=0){ showToast("You have no soldiers within the walls to sally with."); renderDrawer(); return; }
+  if(myForce<=0){ showToast("You have no MPs within the walls to sally with."); renderDrawer(); return; }
   const theirForce=bs.reduce((s,a)=>s+mpCount(a),0);
   const theirHC=bs.reduce((s,a)=>s+Math.floor(a.hcs),0);
   const names=joinNames([...new Set(bs.map(a=>S.roles[a.owner].name))]);
   showModal(`Open the Gates of ${r.name}`, true,
-    `<div class="mini-note dlg-lead">Every soldier within the walls — <b>${myForce} MP</b>${myHC?` and <b>${myHC}</b> chariot${myHC>1?"s":""}`:""} — would sally out against the siege lines of <b>${names}</b>, <b>${theirForce} MP</b>${theirHC?` and ${theirHC} chariot${theirHC>1?"s":""}`:""} strong.
+    `<div class="mini-note dlg-lead">Your whole force within the walls, <b>${mpN(myForce)}</b>${myHC?` and <b>${myHC}</b> chariot${myHC>1?"s":""}`:""}, would sally out against the siege lines of <b>${names}</b>, <b>${mpN(theirForce)}</b>${theirHC?` and ${theirHC} chariot${theirHC>1?"s":""}`:""} strong.
      <br><br>Your men fight on their own ground and take heart from it. But a sortie thrown back leaves the walls thinly held, and the siege goes on regardless.</div>`,
     [{label:"Open the Gates", cls:"war", fn:()=>{ closeModal(); setTimeout(()=>playerSally(cid),260); }},
      {label:"Cancel", fn:closeModal}]);
@@ -1792,7 +1792,7 @@ function playerSally(cid){
   const r=ruler(cid);
   const defenders=armyOf(S.playerId).filter(a=>a.loc===cid&&!a.moving&&mpCount(a)>0);
   const bs=besiegersOf(cid);
-  if(!defenders.length){ showToast("You have no soldiers to sally with."); return; }
+  if(!defenders.length){ showToast("You have no MPs to sally with."); return; }
   if(!bs.length){ r.underSiege=false; showToast("The besiegers have already gone.",true); renderDrawer(); return; }
   // combine our forces and theirs
   const lead=defenders[0];
@@ -1899,7 +1899,7 @@ function joinSiege(army,cid){
     queueDecision(()=>{
       showModal(`${who} Joins the Siege`, true,
         `<p><b>${who}</b> has come up before ${CITIES[cid].name} and thrown their strength in with the besiegers.</p>
-         <p class="mini-note">${names.length>1?`${joinNames(names)} now invest the city`:`${names[0]} invests the city`} with <b>${mp} MP</b> in all. Your granary is what stands between you and surrender.</p>`,
+         <p class="mini-note">${names.length>1?`${joinNames(names)} now invest the city`:`${names[0]} invests the city`} with <b>${mpN(mp)}</b> in all. Your granary is what stands between you and surrender.</p>`,
         [{label:"Hold Fast",fn:closeModal}]);
       setModalPortrait(army.owner);
     });
@@ -2053,12 +2053,12 @@ function showSiegeBeginsReport(cid, besiegerId){
                 : daysGrain>=14  ? `only about ${Math.round(daysGrain/7)} weeks`
                 : "a matter of days";
   const garLine = myMP>0
-    ? `<b>${myMP} MP</b> stand behind your walls and could sally against them.`
-    : `<b>No soldiers</b> remain within the walls — there is no one to sally with.`;
+    ? `<b>${mpN(myMP)}</b> stand behind your walls and could sally against them.`
+    : `<b>No MPs</b> remain within the walls — there is no one to sally with.`;
   queueDecision(()=>{
     showModal(`${P().name} Is Besieged!`, true,
       `<div class="mini-note dlg-lead">
-        <b>${names}</b> have thrown a ring around ${P().name} with <b>${theirMP} MP</b>. Nothing enters and nothing leaves: no harvest reaches your storehouses while the siege holds, and any caravan you send must run their lines.
+        <b>${names}</b> have thrown a ring around ${P().name} with <b>${mpN(theirMP)}</b>. Nothing enters and nothing leaves: no harvest reaches your storehouses while the siege holds, and any caravan you send must run their lines.
         <br><br>Your granary holds <b>${Math.floor(r.res.grain||0)} Grain</b> and empties as the days pass — the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves. ${garLine}
         <br><br>${myMP>0
           ? "Sally out, sue for peace, or endure and pray your Grain outlasts their patience."
@@ -2334,8 +2334,8 @@ function maintainGuards(){
         ? `Your treasury keeps only ${keep} of ${canTrain} guards under arms. The rest return to the fields.`
         : `Your treasury cannot keep a single guard under arms. They return to the fields.`, "war");
       else logEvent(pool>0
-        ? `You have only ${pool} soldier${pool>1?"s":""} to train, so ${pool} of the ${want} guards you ordered are kept under arms.`
-        : `You have no soldiers to train, so none of the ${want} guards you ordered can be kept under arms.`, "war");
+        ? `You have only ${mpN(pool)} to train, so ${pool} of the ${want} guards you ordered are kept under arms.`
+        : `You have no MPs to train, so none of the ${want} guards you ordered can be kept under arms.`, "war");
     }
   }
 }
@@ -3143,8 +3143,8 @@ function showAidChooser(foeId){
     const dis = wait ? ` disabled` : "";
     const btnLabel = c.marching ? "Marching" : c.cd>0 ? titleCase(`Ask Again in ${cdm} Month${cdm>1?"s":""}`) : "Appeal";
     const note = c.marching ? `${TheName(c.name)} answered your call and ${plName(c.name)?"are":"is"} at war with ${theName(S.roles[c.foe].name)} on your side.`
-               : c.cd>0 ? `${TheName(c.name)} can field ${c.mp} MP. ${plName(c.name)?"They":"It"} ${c.refused?"refused your appeal lately.":c.answered?"answered your last call.":"heard your appeal lately."}`
-                        : `${TheName(c.name)} can field ${c.mp} MP. ${aidOdds(c.chance,plName(c.name))}${c.already?` ${plName(c.name)?"They are":"It is"} already at war with ${theName(S.roles[c.foe].name)}.`:""}`;
+               : c.cd>0 ? `${TheName(c.name)} can field ${mpN(c.mp)}. ${plName(c.name)?"They":"It"} ${c.refused?"refused your appeal lately.":c.answered?"answered your last call.":"heard your appeal lately."}`
+                        : `${TheName(c.name)} can field ${mpN(c.mp)}. ${aidOdds(c.chance,plName(c.name))}${c.already?` ${plName(c.name)?"They are":"It is"} already at war with ${theName(S.roles[c.foe].name)}.`:""}`;
     return `<div class="sg-src" style="align-items:center">
       <div style="flex:1"><div class="sg-k">${c.name}</div><div class="sg-v">${note}</div></div>
       <button class="btn sm gold" id="aidBtn-${c.id}"${dis}>${btnLabel}</button>
@@ -3207,7 +3207,7 @@ function showPeaceChooser(cid){
     const pl=plName(r.name);
     const mood=strong?`${pl?"They smell":"It smells"} victory and may well refuse.`:`${pl?"They are":"It is"} likely to treat with you.`;
     return `<div class="sg-src" style="align-items:center">
-      <div style="flex:1"><div class="sg-k">${r.name}</div><div class="sg-v">${TheName(r.name)} ${pl?"have":"has"} ${mp} MP in the siege lines. ${mood}</div></div>
+      <div style="flex:1"><div class="sg-k">${r.name}</div><div class="sg-v">${TheName(r.name)} ${pl?"have":"has"} ${mpN(mp)} in the siege lines. ${mood}</div></div>
       <button class="btn sm lapis" id="peaceBtn-${pid}">Offer Terms</button>
     </div>`;
   }).join("");
@@ -3780,6 +3780,7 @@ function vpExplain(now, prev, opening){
 
 /* ============ AI LEGIBILITY: motives, dispositions, dossiers, briefings ============ */
 function cap(s){ return s.replace(/^./,c=>c.toUpperCase()); }
+function mpN(n){ return n+" "+(n===1?"MP":"MPs"); }
 // Button labels are Title Case. Small words stay lower case unless they open the label.
 const TITLE_SMALL=new Set(["a","an","the","and","or","of","to","for","in","on","at","from","with","by"]);
 function titleCase(s){ return String(s).split(" ").map((w,i)=>(i>0&&TITLE_SMALL.has(w.toLowerCase()))?w.toLowerCase():w.replace(/^./,c=>c.toUpperCase())).join(" "); }
@@ -4507,8 +4508,8 @@ function showYearReview(prev, now, opening){
   const realm=[];
   if(now.landed) realm.push(["Land", now.plots, now.plots-prev.plots, "plots"]);
   realm.push(["Population", now.pop, now.pop-prev.pop, ""]);
-  realm.push(["Soldiers", now.soldiers, now.soldiers-prev.soldiers, ""]);
-  if(now.carts>0 || prev.carts>0) realm.push(["Horse &amp; chariot", now.carts, now.carts-prev.carts, ""]);
+  realm.push(["MPs", now.soldiers, now.soldiers-prev.soldiers, ""]);
+  if(now.carts>0 || prev.carts>0) realm.push(["Horse &amp; Chariot", now.carts, now.carts-prev.carts, ""]);
   if(now.cities>1 || now.cities!==prev.cities) realm.push(["Cities held", now.cities, now.cities-prev.cities, ""]);
   const realmRows = realm.map(([name,cur,d,unit])=>
     `<div class="ny-row"><span class="ny-name">${name}</span>`
@@ -5129,7 +5130,7 @@ function irrNoteText(r,n){
 function showOrderTag(id,on){ const t=$(id); if(t) t.style.visibility=on?"":"hidden"; }
 function guardNoteText(n,trained,soldiers){
   if(soldiers!=null && n>soldiers)
-    return `Only <b>${soldiers}</b> soldier${soldiers===1?"":"s"} to train. The other <b>${n-soldiers}</b> wait until you muster more.`;
+    return `Only <b>${mpN(soldiers)}</b> to train. The other <b>${n-soldiers}</b> wait until you muster more.`;
   if(n<=0) return `No guards ordered.${trained?` Your <b>${trained}</b> trained guard${trained>1?"s":""} will stand down next spring.`:""} Only guards and nomad warriors can drive chariots.`;
   return `Retrained every spring from your militia for <b>${n*2} Silver and ${n*4} Grain a year</b>.${trained?` <b>${trained}</b> ${trained>1?"are":"is"} trained now.`:""}`;
 }
@@ -5156,13 +5157,13 @@ function irrigationHTML(cid){
 }
 function militaryHTML(cid){
   const r=S.roles[cid]; let h="";
-  h+=`<div class="sect">Muster Forces <span class="em">4 Bronze per Soldier</span></div>`;
+  h+=`<div class="sect">Muster Forces <span class="em">4 Bronze per MP</span></div>`;
   // Slider capped at what you can actually arm (people left AND bronze on hand), with the button
   // naming the count and cost, so an unconfirmed muster is plain to see before you close.
   const room=Math.max(0, r.pop-totalMPs(cid)), canArm=Math.min(room, Math.floor(r.res.bronze/4));
-  h+=`<div class="mini-note">You have <b>${totalMPs(cid)}</b> of a possible <b>${r.pop}</b> soldiers.</div>`;
-  h+=sliderActionHTML("buildMP","New soldiers to arm",canArm,"doBuild","lapis","Choose How Many Soldiers to Arm",
-    room<=0?`Every Person Already Bears Arms`:`Need 4 Bronze to Arm a Soldier`);
+  h+=`<div class="mini-note">You have <b>${totalMPs(cid)}</b> of a possible <b>${mpN(r.pop)}</b>.</div>`;
+  h+=sliderActionHTML("buildMP","New MPs to arm",canArm,"doBuild","lapis","Choose How Many MPs to Arm",
+    room<=0?`Every Person Already Bears Arms`:`Need 4 Bronze to Arm 1 MP`);
   if(!(r.type==="nomad"&&!r.civilized)){
     const gt=r.guardTarget||0, trained=armyOf(cid).reduce((s,x)=>s+x.guards,0);
     h+=`<div class="sect">Train Guards <span class="sect-order" id="guardOrderTag"${gt>0?"":' style="visibility:hidden"'}>Standing Order</span> <span class="em">2 Silver, 4 Grain each a year</span></div>`;
@@ -5258,7 +5259,7 @@ function wireCityPanel(cid,which){
     sl.addEventListener("input",()=>{ const v=parseInt(sl.value,10)||0; setTxt(sid+"N",v);
       b.disabled=(v<=0); b.textContent=v>0?label(v):blank; }); };
   live("devPlots","doDevelop","Choose How Many Plots to Dig",v=>`Dig ${v} New Plot${v>1?"s":""} — ${v*4} Silver`);
-  live("buildMP","doBuild","Choose How Many Soldiers to Arm",v=>`Arm ${v} Soldier${v>1?"s":""} — ${v*4} Bronze`);
+  live("buildMP","doBuild","Choose How Many MPs to Arm",v=>`Arm ${mpN(v)} — ${v*4} Bronze`);
   live("popN","doPop","Choose How Many People to Add",v=>`Add ${v} ${v>1?"People":"Person"} — ${v*r.pop*5} Grain`);
   live("smeltN","doSmelt","Choose How Much Bronze to Smelt",v=>`Smelt ${v} Bronze — ${v} Tin and ${v*5} Copper`);
   // Guards: standing order, applied as the slider moves.
@@ -5272,9 +5273,9 @@ function wireCityPanel(cid,which){
     const cost=n*4; if(!paySilverFlex(r,cost,0)){say(`Your treasury holds only ${Math.floor(r.res.silver||0)} Silver, and the digging costs ${cost}.`,false);return;}
     r._devPending=(r._devPending||0)+n; say(`${n} new plots ordered — they bloom next spring.`,true); });
   on("doBuild",()=>{ const n=num("buildMP");
-    if(n<=0)return; if(totalMPs(cid)+n>r.pop){say(`Only ${r.pop} population to draw soldiers from.`,false);return;}
+    if(n<=0)return; if(totalMPs(cid)+n>r.pop){say(`Only ${r.pop} population to draw MPs from.`,false);return;}
     if(r.res.bronze<n*4){say(`Need ${n*4} Bronze; you have ${Math.floor(r.res.bronze)}.`,false);return;}
-    r.res.bronze-=n*4; homeArmy(cid).militia+=n; syncMap(); say(`${n} soldiers armed.`,true); });
+    r.res.bronze-=n*4; homeArmy(cid).militia+=n; syncMap(); say(`${mpN(n)} armed.`,true); });
   on("doTemple",()=>{ const c=TEMPLE_COST;
     if(!canAfford(r,c)){say("You cannot afford the temple yet.",false);return;}
     pay(r,c); r.temple=true; r.templeBuilt=true;
@@ -5430,7 +5431,7 @@ function renderDrawer(){
   h+=`<div class="stat"><div class="k">Temple</div><div class="v">${r.temple?"standing":(r.templeBuilt?"sacked":"none")}</div></div>`;
   h+=`<div class="stat"><div class="k">Walls</div><div class="v">${r.walls?"standing":(mine&&r._wallsPending?"rising":"none")}</div></div>`;
   // The realm's whole army, wherever it stands. To see an army itself, click it on the map.
-  h+=`<div class="stat mil-stat"><div><div class="k">Military</div><div class="v">${totalMPs(cid)} <small>MP${Math.floor(totalHCs(cid))?` +${Math.floor(totalHCs(cid))} HC`:""}</small></div></div></div>`;
+  h+=`<div class="stat mil-stat"><div><div class="k">Military</div><div class="v">${totalMPs(cid)} <small>${totalMPs(cid)===1?"MP":"MPs"}${Math.floor(totalHCs(cid))?` +${Math.floor(totalHCs(cid))} HC`:""}</small></div></div></div>`;
   h+=`</div>`;
 
   if(mine){
@@ -5453,13 +5454,13 @@ function renderDrawer(){
       // full-width buttons.
       const BW='style="width:100%;margin-bottom:8px"';
       h+=`<div class="sect">Under Siege</div>`;
-      h+=`<div class="mini-note">Besieged by <b>${names.join(" & ")||"an enemy army"}</b>, ${force} MP${bHC?` +${bHC} HC`:""} encamped outside your walls. Your granary holds <b>${Math.floor(r.res.grain)} Grain</b>, and the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves.${
-        myForce<=0 && away>0 ? ` Your <b>${away} MP</b> are away in the field, so no one is behind the walls to sally out.`
+      h+=`<div class="mini-note">Besieged by <b>${names.join(" & ")||"an enemy army"}</b>, ${mpN(force)}${bHC?` +${bHC} HC`:""} encamped outside your walls. Your granary holds <b>${Math.floor(r.res.grain)} Grain</b>, and the city eats ${r.pop*10} a year, so it can hold out <b>${holdOut}</b> before it starves.${
+        myForce<=0 && away>0 ? ` Your <b>${mpN(away)}</b> ${away===1?"is":"are"} away in the field, so no one is behind the walls to sally out.`
         : myForce>0 && names.length>1 ? ` A sally would fall on the whole siege line, <b>${joinNames(names)}</b> together.` : ""}</div>`;
       // One note above, then a plain column of buttons, like Governance.
       h+= myForce>0
-        ? `<button class="btn war" id="doSally" ${BW}>Sally Out · Attack the Besiegers (${myForce} MP${myHC?` +${myHC} HC`:""})</button>`
-        : `<button class="btn war" disabled ${BW}>Sally Out · No Soldiers Within the Walls</button>`;
+        ? `<button class="btn war" id="doSally" ${BW}>Sally Out · Attack the Besiegers (${mpN(myForce)}${myHC?` +${myHC} HC`:""})</button>`
+        : `<button class="btn war" disabled ${BW}>Sally Out · No MPs Within the Walls</button>`;
       const foePowers=[...new Set(bs.map(a=>a.owner))];
       h+= foePowers.length===1
         ? `<button class="btn lapis" id="doSiegePeace-${foePowers[0]}" ${BW}>Sue for Peace with ${S.roles[foePowers[0]].name}</button>`
@@ -5553,7 +5554,7 @@ function renderDrawer(){
         : myForce>0 ? ` There is no enemy force here to meet your soldiers.`
         : ` To attack, click your army on the map and march it to ${r.name}.`;
     }
-    h+=`<div class="mini-note" style="margin-bottom:10px">${relLine}${myForce>0?` You have <b>${myForce} MP${myHCHere?` +${myHCHere} HC`:""}</b> standing at ${r.name}.`:""}${warLine}</div>`;
+    h+=`<div class="mini-note" style="margin-bottom:10px">${relLine}${myForce>0?` You have <b>${mpN(myForce)}${myHCHere?` +${myHCHere} HC`:""}</b> standing at ${r.name}.`:""}${warLine}</div>`;
     h+=vassalAttackBtn;
     if(atWar){
       if(outcome){
@@ -5885,8 +5886,8 @@ function callUpLevy(masterId, vassalId, n){
     nomads:taken.nomads,hcs:hcsTaken,besieging:null,moving:null,mission:null,levyFrom:{[vassalId]:got}};
   S.armies.push(levy);
   const teamNote=hcsTaken?` with ${hcsTaken} chariot${hcsTaken>1?"s":""}`:"";
-  if(isPlayer(masterId)) logEvent(`${v.name} musters ${got} MP${teamNote} at your call and sends them to ${CITIES[dest].name}.`,"good");
-  else logEvent(`${master.name} calls up ${got} MP${teamNote} from ${v.name}.`);
+  if(isPlayer(masterId)) logEvent(`${v.name} musters ${mpN(got)}${teamNote} at your call and sends them to ${CITIES[dest].name}.`,"good");
+  else logEvent(`${master.name} calls up ${mpN(got)}${teamNote} from ${v.name}.`);
   // A levy travels the whole way to the muster point rather than one city at a time: give it a
   // mission and onArmyArrive walks it hop by hop, merging into your host when it gets there.
   // (playerMarch is no use here — it only permits a move to an adjacent city.)
@@ -5903,7 +5904,7 @@ function confirmLevy(vassalId){
   if(have<=0){ showToast(`${v.name} has no men left to muster.`); return; }
   showModal(`Call Up a Levy from ${v.name}`, false,
     `<div class="mini-note dlg-lead">
-       ${v.name} can put <b>${have} MP</b> into the field. Those you call up will march to join your nearest host and serve under your banner.
+       ${v.name} can put <b>${mpN(have)}</b> into the field. Those you call up will march to join your nearest host and serve under your banner.
        <br><br>They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.
        <br><br>Their common muster answers first; ${v.name} keeps its trained guards for its own walls as long as it can.
      </div>
@@ -5936,7 +5937,7 @@ function renderArmyDrawer(){
   // strength summary — the how-it-was-reckoned note now lives under the boxes (see cfExplain),
   // replacing the hardwired "+N Defending Home" label that used to sit inside the strength box.
   h+=`<div class="stat-grid">
-    <div class="stat"><div class="k">Fighting men</div><div class="v">${mpCount(a)} <small>MP</small></div></div>
+    <div class="stat"><div class="k">Fighting men</div><div class="v">${mpCount(a)} <small>${mpCount(a)===1?"MP":"MPs"}</small></div></div>
     <div class="stat"><div class="k">Combat strength</div><div class="v cf-big" style="font-size:19px">${cf}</div></div>
   </div>`;
   const why=cfExplain(a, atHome);
@@ -5951,7 +5952,7 @@ function renderArmyDrawer(){
       h+=`<div class="unit-row"><div class="unit-badge ${u.cls}">${n}</div>
         <div class="un"><div class="nm">${u.nm}</div><div class="ds">${u.ds}</div></div></div>`; }
   }
-  if(!any) h+=`<div class="mini-note">This army has no soldiers.</div>`;
+  if(!any) h+=`<div class="mini-note">This army has no MPs.</div>`;
   // Idle teams: the single clearest place to teach that chariots need riders. Phrased to point
   // at the remedy (Train Guards) when the army is militia-only, since that is the whole strategic
   // point of the restriction.
@@ -6181,7 +6182,7 @@ function renderCaravanDrawer(){
       +`${victimNames} will hold it against you whether you succeed or fail.</div>`;
     h+=`<button class="btn war" id="caravanRaidBtn" style="width:100%;margin-top:8px">Attempt to Raid This Caravan</button>`;
   } else if(info.pinned){
-    h+=`<div class="mini-note">${P().name} is ringed with enemies and you have no soldiers left within the walls. You can only watch the caravan pass.</div>`;
+    h+=`<div class="mini-note">${P().name} is ringed with enemies and you have no MPs left within the walls. You can only watch the caravan pass.</div>`;
   } else if(car.playerRaidTried){
     h+=`<div class="mini-note">Your forces have already made their attempt on this caravan.</div>`;
   }
