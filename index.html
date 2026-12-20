@@ -2294,9 +2294,14 @@ function maintainGuards(){
     }
     for(const a of arms){ const men=a.militia+a.guards, gu=alloc.get(a); a.guards=gu; a.militia=men-gu; }
     if(isPlayer(r.id) && want>0 && keep<want){
-      logEvent(keep>0
-        ? `Your treasury keeps only ${keep} of ${want} guards under arms — the rest return to the fields.`
-        : `Your treasury cannot keep a single guard under arms — they return to the fields.`, "war");
+      // Name the real cause: too few men to train, or too little silver and grain to pay them.
+      const canTrain=Math.min(want,pool);
+      if(keep<canTrain) logEvent(keep>0
+        ? `Your treasury keeps only ${keep} of ${canTrain} guards under arms. The rest return to the fields.`
+        : `Your treasury cannot keep a single guard under arms. They return to the fields.`, "war");
+      else logEvent(pool>0
+        ? `You have only ${pool} soldier${pool>1?"s":""} to train, so ${pool} of the ${want} guards you ordered are kept under arms.`
+        : `You have no soldiers to train, so none of the ${want} guards you ordered can be kept under arms.`, "war");
     }
   }
 }
@@ -3089,12 +3094,14 @@ function showAidChooser(foeId){
     return;
   }
   const rows=cands.map(c=>{
-    const dis = c.cd>0 ? ` disabled title="Lately petitioned"` : "";
-    const note = c.cd>0 ? `petitioned lately — ask again in about ${Math.max(1,Math.round(c.cd/30))} month${Math.round(c.cd/30)>1?"s":""}`
+    const cdm=Math.max(1,Math.round(c.cd/30));
+    const dis = c.cd>0 ? ` disabled` : "";
+    const btnLabel = c.cd>0 ? titleCase(`Ask Again in ${cdm} Month${cdm>1?"s":""}`) : "Appeal";
+    const note = c.cd>0 ? `${TheName(c.name)} can field ${c.mp} MP. You petitioned ${plName(c.name)?"them":"it"} lately.`
                         : `${TheName(c.name)} can field ${c.mp} MP. ${aidOdds(c.chance,plName(c.name))}${c.already?` ${plName(c.name)?"They are":"It is"} already at war with ${theName(S.roles[c.foe].name)}.`:""}`;
     return `<div class="sg-src" style="align-items:center">
       <div style="flex:1"><div class="sg-k">${c.name}</div><div class="sg-v">${note}</div></div>
-      <button class="btn sm gold" id="aidBtn-${c.id}"${dis}>Appeal</button>
+      <button class="btn sm gold" id="aidBtn-${c.id}"${dis}>${btnLabel}</button>
     </div>`;
   }).join("");
   showModal(foe?`Call for Aid Against ${foe.name}`:`Call for Aid`, false,
@@ -4435,7 +4442,8 @@ function showYearReview(prev, now, opening){
   // Storehouses: show resources you hold now, or that changed this year.
   let resRows="";
   for(const k of RES_KEYS){
-    const cur=now.res[k], d=cur-prev.res[k];
+    // Whole units, as everywhere else: a siege eats grain day by day, so stores run fractional.
+    const cur=Math.floor(now.res[k]||0), d=cur-Math.floor(prev.res[k]||0);
     resRows += `<div class="ny-row">${resSymbol(k)}<span class="ny-name">${RES_LABEL[k]}</span>`
       + `<span class="ny-val">${fmt(cur)}</span>${nyDelta(d,opening)}</div>`;
   }
@@ -5047,12 +5055,13 @@ function closeCity(){
   // Kept as a harmless stub because a few actions (assault/sally) used to "close first".
 }
 // ---- Player-city governance: each section opens in its own modal ----
-// One-time builds you can't afford show this line instead of a greyed-out button, the same way
-// the smelt section does: say what is missing, in plain numbers.
-function shortfallNote(r,cost){
+// One-time builds you can't afford keep their button, greyed, with a label that says what is
+// missing in plain numbers, the same way the sliders do.
+function shortfallNote(r,cost,what,cls){
   const short=Object.keys(cost).filter(k=>Math.floor(r.res[k]||0)<cost[k])
-    .map(k=>`${cost[k]-Math.floor(r.res[k]||0)} ${RES_LABEL[k].toLowerCase()}`);
-  return `<div class="mini-note">You need ${short.length>1?short.slice(0,-1).join(", ")+" and "+short.slice(-1):short[0]} more to do this.</div>`;
+    .map(k=>`${cost[k]-Math.floor(r.res[k]||0)} More ${RES_LABEL[k]}`);
+  const need=short.length>1?short.slice(0,-1).join(", ")+" and "+short.slice(-1):short[0];
+  return `<div class="works-row"><button class="btn sm${cls?" "+cls:""}" disabled>${titleCase(`Need ${need} to ${what}`)}</button></div>`;
 }
 const POP_CAP=15;   // the same ceiling the AI's population growth already respects
 function irrNoteText(r,n){
@@ -5064,7 +5073,9 @@ function irrNoteText(r,n){
 // The "Standing Order" tag shows only while the order is above zero, and follows the slider live.
 // It is hidden with visibility, not display, so its room is always kept and the box never shifts.
 function showOrderTag(id,on){ const t=$(id); if(t) t.style.visibility=on?"":"hidden"; }
-function guardNoteText(n,trained){
+function guardNoteText(n,trained,soldiers){
+  if(soldiers!=null && n>soldiers)
+    return `Only <b>${soldiers}</b> soldier${soldiers===1?"":"s"} to train. The other <b>${n-soldiers}</b> wait until you muster more.`;
   if(n<=0) return `No guards ordered.${trained?` Your <b>${trained}</b> trained guard${trained>1?"s":""} will stand down next spring.`:""} Only guards and nomad warriors can drive chariots.`;
   return `Retrained every spring from your militia for <b>${n*2} silver and ${n*4} grain a year</b>.${trained?` <b>${trained}</b> ${trained>1?"are":"is"} trained now.`:""}`;
 }
@@ -5104,11 +5115,14 @@ function militaryHTML(cid){
     // A guard levy is a STANDING order re-paid every spring, not a one-off — say so plainly,
     // and show it before the input so the figure already in the box isn't mistaken for a blank form.
     // A standing order, like irrigation: the slider takes effect as you move it.
-    const gMax=Math.max(gt, r.pop);
+    // Guards are trained from your soldiers, so the slider tops out at the men you have.
+    // An order set higher before battle losses is kept, and the note says what waits.
+    const soldiers=armyOf(cid).reduce((s,x)=>s+x.militia+x.guards,0);
+    const gMax=Math.max(gt, soldiers);
     h+=`<div class="split-row"><label>Guards kept under arms</label>
       <div class="rng"><input type="range" id="guardTgt" min="0" max="${gMax}" value="${gt}">
       <span class="n" id="guardTgtN">${gt}</span></div></div>`;
-    h+=`<div class="mini-note note2" id="guardNote">${guardNoteText(gt,trained)}</div>`;
+    h+=`<div class="mini-note note2" id="guardNote">${guardNoteText(gt,trained,soldiers)}</div>`;
   }
   return h;
 }
@@ -5123,7 +5137,7 @@ function improvementsHTML(cid){
     // Sacking can't be undone, so it asks first, inside the panel.
     if(r.temple) h+=`<button class="btn sm" id="doSack">Sack Own Temple (+12G +12L)</button>`;
     h+=`</div>`;
-    if(canTemple&&!r.temple&&!canAfford(r,tCost)) h+=shortfallNote(r,tCost);
+    if(canTemple&&!r.temple&&!canAfford(r,tCost)) h+=shortfallNote(r,tCost,"Build a Temple","gold");
   }
   // Population — settled realms grow their people
   if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
@@ -5136,7 +5150,7 @@ function improvementsHTML(cid){
   // Settle — an uncivilized nomad puts down roots
   if(r.type==="nomad"&&!r.civilized)
     h+=`<div class="sect">Settle <span class="em">50 Grain</span></div>`
-      +(r.res.grain>=50 ? `<div class="works-row"><button class="btn sm" id="doCiv">Become Civilized</button></div>` : shortfallNote(r,{grain:50}));
+      +(r.res.grain>=50 ? `<div class="works-row"><button class="btn sm" id="doCiv">Become Civilized</button></div>` : shortfallNote(r,{grain:50},"Become Civilized"));
   // Walls — fortify the city. Once ordered, the button is withdrawn: walls stay `false` until
   // spring, so leaving it live let the grain be paid twice for the same set of walls.
   if(!r.walls&&canTemple){
@@ -5151,7 +5165,7 @@ function improvementsHTML(cid){
       h+=`<div class="mini-note">${S.roles[r.conqueredBy].name} will not suffer ${CITIES[r.city].name} to raise walls again. A subject does not fortify itself without its overlord's leave.</div>`;
     }
     else if(r._wallsPending) h+=`<div class="works-row"><button class="btn sm" disabled>Walls Stand by Next Spring</button></div>`;
-    else h+= r.res.grain>=r.pop*5 ? `<div class="works-row"><button class="btn sm" id="doWalls">Build Walls</button></div>` : shortfallNote(r,{grain:r.pop*5});
+    else h+= r.res.grain>=r.pop*5 ? `<div class="works-row"><button class="btn sm" id="doWalls">Build Walls</button></div>` : shortfallNote(r,{grain:r.pop*5},"Build Walls");
   }
   // Same slider pattern as digging and arming: capped at what your tin AND copper allow.
   const smeltMax=Math.max(0, Math.min(Math.floor(r.res.tin||0), Math.floor((r.res.copper||0)/5)));
@@ -5195,7 +5209,7 @@ function wireCityPanel(cid,which){
   live("smeltN","doSmelt","Choose How Much Bronze to Smelt",v=>`Smelt ${v} Bronze — ${v} Tin and ${v*5} Copper`);
   // Guards: standing order, applied as the slider moves.
   const gs=$("guardTgt"); if(gs)gs.addEventListener("input",()=>{ const v=parseInt(gs.value,10)||0; r.guardTarget=v; showOrderTag("guardOrderTag",v>0);
-    setTxt("guardTgtN",v); setTxt("guardNote",guardNoteText(v,armyOf(cid).reduce((s,x)=>s+x.guards,0))); });
+    setTxt("guardTgtN",v); { const ar=armyOf(cid); setTxt("guardNote",guardNoteText(v,ar.reduce((s,x)=>s+x.guards,0),ar.reduce((s,x)=>s+x.militia+x.guards,0))); } });
   // Action feedback goes on the dialog's message line above the buttons (green done, red
   // refused). say() redraws the panel in place, then sets the message.
   const say=(msg,ok)=>{ refresh(); setModalMsg(msg, ok?"ok":"err"); };
@@ -5394,18 +5408,17 @@ function renderDrawer(){
       if(myForce>0){
         h+=`<button class="btn war sm" id="doSally">Sally Out — Attack the Besiegers (${myForce} MP${myHC?` +${myHC} HC`:""})</button>`;
         if(names.length>1) h+=`<div class="mini-note" style="margin:2px 0">A sortie falls on the whole siege line — you would fight <b>${joinNames(names)}</b> together, all ${force} MP of them.</div>`;
-      } else if(away>0){
-        h+=`<div class="mini-note" style="margin:2px 0">Your <b>${away} MP</b> are away in the field, not behind the walls — there is no one here to sally with. Order them home if you would break the siege from within.</div>`;
       } else {
-        h+=`<div class="mini-note" style="margin:2px 0">You have no soldiers inside the walls to sally with. Endure, and pray your grain outlasts them — or buy them off.</div>`;
+        h+=`<button class="btn war sm" disabled>Sally Out · No Soldiers Within the Walls</button>`;
+        if(away>0) h+=`<div class="mini-note" style="margin:2px 0">Your <b>${away} MP</b> are away in the field, not behind the walls. Order them home if you would break the siege from within.</div>`;
       }
       // One button rather than a row per enemy. With a single foe there is nothing to choose,
       // so name them directly and skip the extra click; with several, the chooser lists each
       // one's strength and how likely they are to treat.
       const foePowers=[...new Set(bs.map(a=>a.owner))];
       h+= foePowers.length===1
-        ? `<button class="btn sm" id="doSiegePeace-${foePowers[0]}">Sue for Peace with ${S.roles[foePowers[0]].name}</button>`
-        : `<button class="btn sm" id="doPeaceChooser">Sue for Peace (${foePowers.length} Enemies)</button>`;
+        ? `<button class="btn lapis sm" id="doSiegePeace-${foePowers[0]}">Sue for Peace with ${S.roles[foePowers[0]].name}</button>`
+        : `<button class="btn lapis sm" id="doPeaceChooser">Sue for Peace (${foePowers.length} Enemies)</button>`;
       const friends=aidCandidates();
       if(friends.length)
         h+= friends.length===1
@@ -5422,7 +5435,7 @@ function renderDrawer(){
       : "counted in <b>full</b>";
     h+=`<div class="mini-note">Your scribes tally the storehouse. Only <b>gold</b>, <b>silver</b>, and <b>lapis</b> score toward victory — ${_wealthClause} — the rest are the sinews of trade and war.</div>`;
     h+=`<div class="res-picker">`;
-    for(const k of RES_KEYS) h+=`<div class="res-pick">${resSymbol(k)}<label>${RES_LABEL[k]}</label><b style="font-family:'JetBrains Mono',monospace">${fmt(r.res[k])}</b></div>`;
+    for(const k of RES_KEYS) h+=`<div class="res-pick">${resSymbol(k)}<label>${RES_LABEL[k]}</label><b style="font-family:'JetBrains Mono',monospace">${Math.floor(r.res[k]||0)}</b></div>`;
     h+=`</div>`;
 
     // ---- management split into three tabs: Irrigation / Military / Works ----
@@ -5531,16 +5544,18 @@ function renderDrawer(){
       const cdLeft = r.lastFriendOffer ? (2*DAYS_PER_YEAR - (S.day - r.lastFriendOffer)) : 0;
       if(already){
         // No point courting a court that already counts you a friend.
-        h+=`<div class="mini-note" style="margin-bottom:8px">${r.name} already counts ${P().name} a friend — there is nothing further to ask of them. Should that warmth ever cool, you may court them again.</div>`;
+        h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${titleCase(`${TheName(r.name)} Already Count${plName(r.name)?"":"s"} You a Friend`)}</button>`;
         // …unless enemies are at your gates, in which case there is something to ask.
         const cand=aidCandidates().find(c=>c.id===cid);
         if(cand){
-          if(cand.cd>0) h+=`<div class="mini-note" style="margin-bottom:8px">You have lately petitioned ${r.name}; they will hear you again in about ${Math.max(1,Math.round(cand.cd/30))} month${Math.round(cand.cd/30)>1?"s":""}.</div>`;
+          if(cand.cd>0){ const m=Math.max(1,Math.round(cand.cd/30));
+            h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${titleCase(`Petitioned Lately · Ask Again in ${m} Month${m>1?"s":""}`)}</button>`; }
           else h+=`<button class="btn field" id="doCallAidOne" style="width:100%;margin-bottom:8px">Call on ${r.name} for Aid</button>`;
         }
       } else if(cdLeft>0){
         const months=Math.max(1,Math.round(cdLeft/30));
-        h+=`<div class="mini-note" style="margin-bottom:8px">Your envoys were lately turned away by ${r.name}; give the court <b>${months>=12?`about ${(cdLeft/DAYS_PER_YEAR).toFixed(1)} years`:`about ${months} month${months>1?"s":""}`}</b> before courting friendship again.</div>`;
+        const wait=months>=12?`About ${(cdLeft/DAYS_PER_YEAR).toFixed(1)} Years`:`${months} Month${months>1?"s":""}`;
+        h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${titleCase(`Envoys Turned Away · Try Again in ${wait}`)}</button>`;
       } else {
         h+=`<button class="btn field" id="doOfferFriend" style="width:100%;margin-bottom:8px">Offer Friendship to ${r.name}</button>`;
       }
@@ -5913,7 +5928,7 @@ function renderArmyDrawer(){
 
   // movement (own, not moving)
   if(mine && !a.moving && mpCount(a)>0){
-    h+=`<div class="sect">Marching orders</div>`;
+    h+=`<div class="sect">Marching Orders</div>`;
     // A rejected order re-renders this whole panel, which would otherwise throw away the player's
     // sliders, destination and burn order and send them back to defaults. `S._marchDraft` carries
     // that half-written order across the one re-render, then is consumed here.
@@ -5960,7 +5975,7 @@ function renderArmyDrawer(){
       h+=`<div class="mini-note" style="margin-top:8px">This army invests ${here.name}. With no defenders left in the field, there is nothing to storm — hold the siege and let hunger do the work.</div>`;
     }
   } else if(mine && a.moving){
-    h+=`<div class="sect">On the march</div><div class="mini-note">This army is en route to ${CITIES[a.moving.to].name}. You can give new orders once it arrives.</div>`;
+    h+=`<div class="sect">On the March</div><div class="mini-note">This army is en route to ${CITIES[a.moving.to].name}. You can give new orders once it arrives.</div>`;
   } else if(!mine){
     const isVassal = owner.conqueredBy===S.playerId;
     if(isVassal){
@@ -5968,8 +5983,8 @@ function renderArmyDrawer(){
         +`<div class="mini-note">This army answers to ${owner.name}, who answers to you. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
       if(!a.moving && totalMPs(a.owner)>0)
         h+=`<button class="btn gold" id="armyLevyBtn" style="width:100%;margin-top:8px">Call Up a Levy from ${owner.name}</button>`;
-      else if(a.moving)
-        h+=`<div class="mini-note" style="margin-top:6px">You can call up a levy once their men have halted.</div>`;
+      else
+        h+=`<button class="btn gold" disabled style="width:100%;margin-top:8px">${a.moving?"Call Up a Levy · Once Their Men Halt":"Call Up a Levy · No Men Left to Muster"}</button>`;
     } else {
       h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
@@ -5978,9 +5993,8 @@ function renderArmyDrawer(){
   $("modalHead").className="modal-head war";
   setModalPortrait(a.owner);
   $("modalBody").innerHTML = `<div class="army-tag-line">${tag}</div>` + h;
-  $("modalFoot").innerHTML = `<button class="btn" id="armyCloseBtn">Close</button>`;
+  setModalActions([{label:"Close",fn:closeArmy}]);
   wireArmyDrawer(a);
-  const _cb=$("armyCloseBtn"); if(_cb) _cb.onclick=closeArmy;
   if(mine){ useModalMsg(); if(S._armyMsg) setModalMsg(S._armyMsg.text, S._armyMsg.ok?"ok":"err"); }
   else { const m=$("modalMsg"); if(m){ m.className="modal-msg"; m.innerHTML=""; } }
 }
@@ -6108,7 +6122,6 @@ function renderCaravanDrawer(){
   const foreign=!isPlayer(senderId)&&!isPlayer(recipId);
   const info=playerRaidOnRoute(car);
   const canRaid=foreign && cargo.length>0 && !car.playerRaidTried && info.can;
-  let raidBtn="";
   if(canRaid){
     const word=chanceWord(info.hasArmy?0.6:0.45);
     const via=info.hasArmy?"Your soldiers stand along its route":"You hold a city on its route";
@@ -6118,20 +6131,19 @@ function renderCaravanDrawer(){
     h+=`<div class="sect">Waylay the Caravan</div>`
       +`<div class="mini-note">${via}, so you could fall upon it and seize its cargo — success is <b>${word}</b>. `
       +`${victimNames} will hold it against you whether you succeed or fail.</div>`;
-    raidBtn=`<button class="btn war" id="caravanRaidBtn">Attempt to Raid This Caravan</button>`;
+    h+=`<button class="btn war" id="caravanRaidBtn" style="width:100%;margin-top:8px">Attempt to Raid This Caravan</button>`;
   } else if(info.pinned){
-    h+=`<div class="mini-note" style="color:var(--war-deep)">${P().name} is ringed with enemies and you have no soldiers left within the walls. You can only watch the caravan pass.</div>`;
+    h+=`<div class="mini-note">${P().name} is ringed with enemies and you have no soldiers left within the walls. You can only watch the caravan pass.</div>`;
   } else if(car.playerRaidTried){
-    h+=`<div class="mini-note" style="color:var(--war-deep)">Your forces have already made their attempt on this caravan.</div>`;
+    h+=`<div class="mini-note">Your forces have already made their attempt on this caravan.</div>`;
   }
 
   $("modalHead").textContent="Trade Caravan";
   $("modalHead").className="modal-head good";
   setModalPortrait(car.recipient);   // portrait of the power the goods are bound for
   $("modalBody").innerHTML=h;
-  $("modalFoot").innerHTML=raidBtn+`<button class="btn" id="caravanCloseBtn">Close</button>`;
+  setModalActions([{label:"Close",fn:closeCaravan}]);
   const rb=$("caravanRaidBtn"); if(rb) rb.onclick=()=>attemptPlayerRaid(car.id);
-  const cb=$("caravanCloseBtn"); if(cb) cb.onclick=closeCaravan;
 }
 // Player-ordered raid, resolved immediately: one attempt per caravan, win or lose it sours
 // relations with BOTH parties to the trade (sender and recipient) equally. Success hands the
@@ -6189,10 +6201,12 @@ function setModalMsg(text,tone){
   if(!HAS_DOM) return; const m=$("modalMsg"); if(!m) return;
   m.className="modal-msg on"+(text?" "+(tone||"info"):""); m.innerHTML=text||"";
 }
+// Close and Cancel are always plain, so colour in a footer marks only a real action.
+function btnTone(a,war){ return /^(Close|Cancel)$/.test(a.label) ? "" : (a.cls||(war?"war":"gold")); }
 // Swap the footer's buttons without touching the body (used for an in-place "Are you sure?").
 function setModalActions(actions,war){
   if(!HAS_DOM) return; const foot=$("modalFoot"); foot.innerHTML="";
-  for(const a of actions){ const b=document.createElement("button"); b.className="btn "+(a.cls||(war?"war":"gold"));
+  for(const a of actions){ const b=document.createElement("button"); b.className="btn "+btnTone(a,war);
     b.textContent=a.label; if(a.disabled) b.disabled=true; else b.onclick=()=>{ CLICK_GEN=MODAL_GEN; a.fn(); }; foot.appendChild(b); }
 }
 // Show an outcome on the message line for a moment, then close: for dialogs whose answer
@@ -6217,7 +6231,7 @@ function fillModal(title,war,bodyHtml,actions){
   const foot=$("modalFoot"); foot.innerHTML="";
   (actions||[{label:"Continue",fn:closeModal}]).forEach(a=>{
     const b=document.createElement("button");
-    b.className="btn "+(a.cls || (war?"war":"gold"));
+    b.className="btn "+btnTone(a,war);
     b.textContent=a.label;
     if(a.disabled){ b.disabled=true; }
     else b.onclick=()=>{ CLICK_GEN=MODAL_GEN; a.fn(); };
@@ -6565,7 +6579,7 @@ function strategyGuide(){
     <div class="sg-body">
       <p class="sg-lead">${ROLE_FLAVOR[r.id]||""}</p>
 
-      <div class="sect">How Victory Is Counted</div>
+      <div class="sect">How the Score Is Counted</div>
       <div class="sg-src">${coinIco}<div><div class="sg-k">Wealth in your storehouse</div><div class="sg-v">${wealthV}</div></div></div>
       <div class="sg-src">${landIco}<div><div class="sg-k">Land you hold</div><div class="sg-v">${landText}</div></div></div>
       <div class="sg-src">${templeIco}<div><div class="sg-k">A temple raised</div><div class="sg-v">A one-time <b>+25</b> — the single greatest prize — and it steels your soldiers' morale. It costs 12 gold, 24 silver, 12 lapis, and 75 grain, and may be built once.</div></div></div>
@@ -6653,7 +6667,7 @@ function advisorHTML(heading){
   return `<div class="sect">${heading}</div>`
     + tips.map(o=>`<div class="sg-choice"><span class="sg-ct">${o.t}</span><div class="sg-cv">${o.x}</div></div>`).join("");
 }
-// Your score by source, drawn like the guide's "How Victory Is Counted" rows.
+// Your score by source, drawn like the guide's "How the Score Is Counted" rows.
 function scoreRowsHTML(){
   const b=vpBreakdown(S.playerId), r=P();
   const row=(ico,k,v,n,neg)=>`<div class="sg-src">${ico}<div class="sg-main"><div class="sg-k">${k}</div><div class="sg-v">${v}</div></div><div class="sg-n${neg?" neg":""}">${n}</div></div>`;
