@@ -4864,7 +4864,7 @@ function showYearReview(prev, now, opening){
   // Land, people, host — "Land" matches the wording of the city panel (no separate
   // "irrigated" distinction), and is omitted for nomads who haven't settled.
   const realm=[];
-  if(now.landed) realm.push(["Land", now.plots, now.plots-prev.plots, "plots"]);
+  if(now.landed) realm.push(["Land", now.plots, now.plots-prev.plots, ""]);
   realm.push(["Population", now.pop, now.pop-prev.pop, ""]);
   realm.push(["MPs", now.soldiers, now.soldiers-prev.soldiers, ""]);
   if(now.carts>0 || prev.carts>0) realm.push(["Horse &amp; Chariot Teams", now.carts, now.carts-prev.carts, ""]);
@@ -4898,7 +4898,7 @@ function showYearReview(prev, now, opening){
     <div class="sg-body">
     <div class="ny-year">Spring, ${yr} BC</div>
     <p class="sg-lead">${intro}</p>
-    <div class="sect">Storehouses${opening?"":` <span class="em">change this year</span>`}</div>
+    <div class="sect">Storehouses</div>
     <div class="ny-grid">${resRows}</div>
     <div class="sect">Land, People &amp; Host</div>
     <div class="ny-grid">${realmRows}</div>
