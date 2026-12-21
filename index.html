@@ -413,7 +413,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 #modal-veil.open{display:flex}
 #modal-veil.centered{align-items:center;justify-content:center;
   padding:calc(var(--topbar-h) + 20px) calc(var(--rail-w) + 20px) 20px calc(var(--chron-w) + 20px)}   /* centered over the map: clear of the top bar, Chronicle and city panel */
-.army-tag-line{font-family:'Alegreya',serif;font-style:normal;color:var(--war-deep);font-size:13.5px;margin-bottom:8px;font-weight:600}
+.army-tag-line{font-family:'Alegreya',serif;font-style:normal;color:var(--war-deep);font-size:16px;margin-bottom:8px;font-weight:600}
 .modal{background:linear-gradient(160deg,var(--parch),var(--clay));border:2px solid var(--gold-deep);
   border-radius:10px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);
   overflow:hidden;animation:modalIn .3s cubic-bezier(.2,.9,.3,1.2)}
@@ -483,6 +483,8 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 /* Standings: four number columns plus names and stance tags need more than 520px,
    and room to spare once scores reach double and triple digits (Paul, Dec 21). */
 .modal.standings-panel{max-width:min(720px,100%)}
+/* New Year and Strategy Guide match the Standings width (Paul, Dec 21). */
+.modal.has-portrait.reading-panel{width:min(720px,100%);max-width:min(720px,100%)}
 /* Desktop, dialogs centered on the map (Paul, Dec 21): when the map is narrower than a dialog
    wants to be, the dialog keeps its own width, stays centered on the map and spreads evenly over
    the Chronicle and the city panel, never wider than the window less 40px. */
@@ -493,6 +495,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   #modal-veil.centered .modal.has-portrait.trade-panel{max-width:min(820px,calc(100vw - 40px))}
   #modal-veil.centered .modal.has-portrait.counter-open{min-width:min(760px,calc(100vw - 40px))}
   #modal-veil.centered .modal.standings-panel{width:min(720px,calc(100vw - 40px));max-width:min(720px,calc(100vw - 40px))}
+  #modal-veil.centered .modal.has-portrait.reading-panel{width:min(720px,calc(100vw - 40px));min-width:0;max-width:min(720px,calc(100vw - 40px))}
 }
 .modal.has-portrait .modal-portrait{display:block}
 .battle-line{padding:5px 0;border-bottom:1px dotted var(--panel-line)}
@@ -1619,7 +1622,7 @@ function conquerCity(victorId,cid){
     showModal("Your City Has Fallen!",true,
       `<div class="mini-note dlg-lead"><b>${vic.name}</b> has taken your city and carried off half of everything (${lootStr}).${templeNote}${shareNote}${wallLine}
        <br><br>You lose 10 VP, and while they hold you, your land counts for ${vic.name} as well as for you. You are their vassal: they will not march on you again while you keep the peace, and each year you must render them tribute.</div>
-       <p class="mini-note">When you judge the moment right, you may raise the standard of revolt from ${vic.name}'s court panel. Until you do, you may not fortify your city.</p>`,
+       <p class="mini-note">When you judge the moment right, you may raise the standard of revolt against ${vic.name}. Until you do, you may not fortify your city.</p>`,
        [{label:"Endure",fn:closeModal}]);
     setModalPortrait(victorId);
   } else if(isPlayer(victorId)){
@@ -2339,6 +2342,7 @@ function processYear(){
   }
   collectTribute();
   maintainGuards();      // AFTER income and tribute — see the note on maintainGuards
+  fadePlayerRelations();   // your own standing drifts back toward neutral unless kept up
   updateRelationsYear();   // the web of relations among the computer powers settles
   rethinkAmbitions();      // victories embolden, defeats chasten
   updateCoalition();       // a runaway leader draws a league against it
@@ -3031,7 +3035,7 @@ function dealLine(name, youSend, youGet, viaDesert){
 function executeTrade(id,give,get,viaDesert){
   // Player proposes, AI accepts. give = what the player hands over; get = what the player receives.
   const t=S.roles[id];
-  S.rel[id]=clamp((S.rel[id]||0)+4,-100,100);
+  S.rel[id]=clamp((S.rel[id]||0)+tradeGoodwill(id,give,get,4),-100,100);
   finalizeTrade(id, give, get, viaDesert);
   logEvent(dealLine(t.name, give, get, viaDesert),"trade");
   syncTop();
@@ -3408,6 +3412,8 @@ function wireSliderCounts(ids){
 // `.value` is unchanged. `tag` is an optional {cls,text} label: Looking For or Willing to Trade.
 // `empty`: text shown in place of the slider when there is nothing to move (your own goods you
 // don't hold), so every good still gets its box and the two columns line up (Paul, Dec 21).
+// "You hold N" beside a good's name (Paul, Dec 21: words, not a bare number in parentheses).
+function holdNote(n){ n=Math.floor(n||0); return ` <span class="stock">· You hold ${n||"none"}</span>`; }
 function tradeSliderRow(id,k,label,max,value,tag,empty){
   max=Math.max(0,Math.floor(max||0)); value=Math.min(max,Math.max(0,Math.floor(value||0)));
   const off=max?"":" disabled";
@@ -3427,7 +3433,7 @@ function treasureSliders(prefix,p){
   const held=GIFT_KEYS.filter(k=>Math.floor(p.res[k]||0)>0);
   // Same boxed rows as Propose Trade (Paul, Dec 21): every treasure gets a box, a slider only where you hold some.
   return { held, html: `<div class="ts-list">${GIFT_KEYS.map(k=>{ const n=Math.floor(p.res[k]||0);
-    return tradeSliderRow(`${prefix}-${k}`, k, `${RES_LABEL[k]} <span class="stock">(${n})</span>`, n, 0, null, "None in your storehouse"); }).join("")}</div>` };
+    return tradeSliderRow(`${prefix}-${k}`, k, `${RES_LABEL[k]}${n?holdNote(n):""}`, n, 0, null, "None in your storehouse"); }).join("")}</div>` };
 }
 function confirmSendGift(cid){
   const r=S.roles[cid], p=P();
@@ -3472,7 +3478,7 @@ function confirmDemandTribute(cid){
     return {ask, frac}; };
   const askStr=ask=>joinNames(Object.entries(ask).map(([k,n])=>goodsStr(k,n)));
   showModal(`Demand Tribute from ${r.name}`, true,
-    `<div class="mini-note dlg-lead">You would send envoys to ${r.name} demanding tribute as the price of your forbearance. Strength is the whole of the argument, though a smaller demand is easier to swallow. You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>. <b>Either way they will resent it:</b> tribute taken this way is paid for in goodwill, and a court that has been shaken down remembers it. Each slider runs up to a full tribute in that good, and the more you ask for in all, the less likely they are to pay. <b>It is all or nothing:</b> they pay everything you demand, or none of it.</div>
+    `<div class="mini-note dlg-lead">You would send envoys to ${r.name} demanding tribute as the price of your forbearance. Strength is the whole of the argument, though a smaller demand is easier to swallow. You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>. <b>Either way they will resent it:</b> tribute taken this way is paid for in goodwill, and a court that has been shaken down remembers it. You may ask up to a full tribute in any good, and the more you ask for in all, the less likely they are to pay. <b>It is all or nothing:</b> they pay everything you demand, or none of it.</div>
      <div class="ts-list">${rows}</div>`,
     [{label:"Demand Tribute",cls:"war",fn:()=>{
         const {ask,frac}=read();
@@ -3608,7 +3614,7 @@ function offerTrade(id){
 function settleTrade(id, give, get){
   const p=P(), r=S.roles[id];
   for(const k in get){ const have=k==="hcs"?totalHCs(p.id):(p.res[k]||0); if(have<get[k]){ logEvent(`You no longer have ${bundleStr(get)} to complete the deal with ${r.name}.`,"war"); syncTop(); return false; } }
-  S.rel[id]=clamp((S.rel[id]||0)+5,-100,100);
+  S.rel[id]=clamp((S.rel[id]||0)+tradeGoodwill(id,give,get,5),-100,100);
   finalizeTrade(id, get, give);   // player gives 'get', receives 'give'
   logEvent(dealLine(r.name, get, give),"trade");
   syncTop();
@@ -3616,6 +3622,13 @@ function settleTrade(id, give, get){
 }
 // Move the goods for an agreed trade. Horse & chariot (army units) transfer at once; resources ride
 // caravans both ways and are only credited to the recipient when a caravan reaches its destination.
+// Goodwill from a struck deal follows its size (Paul, Dec 21): a deal worth TRADE_GOODWILL_FULL
+// Silver or more (both sides together, at the partner's prices) earns the full bump, smaller
+// deals earn a share of it, and a token trade earns nothing, so penny trades can't buy friends.
+// Only a full-sized deal earns the +1 that fair dealing spreads to every other court.
+const TRADE_GOODWILL_FULL=30;
+function tradeWorth(partnerId,a,b){ return bundleValue(a||{},partnerId)+bundleValue(b||{},partnerId); }
+function tradeGoodwill(partnerId,a,b,full){ return Math.floor(full*Math.min(1,tradeWorth(partnerId,a,b)/TRADE_GOODWILL_FULL)); }
 function finalizeTrade(partnerId, playerGives, playerReceives, viaDesert){
   const p=P(), r=S.roles[partnerId];
   const outGoods={}, inGoods={};
@@ -3634,7 +3647,8 @@ function finalizeTrade(partnerId, playerGives, playerReceives, viaDesert){
   // one caravan each way; goods are delivered on arrival (and can be raided en route)
   if(Object.keys(outGoods).length) launchCaravan(p.city, r.city, outGoods, partnerId, partnerId, true, viaDesert);
   if(Object.keys(inGoods).length)  launchCaravan(r.city, p.city, inGoods,  partnerId, p.id, true, viaDesert);
-  for(const d of ROLE_DEFS){ if(!isPlayer(d.id)&&d.id!==partnerId&&!S.roles[d.id].conqueredBy) S.rel[d.id]=clamp((S.rel[d.id]||0)+1,-100,100); } // fair dealing spreads
+  if(tradeWorth(partnerId,playerGives,playerReceives)>=TRADE_GOODWILL_FULL)   // only a real deal gets talked about
+    for(const d of ROLE_DEFS){ if(!isPlayer(d.id)&&d.id!==partnerId&&!S.roles[d.id].conqueredBy) S.rel[d.id]=clamp((S.rel[d.id]||0)+1,-100,100); } // fair dealing spreads
   if(HAS_DOM) syncMap();
 }
 // Prose names chariot teams in full ("3 Horse & Chariot Teams"); "HC" is kept for map labels and stat boxes.
@@ -4288,6 +4302,17 @@ function seedRelations(){
 }
 // Once a year the web settles: wars and grudges chill it, a common enemy and old friendship
 // warm it, and everything else drifts slowly back toward indifference.
+// Each year every court's standing with you fades 5% toward neutral (Paul, Dec 21), as the
+// computer powers' standings with each other fade 8%. Goodwill and ill will both need keeping up:
+// a friendship sealed at 48 lapses after about four quiet years. Grudges still pull on their own.
+const PLAYER_REL_FADE=0.95;
+function fadePlayerRelations(){
+  for(const d of ROLE_DEFS){ const id=d.id; if(isPlayer(id)) continue;
+    const r=S.roles[id]; if(!r||r.conqueredBy) continue;
+    const v=S.rel[id]||0; if(!v) continue;
+    S.rel[id]=v>0 ? Math.floor(v*PLAYER_REL_FADE) : Math.ceil(v*PLAYER_REL_FADE);
+  }
+}
 function updateRelationsYear(){
   S.arel=S.arel||{}; S.aiPacts=S.aiPacts||{};
   const ids=ROLE_DEFS.map(d=>d.id).filter(id=>!isPlayer(id));
@@ -4709,6 +4734,7 @@ function showYearReview(prev, now, opening){
   showModal(opening==="resume"?"Your Reign Continues":opening?"Your Reign Begins":"A New Year Begins!", false, body,
     [{label: opening==="resume"?"Continue":opening?"Begin":"Onward", cls:"gold", fn:closeModal}]);
   setModalPortrait(S.playerId);
+  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("reading-panel"); }
   $("modal-veil").classList.add("centered");
 }
 
@@ -5330,8 +5356,8 @@ function irrigationHTML(cid){
     const devWhy = r.plots+(r._devPending||0)>=r.maxPlots ? `Dig Plots · At the Limit of ${r.maxPlots}` : `Dig Plots · Need 4 Silver`;
     h+=sliderActionHTML("devPlots","New Plots to Dig",devMax,"doDevelop","lapis","Choose How Many Plots to Dig",devWhy);
   } else if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 2 Silver and 2 Grain a year, and your land grows by 2 plots with each new person you add under <b>Improvements and Public Works</b>.</div>`;
-  } else { h+=`<div class="mini-note">Your people roam and till no fields. Settle under <b>Improvements and Public Works</b> to put down roots.</div>`; }
+    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 2 Silver and 2 Grain a year, and your land grows by 2 plots as your people grow.</div>`;
+  } else { h+=`<div class="mini-note">Your people roam and till no fields. Settle your people to put down roots.</div>`; }
   return h;
 }
 function militaryHTML(cid){
@@ -5769,7 +5795,7 @@ function renderDrawer(){
       warLine = outcome ? ""
         : (myForce>0 && besiegingHere) ? ` Your army invests ${r.name}. No defenders remain in the field to fight, so there is nothing to attack; the city must be starved out, or offered terms.`
         : myForce>0 ? ` There is no enemy force here to meet your soldiers.`
-        : ` To attack, click your army on the map and march it to ${r.name}.`;
+        : ` To attack, march an army to ${r.name}.`;
     }
     h+=`<div class="mini-note" style="margin-bottom:10px">${relLine}${myForce>0?` You have <b>${mpN(myForce)}${myHCHere?` and ${goodsStr("hcs",myHCHere)}`:""}</b> standing at ${r.name}.`:""}${warLine}</div>`;
     h+=vassalAttackBtn;
@@ -5846,11 +5872,11 @@ function merchantReport(cid){
   const wants=merchantGoodsList(prof.want), gives=merchantGoodsList(prof.give);
   let s;
   if(wants&&gives) s=`Your merchant reports that ${nm} is looking for <b>${wants}</b>, and is willing to trade <b>${gives}</b>.`;
-  else if(wants)   s=`Your merchant reports that ${nm} is looking for <b>${wants}</b>, but has little of its own to spare just now.`;
-  else if(gives)   s=`Your merchant reports that ${nm} has <b>${gives}</b> to spare, though it seeks nothing in particular just now.`;
+  else if(wants)   s=`Your merchant reports that ${nm} is looking for <b>${wants}</b>, but has little it is willing to trade just now.`;
+  else if(gives)   s=`Your merchant reports that ${nm} is willing to trade <b>${gives}</b>, though it seeks nothing in particular just now.`;
   else             s=`Your merchant reports that ${nm} shows little interest in trade at the moment.`;
   // Run the report and the offer instruction together as one neat paragraph.
-  s+=` Offer goods below — if they accept, caravans travel both ways, and may be raided if they cross hostile land.`;
+  s+=` If they accept your trade proposal, caravans travel both ways, and may be raided if they cross hostile land.`;
   return `<div class="mini-note" style="margin-bottom:8px">${plPron(plName(nm)?s.replace(", and is willing",", and are willing").replace(", but has little",", but have little"):s,nm)}</div>`;
 }
 function renderTradeUI(cid){
@@ -5871,7 +5897,7 @@ function openTradeCompose(cid){
   const have=(k)=> k==="hcs"?Math.floor(totalHCs(p.id)):Math.floor(p.res[k]||0);
   // Every good gets a box, in the same order as the other column, so the rows line up. Goods you
   // don't hold show no slider.
-  const offerRows=RES_KEYS.concat(["hcs"]).map(k=>tradeSliderRow(`tc-give-${k}`, k, `${goodLabel(k,2)} <span class="stock">(${have(k)})</span>`, have(k), 0,
+  const offerRows=RES_KEYS.concat(["hcs"]).map(k=>tradeSliderRow(`tc-give-${k}`, k, `${goodLabel(k,2)}${have(k)?holdNote(have(k)):""}`, have(k), 0,
         prof.want.includes(k)?{cls:"want",text:"Looking For"}:null, "None in your storehouse")).join("");
   const wantRows=tradeAskKeys(cid).map(k=>tradeSliderRow(`tc-get-${k}`, k, goodLabel(k,2), tradeAskMax(cid,k), 0,
         prof.give.includes(k)?{cls:"give",text:"Willing to Trade"}:null)).join("");
@@ -5900,7 +5926,7 @@ function openTradeCompose(cid){
       <div class="rn-sub">The overland road runs ${hops} stage${hops>1?"s":""}${through.length?` through ${joinNames(through)}`:""}, where any hostile power may cut it. The desert track (the dotted line) crosses straight to ${r.name} in a single stage, beyond their reach. The ${DESERT_TOLL} Grain feeds the guides and pack animals — <b>no one receives it</b>, so count it on top of any Grain you send.</div>
     </div>`;
   }
-  const body=`<div class="mini-note dlg-lead" style="margin-bottom:10px">Offer what you want to trade, and name what you want from ${r.name} in return. Your current storehouse holdings are shown in parentheses. Goods marked <b>Looking For</b> are what they are looking for, and goods marked <b>Willing to Trade</b> are what they have to spare.</div>
+  const body=`<div class="mini-note dlg-lead" style="margin-bottom:10px">Offer what you want to trade, and name what you want from ${r.name} in return. Your merchant knows what they are looking for and what they are willing to trade.</div>
     <div class="tc-cols">
       <div><div class="tc-head">You Offer</div>${offerRows}</div>
       <div><div class="tc-head">In Exchange For</div>${wantRows}</div>
@@ -6204,7 +6230,7 @@ function renderArmyDrawer(){
     // Notes go above the controls, never between buttons.
     const investNote = (!assaultOutcomeAt(a.owner,a.loc) && a.besieging===a.loc)
       ? `This army invests ${ruler(a.loc).name}. With no defenders left in the field, there is nothing to attack, so hold the siege and let hunger do the work. ` : "";
-    h+=`<div class="mini-note">${investNote}All your men march by default. Draw a slider back to leave some behind as a separate force.</div>`;
+    h+=`<div class="mini-note">${investNote}All your men march by default. Hold some back, and they stay here as a separate force.</div>`;
     for(const k of ["militia","guards","nomads","hcs"]){
       const max=k==="hcs"?Math.floor(a.hcs):a[k];
       if(max<=0) continue;
@@ -6483,7 +6509,7 @@ function flashThenClose(text,tone,ms,closer){
 }
 function fillModal(title,war,bodyHtml,actions){
   MODAL_GEN++;
-  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.remove("city-panel","trade-panel","standings-panel","counter-open","tall-panel"); }
+  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.remove("city-panel","trade-panel","standings-panel","counter-open","tall-panel","reading-panel"); }
   setModalPortrait(null);   // most modals have no portrait; specific ones set one after
   { const m=$("modalMsg"); if(m){ m.className="modal-msg"; m.innerHTML=""; } }   // only dialogs that report results show it
   $("modalHead").textContent=plTitle(title); $("modalHead").className="modal-head"+(war?" war":"");
@@ -6509,9 +6535,11 @@ function openVeil(){
   // A portrait dialog sizes itself to its content. Once it is open (and its portrait set, which
   // callers do just after this), hold that width, so a note growing as a slider moves wraps
   // instead of stretching the box.
+  // Measure with clientWidth, not getBoundingClientRect: the opening animation scales the box
+  // to 90%, and a scaled measurement froze every portrait dialog about 10% too narrow.
   if(m){ m.style.width=""; const g=MODAL_GEN;
     setTimeout(()=>{ if(modalOpen() && MODAL_GEN===g && m.classList.contains("has-portrait") && !(window.matchMedia && matchMedia("(max-width:1200px)").matches))
-      { const w=Math.ceil(m.getBoundingClientRect().width); if(w>0) m.style.width=w+"px"; } },0); }
+      { const w=m.clientWidth; if(w>0) m.style.width=w+"px"; } },0); }
 }
 function closeModal(){ if(!HAS_DOM)return; $("modal-veil").classList.remove("open"); resumeAfterDecision(); syncMap(); if(S.selCity)renderDrawer(); pumpDecisions(); }
 
@@ -6645,11 +6673,11 @@ function renderTradeOffer(id, give, get, isCounter, firstGive){
     { const m=$("modal-veil").querySelector(".modal"); if(m){ m.style.width=""; m.classList.add("trade-panel","counter-open"); } }
     setModalMsg("Change what each side brings, then send it back to their merchant.","info");
     // Sliders start at their offer. Their side tops out at twice what they first offered of
-    // that good; your side at what you hold (shown in parentheses).
+    // that good; your side at what you hold.
     const pp=P(), mine=k=>k==="hcs"?Math.floor(totalHCs(pp.id)):Math.floor(pp.res[k]||0);
     const theirMax=(k,v)=>Math.max(1, 2*((firstGive[k]!=null)?firstGive[k]:v));
     const giveRows=Object.entries(give).map(([k,v])=>tradeSliderRow(`cg-${k}`, k, goodLabel(k,2), theirMax(k,v), v)).join("");
-    const getRows=Object.entries(get).map(([k,v])=>tradeSliderRow(`cq-${k}`, k, `${goodLabel(k,2)} <span class="stock">(${mine(k)})</span>`, mine(k), v)).join("");
+    const getRows=Object.entries(get).map(([k,v])=>tradeSliderRow(`cq-${k}`, k, `${goodLabel(k,2)}${holdNote(mine(k))}`, mine(k), v)).join("");
     $("counterGive").innerHTML=giveRows||`<div class="mini-note">—</div>`;
     $("counterGet").innerHTML=getRows||`<div class="mini-note">—</div>`;
     wireTradeSliders($("counterBox"));
@@ -6864,6 +6892,7 @@ function strategyGuide(){
 
   showModal(`The Way of ${nm}`, false, body, [{label:"Close",cls:"gold",fn:closeModal}]);
   setModalPortrait(S.playerId);
+  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("reading-panel"); }
   $("modal-veil").classList.add("centered");
 }
 /* ============ ADVISOR: the one or two moves worth most right now ============ */
