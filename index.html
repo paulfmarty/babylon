@@ -985,7 +985,7 @@ function stanceOf(id){
   if(r.conqueredBy===S.playerId) return "mine";        // your vassal answers to you
   // Held by someone else? It takes its master's stance toward you — a vassal of your enemy
   // is your enemy. (The dashed bar edge marks it as a vassal rather than a free power.)
-  const eff=r.conqueredBy||id;
+  const eff=warSide(id);
   if(isPlayer(eff)) return "mine";
   if(atWarWithPlayer(eff)) return "war";
   const rel=S.rel[eff]||0;
@@ -994,12 +994,56 @@ function stanceOf(id){
   return "neutral";
 }
 const STANCE_WORD={mine:"Yours",friend:"Friendly",neutral:"Neutral",hostile:"Hostile",war:"At War"};
-function atWarWithPlayer(id){ return !!S.wars[id]; }
+// A vassal shares its master's wars and its master's peace (Paul, Dec 21). A computer subject
+// has no foreign policy of its own: whoever its overlord fights, it fights, and whoever its
+// overlord is at peace with, it is at peace with — up the chain if the overlord is itself held
+// by someone. warSide() names the power whose wars a city fights. The player always answers for
+// their own wars, even while a vassal. The war records (S.wars, S.aiWars) only ever name a
+// warSide; tidyVassalWars() drops any entry that names a subject.
+function warSide(id){
+  let cur=id;
+  for(let i=0;i<=ROLE_DEFS.length;i++){
+    if(isPlayer(cur)) return cur;
+    const r=S.roles[cur];
+    if(!r || !r.conqueredBy || r.conqueredBy===id) return cur;
+    cur=r.conqueredBy;
+  }
+  return cur;
+}
+function sameSide(a,b){ return a===b || warSide(a)===warSide(b); }
+// The war record between two powers, as written. Use hostile() for "will they fight".
+function rawWar(a,b){
+  if(isPlayer(a)) return !!S.wars[b];
+  if(isPlayer(b)) return !!S.wars[a];
+  return (S.aiWars||[]).some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a));
+}
+function atWarWithPlayer(id){ return hostile(S.playerId,id); }
 function hostile(a,b){
   if(a===b) return false;
-  if(isPlayer(a)) return atWarWithPlayer(b);
-  if(isPlayer(b)) return atWarWithPlayer(a);
-  return S.aiWars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a));
+  const ea=warSide(a), eb=warSide(b);
+  if(ea===eb) return false;          // a vassal never fights its master, nor a fellow subject
+  return rawWar(ea,eb);
+}
+// Drop any war record that names a subject rather than the power whose wars it fights. These
+// came from older saves and from wars declared directly on a vassal before Dec 21; left in place
+// they would spring back to life the day the vassal rose in revolt.
+function tidyVassalWars(){
+  for(const k in S.wars){ if(S.wars[k] && !isPlayer(k) && warSide(k)!==k) S.wars[k]=false; }
+  S.aiWars=(S.aiWars||[]).filter(w=>warSide(w.a)===w.a && warSide(w.b)===w.b && w.a!==w.b);
+}
+// A siege only stands between powers at war. When a peace (or a change of master) leaves an army
+// camped outside a city it is no longer fighting, it breaks camp.
+function liftStaleSieges(){
+  let lifted=false;
+  for(const a of S.armies){
+    if(!a.besieging) continue;
+    const r=ruler(a.besieging);
+    if(r && hostile(a.owner,r.id)) continue;
+    const side=r?warSide(r.id):null;
+    if(isPlayer(a.owner) && side && !isPlayer(side)) logEvent(`Your army breaks off the siege of ${CITIES[a.besieging].name}, which is no longer at war with you.`);
+    a.besieging=null; lifted=true;
+  }
+  if(lifted) clearEmptySieges();
 }
 const FEED_MAX=300;
 // Chronicle lines were mostly written for single cities ("Larsa sends…"). For the plural
@@ -1417,8 +1461,9 @@ function resolveRevolt(v,f){
     v.underSiege=false;
     // Survivors of the garrison stream home; the war between them is live again.
     retreatHome(S.armies.filter(a=>a.owner===masterId&&a.loc===v.city&&mpCount(a)>0), masterId);
-    if(isPlayer(masterId)) S.wars[v.id]=true;
-    else if(!isPlayer(v.id)) S.aiWars.push({a:v.id,b:masterId});
+    // A free city again: its old master's wars are no longer its own, and the one war it has is
+    // with the master it threw off (or the power that master answers to).
+    declareWarBetween(v.id, masterId);
     bumpGrudge(v.id, masterId, 25); bumpGrudge(masterId, v.id, 40);
     if(isPlayer(masterId)) S.rel[v.id]=clamp((S.rel[v.id]||0)-40,-100,100);
     logEvent(`${v.name} rises against ${master.name} and throws off the yoke!`,"war"); yrNote('revolt',v.id,masterId);
@@ -1465,7 +1510,7 @@ function doPlayerRevolt(masterId, buildWalls){
   const me=P(), master=S.roles[masterId];
   me.conqueredBy=null; me.vpPenalty=Math.min(0,me.vpPenalty+10);
   if(buildWalls && !me.walls){ me.res.grain-=me.pop*5; me.walls=true; }
-  S.wars[masterId]=true;
+  declareWarBetween(S.playerId, masterId);   // with your master, or the power your master answers to
   S.rel[masterId]=clamp((S.rel[masterId]||0)-40,-100,100);
   bumpGrudge(masterId, S.playerId, 40);
   logEvent(`You raise the standard of revolt against ${master.name}!`,"war");
@@ -1501,7 +1546,7 @@ function siegeShares(cid, victorId, defId){
     if(a.besieging!==cid && a.loc!==cid) continue;
     if(a.owner===defId) continue;
     const r=S.roles[a.owner];
-    if(r && r.conqueredBy===defId) continue;          // the defender's own subjects aren't besiegers
+    if(sameSide(a.owner,defId)) continue;             // the defender's own side (master, subjects) aren't besiegers
     by[a.owner]=(by[a.owner]||0)+mpCount(a);
   }
   if(!Object.keys(by).length) by[victorId]=1;         // fallback: the blow was struck by someone
@@ -1710,6 +1755,7 @@ function onArmyArrive(army,plan){
         if(p&&p.length>1){ startMove(army,p[1],true); mergeArmies(); return; }
       }
     }
+    if(reliefOnArrival(army)) return;   // home at last, and the city is besieged: fight its way in
     mergeArmies(); return;
   }
   const cid=army.loc, defR=ruler(cid);
@@ -1724,7 +1770,7 @@ function onArmyArrive(army,plan){
       if(path&&path.length>1){ startMove(army,path[1],false); mergeArmies(); return; }
     }
   }
-  if(army.owner===defR.id){ army.mission=null; mergeArmies(); return; } // home/friendly
+  if(army.owner===defR.id){ army.mission=null; if(reliefOnArrival(army)) return; mergeArmies(); return; } // home/friendly
   if(isPlayer(army.owner)){
     if(hostile(army.owner,defR.id) || foesAt(army.owner,cid).length) playerEngage(army,cid);
     else logEvent(`Your army reaches ${CITIES[cid].name}.`);
@@ -1883,6 +1929,112 @@ function playerSally(cid){
     }
     cleanupAfterCombat();
   });
+}
+/* ---- Computer cities break sieges (Paul, Dec 21) ----
+   A computer city under siege used to sit behind its walls whatever happened: only the player
+   could sally, and an army coming home simply walked in through the besiegers and joined the
+   garrison. Paul besieged a city whose army was away; it came home, went inside, and the two
+   sides then sat facing each other at equal strength for the rest of the siege.
+   Now an AI city has two ways out, mirroring the player's Sally Out:
+   1. An army reaching its OWN besieged capital attacks the siege lines on arrival, with the
+      garrison sallying beside it (reliefOnArrival). Facing worse than two to one (the 1998
+      rule, RETREAT_ODDS) it goes inside the walls instead of throwing itself away.
+   2. Each season a besieged AI city sallies if its men are at least as strong as the besiegers,
+      or if its Grain will not last the season (maybeAISallies). Bold rulers go at slightly worse
+      odds.
+   Strength is the battle's own Combat Strength with the home-ground bonus counted, which is
+   exactly how resolveBattle will treat the sortie, and both sides' men are in plain view, so the
+   AI knows nothing the player could not see. The player's own returning army is NOT made to
+   attack: it joins the garrison as before, and the player decides whether to Sally Out. */
+const SORTIE_COOLDOWN=150;      // days after a sortie or relief battle before the next one
+const SORTIE_HUNGER_DAYS=90;    // Grain for fewer days than this: sally whatever the odds
+const SORTIE_BOLD_ODDS=0.85;    // a bold ruler sallies when this strong against the besiegers
+function sortieMPs(arms){ return arms.reduce((s,a)=>s+mpCount(a),0); }
+// Fight one sortie (kind "relief" or "sally") from an AI city against everyone besieging it.
+// Outcomes mirror playerSally: a win drives every besieging power home and lifts the siege; a
+// loss or a draw leaves the garrison inside the walls and the siege going on.
+function aiSortie(cid,kind){
+  const r=ruler(cid), city=CITIES[cid].name;
+  const bs=besiegersOf(cid), gar=garrisonOf(cid);
+  if(!bs.length||!gar.length) return false;
+  r._lastSortie=S.day;
+  (S._standoff=S._standoff||{})[cid]=S.day;
+  const powers=[...new Set(bs.map(a=>a.owner))];
+  const names=joinNames(powers.map(p=>S.roles[p].name));
+  const playerBesieging=powers.some(p=>isPlayer(p));
+  const rep=resolveBattle(bs,gar,cid,true);   // besiegers in the field, the city fights at home
+  const yours=playerBesieging?"your":"the";
+  // A city's ruler shares its name ("Eshnunna sallies out of Eshnunna"), so the city is named
+  // only when the two differ, as for a settled people.
+  const own=r.name===city, of=own?"":` of ${city}`, from=own?"":` from ${city}`, at=own?"":` at ${city}`;
+  rep.lines.unshift(plGrammar(kind==="relief"
+    ? `${possName(r.name)} army comes home and falls on ${yours} siege lines, with the garrison sallying out beside it.`
+    : `${r.name} sallies out${of} against ${yours} siege lines.`));
+  const finish=()=>{
+    if(rep.winner===r.id){
+      for(const a of bs) a.besieging=null;
+      r.underSiege=besiegersOf(cid).length>0;
+      for(const pid of powers) retreatHome(bs.filter(a=>a.owner===pid), pid);
+      logEvent(kind==="relief"
+        ? `${possName(r.name)} army comes home and, with the garrison sallying beside it, breaks the siege${of}! ${names} driven off.`
+        : `${r.name} sallies out${of} and breaks the siege! ${names} driven off.`, playerBesieging?"war":"");
+    } else if(rep.winner){
+      logEvent(kind==="relief"
+        ? `${possName(r.name)} army comes home and attacks the siege lines${at}, but is thrown back inside the walls. The siege continues.`
+        : `${possName(r.name)} sally${from} is thrown back inside the walls. The siege continues.`, playerBesieging?"good":"war");
+    } else {
+      logEvent(kind==="relief"
+        ? `${possName(r.name)} army comes home and attacks the siege lines${at}. The fight ends in a bloody stalemate, and the army goes inside the walls. The siege continues.`
+        : `${possName(r.name)} sally${from} ends in a bloody stalemate. The siege continues.`, "war");
+    }
+    cleanupAfterCombat();
+  };
+  if(playerBesieging) showBattleReport(rep,finish);
+  else finish();
+  return true;
+}
+// Called when an AI army arrives at its own capital. Returns true if it fought (or went inside
+// in the face of hopeless odds), so the arrival handler knows the army has been dealt with.
+function reliefOnArrival(army){
+  if(isPlayer(army.owner)){
+    const home=P();
+    if(army.loc===home.city && home.underSiege && besiegersOf(home.city).length)
+      logEvent(`Your army reaches ${CITIES[home.city].name} and joins the men within the walls.`);
+    return false;
+  }
+  const r=S.roles[army.owner], cid=r.city;
+  if(army.loc!==cid || !r.underSiege || r.conqueredBy) return false;
+  const bs=besiegersOf(cid); if(!bs.length) return false;
+  mergeArmies();
+  // A second column arriving while the first one's battle is still being reported simply goes in.
+  if(S.day-(r._lastSortie??-9999)<STANDOFF_COOLDOWN){ mergeArmies(); return true; }
+  const ourMP=sortieMPs(garrisonOf(cid)), theirMP=sortieMPs(bs);
+  if(ourMP<=0) return false;
+  if(theirMP>ourMP*RETREAT_ODDS){
+    if(bs.some(a=>isPlayer(a.owner)))
+      logEvent(`${possName(r.name)} army comes home to find ${mpN(theirMP)} of yours camped before ${r.name===CITIES[cid].name?"the walls":CITIES[cid].name}, too many to face, and goes inside.`);
+    return true;
+  }
+  aiSortie(cid,"relief");
+  return true;
+}
+// Each season: a besieged AI city with men inside decides whether to sally.
+function maybeAISallies(){
+  for(const d of ROLE_DEFS){
+    const id=d.id; if(isPlayer(id)) continue;
+    const r=S.roles[id];
+    if(!r.underSiege || r.conqueredBy) continue;
+    const cid=r.city;
+    const bs=besiegersOf(cid), gar=garrisonOf(cid);
+    if(!bs.length||!gar.length) continue;
+    const since=S.day-(r._lastSortie??-9999);
+    const mine=sideStats(gar,true).cf, theirs=sideStats(bs,false).cf;
+    const odds=effAg(id)>=0.6?SORTIE_BOLD_ODDS:1;
+    const ration=Math.max(0,r.pop||0)*10/360;
+    const hungry=ration>0 && (r.res.grain||0) < ration*SORTIE_HUNGER_DAYS;
+    if(since>=SORTIE_COOLDOWN && mine>0 && mine>=theirs*odds) aiSortie(cid,"sally");
+    else if(hungry && since>=DAYS_PER_SEASON/2) aiSortie(cid,"sally");   // nothing to lose
+  }
 }
 // Order a player army already standing at a city to assault it.
 function playerAssault(cid){
@@ -2140,11 +2292,22 @@ function showSiegeBeginsReport(cid, besiegerId){
   });
 }
 // Open a war between any two powers, whichever of them is the player.
+// A war on a vassal is a war on the power it answers to (warSide), so that is the war written down.
 function declareWarBetween(aId,bId){
-  if(aId===bId || hostile(aId,bId)) return false;
-  if(isPlayer(aId)) S.wars[bId]=true;
-  else if(isPlayer(bId)) S.wars[aId]=true;
-  else { S.aiWars.push({a:aId,b:bId}); yrNote('war',aId,bId); }
+  if(aId===bId || sameSide(aId,bId) || hostile(aId,bId)) return false;
+  const a=warSide(aId), b=warSide(bId);
+  if(isPlayer(a)) S.wars[b]=true;
+  else if(isPlayer(b)) S.wars[a]=true;
+  else { S.aiWars.push({a,b}); yrNote('war',a,b); }
+  // Say so when the war lands on an overlord because of its subject.
+  const note=(sub,side,foe)=>{
+    if(sub===side) return;
+    const S_=S.roles[sub].name, F=S.roles[foe].name;
+    if(isPlayer(side)) logEvent(`${S_} answers to you, so ${possName(F)} war on ${S_} is a war on you.`,"war");
+    else if(isPlayer(foe)) logEvent(`${S_} answers to ${S.roles[side].name}, so you are now at war with ${S.roles[side].name} too.`,"war");
+    else logEvent(`${S_} answers to ${S.roles[side].name}, who ${plName(S.roles[side].name)?"are":"is"} drawn into the war with ${F}.`,"war");
+  };
+  note(bId,b,a); note(aId,a,b);
   return true;
 }
 // You cannot carve a subject away from its master without fighting the master. An attack on a
@@ -2165,7 +2328,7 @@ function beginSiege(army,cid){
   if(!defR.walls||(defR.type==="nomad"&&!defR.civilized)) return;
   if(army.besieging===cid) return; // already besieging — don't re-announce
   army.besieging=cid; army.mission=null; defR.underSiege=true;
-  if(!hostile(army.owner,defR.id)){ if(isPlayer(army.owner))S.wars[defR.id]=true; else if(isPlayer(defR.id))S.wars[army.owner]=true; else { S.aiWars.push({a:army.owner,b:defR.id}); yrNote('war',army.owner,defR.id); } }
+  if(!hostile(army.owner,defR.id)) declareWarBetween(army.owner,defR.id);
   logEvent(`${S.roles[army.owner].name} lays siege to ${CITIES[cid].name}. The city will burn through 10 Grain a head each year it holds out.`,"war");
   recallToDefend(defR.id);   // the besieged power pulls its field armies home to attempt relief (no-op for the player)
   if(isPlayer(defR.id)) showSiegeBeginsReport(cid, army.owner);
@@ -2693,7 +2856,7 @@ function aiYearDiplomacy(){
     let started=0;
     for(const a of rulers){
       if(started>=4) break;   // up to four fresh wars in a year — dramatic, not chaos
-      const cands=(ADJ[a.city]||[]).map(c=>ruler(c)).filter(t=>t.id!==a.id&&!hostile(a.id,t.id)&&!(t.conqueredBy===a.id));
+      const cands=(ADJ[a.city]||[]).map(c=>ruler(c)).filter(t=>!sameSide(a.id,t.id)&&!hostile(a.id,t.id));
       if(!cands.length)continue;
       let best=null,bestD=0; for(const t of cands){ const d=warDesire(a.id,t.id); if(d>bestD){bestD=d;best=t;} }
       if(best && bestD>=WAR_THRESHOLD){
@@ -2706,7 +2869,7 @@ function aiYearDiplomacy(){
           const why = (a.ambition&&a.ambition.target===t.id) ? `${a.name} moves at last against ${t.name}, the object of its long ambition`
                     : preG>=25 ? `Old hatred boils over — ${a.name} marches against ${t.name}`
                     : `${a.name}, judging ${t.name} weak, ${plName(a.name)?"march":"marches"} to seize their lands and swell ${plName(a.name)?"their":"its"} own`;
-          S.aiWars.push({a:a.id,b:t.id}); yrNote('war',a.id,t.id); bumpGrudge(a.id,t.id,20); bumpGrudge(t.id,a.id,40);
+          declareWarBetween(a.id,t.id); bumpGrudge(a.id,t.id,20); bumpGrudge(t.id,a.id,40);
           bumpRel(a.id,t.id,-40);
           logEvent(`${why}!`,"war"); aiLaunchAttack(a,t);
           friendsAnswer(t.id,a.id);   // the victim's friends may march
@@ -2739,6 +2902,7 @@ function maybeBesiegedSuesForPeace(){
     if(!S.wars[id]) continue;
     const r=S.roles[id];
     if(r.conqueredBy || !r.underSiege) continue;
+    if(r._lastSortie===S.day) continue;   // it chose to fight this season, not to talk
     if(!besiegersOf(r.city).some(a=>isPlayer(a.owner))) continue;   // only OUR siege moves them
     if(S._suedAt && S._suedAt[id] && S.day-S._suedAt[id] < 120) continue;  // don't pester every season
     const d=siegeDesperation(r);
@@ -2883,7 +3047,7 @@ function startDueSieges(){
     if(r.underSiege || !r.walls) continue;
     if(r.type==="nomad" && !r.civilized) continue;      // nothing to shut them into (Note 5)
     const here=S.armies.filter(a=>!a.moving && mpCount(a)>0 && a.loc===cid);
-    if(here.some(a=>a.owner===r.id)) continue;          // they still have men in the field here
+    if(here.some(a=>sameSide(a.owner,r.id))) continue;  // they (or their master/subjects) still have men in the field here
     const foes=here.filter(a=>hostile(a.owner,r.id));
     if(!foes.length) continue;
     beginSiege(foes[0],cid);
@@ -3189,7 +3353,7 @@ function callForAid(friendId, foeId){
   // They enter the war. Everything else follows from that: aiCommandArmies will march them at
   // the enemy, and `recallToDefend` will pull the besiegers home if their own city is threatened.
   f.lastAidAnswer=true;
-  if(!hostile(friendId,foe0)){ S.aiWars.push({a:friendId,b:foe0}); yrNote('war',friendId,foe0); }
+  if(!hostile(friendId,foe0)) declareWarBetween(friendId,foe0);
   bumpGrudge(friendId,foe0,15);
   // A friend strong enough to break a siege comes to your walls; otherwise they carry the war
   // to the enemy's own country. With no siege to lift, marching on the enemy IS the help.
@@ -3297,7 +3461,7 @@ function maybeFriendAsksAid(){
     `An envoy of <b>${f.name}</b> reaches your court travel-stained and without ceremony. <i>"${foe.name} has ringed our walls. You have called us friend — we ask now whether that word means anything. Take up arms against ${foe.name}, we beg you."</i>`
     + (alreadyAtWar ? `<br><br>You are already at war with ${foe.name}; you need only press it.` : `<br><br>To answer is to <b>declare war on ${foe.name}</b>. To refuse is to be remembered as the friend who did not come.`),
     [{label:alreadyAtWar?"Press the War":"Take Up Arms",cls:"war",fn:()=>{
-        if(!alreadyAtWar){ S.wars[foeId]=true; S.rel[foeId]=clamp((S.rel[foeId]||0)-50,-100,100); bumpGrudge(foeId,S.playerId,20); }
+        if(!alreadyAtWar){ declareWarBetween(S.playerId,foeId); S.rel[foeId]=clamp((S.rel[foeId]||0)-50,-100,100); bumpGrudge(foeId,S.playerId,20); }
         sealFriendship(f.id,20); bumpGrudge(f.id,foeId,20);
         logEvent(`You answer ${f.name}'s plea and take up arms against ${foe.name}.`,"war");
         spreadAidRenown(f.id,foeId,true); refreshPanels();
@@ -3990,10 +4154,11 @@ function powerWordVsPlayer(id){
   return `far mightier than you`;
 }
 function warsList(id){
-  const foes=[];
-  if(S.wars[id]) foes.push(S.roles[S.playerId].name);
-  for(const w of (S.aiWars||[])){ if(w.a===id)foes.push(S.roles[w.b].name); else if(w.b===id)foes.push(S.roles[w.a].name); }
-  return foes;
+  const side=warSide(id), foes=[];   // a vassal's wars are its master's
+  if(isPlayer(side)){ for(const k in S.wars) if(S.wars[k]&&S.roles[k]) foes.push(S.roles[k].name); return foes; }
+  if(S.wars[side]) foes.push(S.roles[S.playerId].name);
+  for(const w of (S.aiWars||[])){ if(w.a===side)foes.push(S.roles[w.b].name); else if(w.b===side)foes.push(S.roles[w.a].name); }
+  return foes.filter(n=>n!==S.roles[id].name);
 }
 function momentumWord(id){
   const snap=S._vpSnap; if(!snap||snap[id]===undefined) return "holding steady";
@@ -4733,15 +4898,15 @@ function showYearReview(prev, now, opening){
     <div class="sg-body">
     <div class="ny-year">Spring, ${yr} BC</div>
     <p class="sg-lead">${intro}</p>
-    <div class="sect">Victory Points <span class="em">${fmt(now.vp)} in all${vpDeltaHtml?` · ${vpDeltaHtml}`:""}</span></div>
-    ${scoreRowsHTML()}
-    <p class="sg-yield">${vpExplain(now, prev, opening)}</p>
-    ${advisorHTML(ROLE_DEFS.every(d=>vpOf(d.id)<=vpOf(S.playerId))?"To Keep Your Lead":"To Improve Your Standing")}
     <div class="sect">Storehouses${opening?"":` <span class="em">change this year</span>`}</div>
     <div class="ny-grid">${resRows}</div>
     <div class="sect">Land, People &amp; Host</div>
     <div class="ny-grid">${realmRows}</div>
     ${buildNote}
+    <div class="sect">Victory Points <span class="em">${fmt(now.vp)} in all${vpDeltaHtml?` · ${vpDeltaHtml}`:""}</span></div>
+    ${scoreRowsHTML()}
+    <p class="sg-yield">${vpExplain(now, prev, opening)}</p>
+    ${advisorHTML(ROLE_DEFS.every(d=>vpOf(d.id)<=vpOf(S.playerId))?"To Keep Your Lead":"To Improve Your Standing")}
     ${heraldBriefing(opening)}
     </div>`;
   showModal(opening==="resume"?"Your Reign Continues":opening?"Your Reign Begins":"A New Year Begins!", false, body,
@@ -4879,6 +5044,7 @@ function advanceDays(days){
     const prevMidAbs=Math.floor((S.day-DAYS_PER_SEASON/2)/DAYS_PER_SEASON);
     S.day+=step;
     tickMovers(step);
+    tidyVassalWars(); liftStaleSieges();   // no war on a subject, no siege without a war
     tickSieges(step);     // besieged cities eat through their granaries as the days pass
     claimStrandedHCs();   // chariots left without crew are taken in by whoever holds the ground
     resolveStandoffs();   // hostile forces already sharing a location come to blows
@@ -4920,6 +5086,7 @@ function advanceDays(days){
       }
       // A city under siege reconsiders every season rather than only at the new year — a siege
       // that begins and ends inside one year used to get no chance to produce a negotiation.
+      maybeAISallies();   // besieged computer cities may throw open the gates
       maybeBesiegedSuesForPeace();
       maybeRevolt();     // subjects reconsider their allegiance each season
       maybeAtmosphere(); // now and then, a quiet line of colour in the Chronicle
@@ -5537,16 +5704,24 @@ function wireCityPanel(cid,which){
     r.res.tin-=n; r.res.copper-=n*5; r.res.bronze+=n; say(`Smelted ${n} Bronze.`,true); });
 }
 // ---- Diplomacy: full-width buttons that open a confirmation modal with the rival's portrait ----
-function confirmDeclareWar(cid){
-  const r=S.roles[cid];
+// `cid` is the power you make war on. `at` is the city whose panel you asked from: when that is
+// one of their subjects (whose wars are its master's), your men standing there attack there.
+function confirmDeclareWar(cid, at){
+  const r=S.roles[cid]; at=at||cid;
+  // A vassal shares its master's wars, so say who comes in with them.
+  const subs=ROLE_DEFS.map(d=>d.id).filter(id=>id!==cid && warSide(id)===cid);
+  const subMP=subs.reduce((n,id)=>n+totalMPs(id),0);
+  const subLine = subs.length
+    ? ` ${joinNames(subs.map(id=>S.roles[id].name))} ${subs.length>1||plName(S.roles[subs[0]].name)?"answer":"answers"} to ${r.name} and would be at war with you too${subMP?`, with ${mpN(subMP)} more`:""}.`
+    : "";
   showModal(`Declare War on ${r.name}`, true,
-    `<div class="mini-note dlg-lead">You would declare war on ${r.name}, and let steel, not words, settle matters between you. They become your sworn enemy from this day, and their court will long remember it.<br><br>You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>.</div>`,
+    `<div class="mini-note dlg-lead">You would declare war on ${r.name}, and let steel, not words, settle matters between you. They become your sworn enemy from this day, and their court will long remember it.<br><br>You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>.${subLine}</div>`,
     [{label:"Declare War", cls:"war", fn:()=>{ closeModal();
-        S.wars[cid]=true; S.rel[cid]=clamp((S.rel[cid]||0)-60,-100,100); bumpGrudge(cid,S.playerId,20);
+        declareWarBetween(S.playerId,cid); S.rel[cid]=clamp((S.rel[cid]||0)-60,-100,100); bumpGrudge(cid,S.playerId,20);
         logEvent(`You declare war on ${r.name}!`,"war");
         friendsAnswerPlayer(cid);   // its friends may take up arms beside it
-        const here=armyOf(S.playerId).filter(a=>a.loc===cid&&!a.moving&&mpCount(a)>0);
-        if(here.length){ closeCity(); setTimeout(()=>queueDecision(()=>playerAssault(cid)),260); }
+        const here=armyOf(S.playerId).filter(a=>a.loc===at&&!a.moving&&mpCount(a)>0);
+        if(here.length){ closeCity(); setTimeout(()=>queueDecision(()=>playerAssault(at)),260); }
         else { syncMap(); if(S.selCity)renderDrawer();
           // Your men may be standing beside theirs somewhere else entirely — a third party's
           // city, say. That is a battle now, not once somebody marches away and back again.
@@ -5675,7 +5850,10 @@ function renderDrawer(){
   const typeLabel={city:"City-State",mking:"Merchant-King",nomad:r.civilized?"Civilized People":"Nomadic People"}[r.type];
   let tag=typeLabel;
   if(r.conqueredBy) tag+=r.conqueredBy===S.playerId?" · Your Vassal":` · Vassal of ${S.roles[r.conqueredBy].name}`;
-  if(r.underSiege) tag+=" · Under Siege";
+  if(r.underSiege){
+    const by=[...new Set(besiegersOf(cid).map(a=>a.owner))].map(o=>o===S.playerId?"You":S.roles[o].name);
+    tag+=" · Under Siege"+(by.length?" by "+(by.length>1?by.slice(0,-1).join(", ")+" and "+by[by.length-1]:by[0]):"");
+  }
   if(atWarWithPlayer(cid)) tag+=" · At War with You";
   $("drawerTag").textContent=tag;
   const body=$("drawerBody");
@@ -5765,6 +5943,9 @@ function renderDrawer(){
     const myForce=myArmyHere.reduce((s,a)=>s+mpCount(a),0);
     const myHCHere=myArmyHere.reduce((s,a)=>s+Math.floor(a.hcs),0);
     const atWar=atWarWithPlayer(cid);
+    // Whose wars this city fights: itself, or the master it answers to. Peace and war with a
+    // vassal are made with that master, so those buttons name them.
+    const side=warSide(cid), sideName=S.roles[side].name;
     const rel=S.rel[cid]||0;
     // Cut at the same bands as stanceOf() so this panel, the dossier badge and the map bars
     // can never tell the player three different stories about the same relationship.
@@ -5789,7 +5970,9 @@ function renderDrawer(){
           + (r.walls?``:` Their walls lie thrown down, and they have the Grain to raise them again.`);
       } }
     else if(atWar){ relLabel="at war";
-      relLine=`You and ${r.name} are at open war — steel, not words, will settle it.`; }
+      relLine = side!==cid
+        ? `${r.name} is held in vassalage by ${sideName}, and you are at open war with ${sideName}. ${r.name} fights at ${possName(sideName)} side — steel, not words, will settle it.`
+        : `You and ${r.name} are at open war — steel, not words, will settle it.`; }
     else if(r.conqueredBy){ relLabel=`vassal of ${S.roles[r.conqueredBy].name}`;
       relLine=`${r.name} is held in vassalage by ${S.roles[r.conqueredBy].name}, and takes its master's part toward you.`; }
     else if(st==="friend"){ relLabel="friendly";
@@ -5821,13 +6004,13 @@ function renderDrawer(){
         const label = assaultLabel(outcome, r.name, foeNames);
         h+=`<button class="btn war" id="doAssault" style="width:100%;margin-bottom:8px">${label}</button>`;
       }
-      h+=`<button class="btn lapis" id="doSuePeace" style="width:100%">Sue for Peace with ${r.name}</button>`;
+      h+=`<button class="btn lapis" id="doSuePeace" style="width:100%">Sue for Peace with ${sideName}</button>`;
       // You need not be besieged to ask friends into a war — rally them against this enemy.
       {
-        const allies=aidCandidates(cid);
+        const allies=aidCandidates(side);
         const free=allies.filter(c=>!c.marching&&!(c.cd>0));
         if(allies.length) h+= free.length
-          ? `<button class="btn field" id="doRallyFriends" style="width:100%;margin-top:8px">Call for Aid Against ${r.name} (${free.length===allies.length?`${allies.length} Friend${allies.length>1?"s":""}`:`${free.length} of ${allies.length} Friends Free`})</button>`
+          ? `<button class="btn field" id="doRallyFriends" style="width:100%;margin-top:8px">Call for Aid Against ${sideName} (${free.length===allies.length?`${allies.length} Friend${allies.length>1?"s":""}`:`${free.length} of ${allies.length} Friends Free`})</button>`
           : `<button class="btn field" disabled style="width:100%;margin-top:8px">Call for Aid · Every Friend Answered or Asked Lately</button>`;
       }
     } else if(P().conqueredBy===cid){
@@ -5864,7 +6047,10 @@ function renderDrawer(){
         h+=`<button class="btn field" id="doOfferFriend" style="width:100%;margin-bottom:8px">Offer Friendship to ${r.name}</button>`;
       }
       h+=`<button class="btn war" id="doDemandTribute" style="width:100%;margin-bottom:8px">Demand Tribute from ${r.name}</button>`;
-      h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${r.name}</button>`;
+      if(isPlayer(side))   // a subject of one of your own vassals
+        h+=`<button class="btn war" disabled style="width:100%">${titleCase(`Declare War on ${r.name} · They Answer to You`)}</button>`;
+      else
+        h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${sideName}</button>`;
     }
   }
   body.innerHTML=h; plGrammarDOM(body);
@@ -6020,11 +6206,11 @@ function wireDrawer(cid){
     on("doOfferFriend",()=>confirmOfferFriendship(cid));
     on("doSendGift",()=>confirmSendGift(cid));
     on("doDemandTribute",()=>confirmDemandTribute(cid));
-    on("doRallyFriends",()=>showAidChooser(cid));
+    on("doRallyFriends",()=>showAidChooser(warSide(cid)));
     on("doCallAidOne",()=>confirmCallForAid(cid));
-    on("doDeclareWar",()=>confirmDeclareWar(cid));
+    on("doDeclareWar",()=>confirmDeclareWar(warSide(cid), cid));   // a vassal's war is its master's
     on("doRevolt",()=>confirmPlayerRevolt(cid));
-    on("doSuePeace",()=>confirmSuePeace(cid));
+    on("doSuePeace",()=>confirmSuePeace(warSide(cid)));
   }
 }
 // How far a force standing at `loc` may march: adjacent cities always, plus the two-hop ring
@@ -6929,18 +7115,18 @@ function strategyGuide(){
     <div class="sg-body">
       <p class="sg-lead">${ROLE_FLAVOR[r.id]||""}</p>
 
+      <div class="sect">Your Road to Victory</div>
+      ${road}
+
+      <div class="sect">What Your Realm Yields Each Year</div>
+      <p class="sg-yield">${yieldStr}</p>
+
       <div class="sect">How the Score Is Counted</div>
       <div class="sg-src">${coinIco}<div><div class="sg-k">Wealth in your storehouse</div><div class="sg-v">${wealthV}</div></div></div>
       <div class="sg-src">${landIco}<div><div class="sg-k">Land you hold</div><div class="sg-v">${landText}</div></div></div>
       <div class="sg-src">${templeIco}<div><div class="sg-k">A temple raised</div><div class="sg-v">A one-time <b>+25</b> — the single greatest prize — and it steels your soldiers' morale. It costs ${templeCostStr()}. Its +25 counts once, even if you sack it and build again.</div></div></div>
       <p class="mini-note">Beware the losses: each plot fallen below your start costs 1 VP, and losing your <b>independence</b> costs 10 VP. You win those 10 back if you rise and throw off your master.</p>
       <p class="mini-note">Mind the other powers, too: they make friends among themselves, and striking one may bring its friends against you. Pull too far ahead, or conquer too often, and your neighbors may form a league to stop you.</p>
-
-      <div class="sect">Your Road to Victory</div>
-      ${road}
-
-      <div class="sect">What Your Realm Yields Each Year</div>
-      <p class="sg-yield">${yieldStr}</p>
     </div>`;
 
   showModal(`The Way of ${nm}`, false, body, [{label:"Close",cls:"gold",fn:closeModal}]);
@@ -7251,6 +7437,7 @@ function loadGame(sv){
   const st=JSON.parse(sv.data);
   st.decisionQueue=[]; st.pendingDecisions=0; st.selArmy=null; st.selCaravan=null;
   S=st;
+  tidyVassalWars();   // older saves may hold wars declared on a vassal directly
 }
 /* ---------- opening role picker ---------- */
 const ROLE_FLAVOR={
