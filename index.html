@@ -681,7 +681,9 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
      crops the sides: a sideways swipe moves along the map, an up-and-down swipe scrolls the page. */
   #mapview{position:relative;top:auto;left:0;right:auto;bottom:auto;width:100%;
     margin-top:var(--topbar-h);height:max(calc(100vw * 875 / 1351), 55vh);height:max(calc(100vw * 875 / 1351), 55dvh)}
-  #mapsvg{touch-action:pan-y}
+  /* Must out-rank the desktop rule #mapview.zoomed #mapsvg{touch-action:none}, which was
+     swallowing the up-and-down swipe on the map once Zoom to Fit was on (Paul, Dec 21). */
+  #mapsvg,#mapview.zoomed #mapsvg{touch-action:pan-y}
   #drawer{position:relative;top:auto;left:auto;right:auto;bottom:auto;width:100%;height:auto;
     overflow:visible;border-left:none;border-top:3px solid var(--gold-deep);transform:none;box-shadow:none}
   /* overlays stay on screen while the page scrolls under them */
