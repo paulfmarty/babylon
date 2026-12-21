@@ -667,7 +667,8 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   #toast{left:20px}
   #mapZoom{display:none}
   /* Phone top bar in three rows: the title, the three gold badges, then the clock. */
-  #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:fixed}
+  /* z-index above the city panel (31) so the panel scrolls under the bar, like the map (Paul, Dec 21); dialogs (50) stay on top. */
+  #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:fixed;z-index:40}
   .crest{position:static;transform:none;order:0;width:100%;text-align:center;font-size:16px}
   .vp-badge{order:1;flex:1 1 0;min-width:0;margin-left:0;padding:4px 8px}
   .guide-badge{margin-left:0}
