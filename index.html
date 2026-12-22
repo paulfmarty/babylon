@@ -1239,6 +1239,11 @@ function bfsPath(from,to,allowDesert){
 function canAfford(r,c){ return RES_KEYS.every(k=>(r.res[k]||0)>=(c[k]||0)); }
 function pay(r,c){ for(const k in c) r.res[k]-=c[k]; }
 function gain(r,s){ for(const k in s) r.res[k]=(r.res[k]||0)+s[k]; }
+// Silver a plot of farmland yields each year (Paul, Dec 22): 2 for an irrigated river city, 1 for
+// the unirrigated fields of merchant-kings and settled nomads, which pay no upkeep. After a city pays
+// its 1 Silver of upkeep, both kinds of land net the same 1 Silver and 2 Grain.
+const LAND_SILVER_IRRIGATED=2, LAND_SILVER_UNIRRIGATED=1;
+function landSilver(r){ return r.type==="city" ? LAND_SILVER_IRRIGATED : LAND_SILVER_UNIRRIGATED; }
 function paySilverFlex(r,silver,goldUnits){
   goldUnits=goldUnits||0;
   const covered=goldUnits*4, silverPart=Math.max(0,silver-covered);
@@ -1357,6 +1362,26 @@ function loseOneMP(a){
   // Militia first, then nomads, then guards — a realm spends its cheapest men covering a retreat.
   for(const k of ["militia","nomads","guards"]) if(a[k]>0){ a[k]--; return true; }
   return false;
+}
+// VOLUNTARY FALL-BACK (1998 rules; Paul, Dec 22): an army away from home that a much larger
+// force falls upon may retreat home at a cost of 1 MP. "Much larger" = at least FALLBACK_ODDS
+// times its MPs; above RETREAT_ODDS the retreat is forced (below). The player is asked, and the
+// game never decides for them; a computer army falls back by temperament.
+const FALLBACK_ODDS=1.5;
+function aiChoosesFallBack(owner){ return rnd() < Math.max(0.1, 0.8-effAg(owner)); }
+function fallBackArmies(armies,owner){
+  const big=armies.slice().sort((x,y)=>mpCount(y)-mpCount(x))[0];
+  if(big) loseOneMP(big);
+  retreatHome(armies.filter(a=>mpCount(a)>0),owner);
+  syncMap();
+}
+// AFTER A DRAW (1998 rules; Paul, Dec 22): each side may fight on or withdraw without further
+// loss. The player chooses on the battle report; a computer side fights on when it is not
+// outnumbered, and bold rulers sometimes even when it is.
+function aiFightsOn(owner, ownMP, foeMP){
+  if(ownMP<=0) return false;
+  const ratio=ownMP/Math.max(1,foeMP);
+  return ratio>=1.2 || (ratio>=0.8 && rnd()<effAg(owner));
 }
 // Called before a battle is resolved. Returns true if the engagement was pre-empted, in which
 // case NO battle is fought.
@@ -2161,7 +2186,7 @@ function playerAssault(cid){
   for(let i=1;i<here.length;i++){ const a=here[i]; lead.militia+=a.militia;lead.guards+=a.guards;lead.nomads+=a.nomads;lead.hcs+=a.hcs; a.militia=a.guards=a.nomads=0;a.hcs=0; }
   playerEngage(lead,cid);
 }
-function playerEngage(army,cid){
+function playerEngage(army,cid,noFallBack){
   const defR=ruler(cid);
   if(cid===defR.city && hostile(army.owner,defR.id)) drawInOverlord(army.owner, defR);
   const rulerHostile=hostile(army.owner,defR.id);
@@ -2182,7 +2207,25 @@ function playerEngage(army,cid){
   if(defHome) recallToDefend(defR.id);   // their home is under attack — bring the men back
   (S._standoff=S._standoff||{})[cid]=S.day;
   if(forcedPreBattleRetreat(army, defArmies, cid, defHome)) return;
+  // A computer army caught away from its home by your much larger force may fall back (Paul, Dec 22).
+  if(!noFallBack){
+    const attMP=mpCount(army), defMP=defArmies.reduce((n,a)=>n+mpCount(a),0), owners=[...new Set(defArmies.map(a=>a.owner))];
+    if(attMP>=FALLBACK_ODDS*defMP && owners.length===1 && S.roles[owners[0]].city!==cid && aiChoosesFallBack(owners[0])){
+      const o=S.roles[owners[0]], where=CITIES[cid].name;
+      fallBackArmies(defArmies,o.id);
+      logEvent(`${o.name} falls back from ${where} rather than meet your ${mpN(attMP)} with ${mpN(defMP)}.`,"good");
+      queueDecision(()=>{
+        showModal(`${o.name} Falls Back`,true,
+          `<div class="mini-note dlg-lead"><b>${o.name}</b> will not meet your <b>${mpN(attMP)}</b> with their <b>${mpN(defMP)}</b>. They fall back from <b>${where}</b> toward home before you can close, losing <b>1 MP</b> on the road.</div>`,
+          [{label:"Continue",fn:closeModal}]);
+        setModalPortrait(o.id);
+      });
+      if(!army.moving&&army.loc===cid&&mpCount(army)>0) playerEngage(army,cid,true);
+      return;
+    }
+  }
   const rep=resolveBattle([army],defArmies,cid,defHome);
+  const where=CITIES[cid].name, defOwner=defArmies[0].owner;
   showBattleReport(rep,()=>{
     if(rep.winner===army.owner){
       if(defHome && defR.walls && totalMPs(defR.id)>0){ beginSiege(army,cid); logEvent(`The beaten defenders of ${CITIES[cid].name} shut themselves inside the walls.`,"war"); }
@@ -2207,7 +2250,18 @@ function playerEngage(army,cid){
       }
     }
     cleanupAfterCombat();
-  });
+  },{draw:{
+    // A draw: fight on, or withdraw without further loss (1998 rules; Paul, Dec 22).
+    fightOn:()=>{
+      const theirMP=defArmies.reduce((n,a)=>n+mpCount(a),0);
+      const mustStand=defHome && !defR.walls;   // nowhere to withdraw to
+      if(mpCount(army)>0 && theirMP>0 && (mustStand || aiFightsOn(defOwner,theirMP,mpCount(army)))){ cleanupAfterCombat(); playerEngage(army,cid,true); return; }
+      if(theirMP>0 && defHome){ beginSiege(army,cid); logEvent(`${defR.name} will not fight on and withdraws behind the walls of ${where}.`,"war"); }
+      else if(theirMP>0){ retreatDefeatedFoes(defArmies); logEvent(`${S.roles[defOwner].name} will not fight on and withdraws from ${where}.`,"good"); }
+      cleanupAfterCombat();
+    },
+    withdraw:()=>{ retreatHome([army],army.owner); logEvent(`Your army withdraws from ${where} without further loss.`,"war"); cleanupAfterCombat(); }
+  }});
 }
 // A latecomer arriving at a city ALREADY invested by its own side joins the siege rather than
 // fighting. Without this it ran the full engage path: the defenders are shut in behind their
@@ -2234,7 +2288,7 @@ function joinSiege(army,cid){
   }
   syncMap();
 }
-function aiEngage(army,cid){
+function aiEngage(army,cid,noFallBack){
   const defR=ruler(cid);
   // BEFORE gathering defenders: bringing the overlord in is what makes their garrison count as
   // a defender at all, since `foesAt` tests hostility to the attacker.
@@ -2259,6 +2313,36 @@ function aiEngage(army,cid){
   // either way, so the standoff scanner doesn't immediately re-run the same clash.
   (S._standoff=S._standoff||{})[cid]=S.day;
   if(forcedPreBattleRetreat(army, defArmies, cid, defHome)) return;
+  // Voluntary fall-back for a defender caught away from home by a much larger army (Paul, Dec 22).
+  if(!noFallBack){
+    const attMP=mpCount(army), defMP=defArmies.reduce((n,a)=>n+mpCount(a),0);
+    const where=CITIES[cid].name, foe=S.roles[army.owner].name;
+    const pDefs=defArmies.filter(a=>isPlayer(a.owner)), owners=[...new Set(defArmies.map(a=>a.owner))];
+    if(attMP>=FALLBACK_ODDS*defMP){
+      if(pDefs.length && S.roles[S.playerId].city!==cid && HAS_DOM){
+        const myMP=pDefs.reduce((n,a)=>n+mpCount(a),0);
+        queueDecision(()=>{
+          if(army.moving||army.loc!==cid||mpCount(army)<=0||pDefs.every(a=>a.moving||a.loc!==cid||mpCount(a)<=0)){ pumpDecisions(); return; }
+          showModal(`${foe} Falls on Your Army`,true,
+            `<div class="mini-note dlg-lead"><b>${foe}</b> marches on <b>${where}</b> with <b>${mpN(attMP)}</b> against your <b>${mpN(myMP)}</b>${defMP>myMP?` and your allies' ${mpN(defMP-myMP)}`:""}. Your captains can stand and fight, or fall back toward home before the enemy closes, losing <b>1 MP</b> covering the withdrawal.</div>`,
+            [{label:"Stand and Fight",cls:"war",fn:()=>closeModalThen(()=>aiEngage(army,cid,true))},
+             {label:"Fall Back",fn:()=>closeModalThen(()=>{
+                fallBackArmies(pDefs.filter(a=>!a.moving&&a.loc===cid),S.playerId);
+                logEvent(`Your army falls back from ${where} before ${foe}'s ${mpN(attMP)}, losing 1 MP on the road.`,"war");
+                if(!army.moving&&army.loc===cid&&mpCount(army)>0) aiEngage(army,cid,true);
+              })}]);
+          setModalPortrait(army.owner);
+        });
+        return;
+      }
+      if(!pDefs.length && owners.length===1 && S.roles[owners[0]].city!==cid && aiChoosesFallBack(owners[0])){
+        fallBackArmies(defArmies,owners[0]);
+        logEvent(`${S.roles[owners[0]].name} falls back from ${where} rather than meet ${foe}'s ${mpN(attMP)} with ${mpN(defMP)}.`);
+        if(!army.moving&&army.loc===cid&&mpCount(army)>0) aiEngage(army,cid,true);
+        return;
+      }
+    }
+  }
   const rep=resolveBattle([army],defArmies,cid,defHome);
   const finish=()=>{
     if(rep.winner===army.owner){
@@ -2279,7 +2363,23 @@ function aiEngage(army,cid){
     }
     cleanupAfterCombat();
   };
-  if(defenderIsPlayer){ showBattleReport(rep,finish); }
+  if(defenderIsPlayer){
+    // A draw gives the player the 1998 choice: fight on, or withdraw without further loss.
+    const where=CITIES[cid].name, foe=S.roles[army.owner].name, playerHome=defHome&&isPlayer(defR.id);
+    showBattleReport(rep,finish,{draw:{
+      canWithdraw: !(playerHome && !defR.walls),
+      fightOn:()=>{
+        const pMP=defArmies.filter(a=>isPlayer(a.owner)).reduce((n,a)=>n+mpCount(a),0);
+        if(mpCount(army)>0 && pMP>0 && aiFightsOn(army.owner,mpCount(army),pMP)){ cleanupAfterCombat(); aiEngage(army,cid,true); }
+        else { retreatHome([army],army.owner); logEvent(`${foe} will not fight on and draws off from ${where}.`,"good"); cleanupAfterCombat(); }
+      },
+      withdraw:()=>{
+        if(playerHome){ logEvent(`You withdraw behind the walls of ${where}.`,"war"); finish(); return; }
+        retreatHome(defArmies.filter(a=>isPlayer(a.owner)&&mpCount(a)>0),S.playerId);
+        logEvent(`Your army withdraws from ${where} without further loss.`,"war");
+        finish();
+      }}});
+  }
   else {
     // Resolve first, THEN report — the world must not wait on the player to dismiss news.
     finish();
@@ -2398,6 +2498,55 @@ function showSiegeBeginsReport(cid, besiegerId){
        </div>`,
       [{label:"See to the Defense",cls:"war",fn:()=>{ closeModal(); S.selCity=S.playerId; renderDrawer(); }}]);
     setModalPortrait(besiegerId);
+  });
+}
+/* ==================== LINES OF COMMUNICATION (Paul, Dec 22) ====================
+   1998 rules: "No army can operate away from home if a hostile army lies between it and its
+   homeland." Here it is a warning, never an order: the game never moves the player's army (Paul).
+   When an enemy army stops at a city on the road between one of your armies and your home city,
+   a report says so once, and you decide. A computer power's cut-off army is called home and fights
+   its way back through. An enemy at the gates of home is the siege report's business, not this. */
+function roadBlockersFor(a){
+  const r=S.roles[a.owner]; if(!r||!r.city||a.loc===r.city) return [];
+  const lr=ruler(a.loc); if(lr&&lr.conqueredBy===a.owner&&!a.besieging) return [];   // a garrison in its own subject city
+  const path=bfsPath(a.loc,r.city,false); if(!path||path.length<3) return [];
+  const out=[];
+  for(const cid of path.slice(1,-1)){
+    for(const b of S.armies){
+      if(b.loc!==cid||b.moving||mpCount(b)<=0||b.owner===a.owner||!hostile(a.owner,b.owner)) continue;
+      out.push({b,cid});
+    }
+  }
+  return out;
+}
+function checkLinesOfCommunication(){
+  const seen=S._cutSeen=S._cutSeen||{}, live={};
+  for(const a of S.armies.slice()){
+    if(a.moving||mpCount(a)<=0) continue;
+    for(const {b,cid} of roadBlockersFor(a)){
+      const key=a.id+":"+b.owner+"@"+cid; live[key]=true;
+      if(seen[key]) continue;
+      seen[key]=true;
+      const home=S.roles[a.owner].city;
+      if(isPlayer(a.owner)) showRoadCutReport(a,b,cid);
+      else if(!a.mission||a.mission!==home){
+        a.besieging=null; a.mission=home;
+        const p=bfsPath(a.loc,home,false); if(p&&p.length>1) startMove(a,p[1],false);
+        clearEmptySieges();
+      }
+    }
+  }
+  for(const k in seen) if(!live[k]) delete seen[k];   // the road is clear again; a new cut warns afresh
+}
+function showRoadCutReport(a,b,cid){
+  const foe=S.roles[b.owner].name, where=CITIES[cid].name, at=CITIES[a.loc].name, home=CITIES[S.roles[a.owner].city].name;
+  logEvent(`${foe}'s army of ${mpN(mpCount(b))} stands at ${where}, across the road home from your army at ${at}.`,"war");
+  if(!HAS_DOM) return;
+  queueDecision(()=>{
+    showModal("Your Road Home Is Cut",true,
+      `<div class="mini-note dlg-lead">Riders bring word that <b>${foe}</b> has stationed <b>${mpN(mpCount(b))}</b> at <b>${where}</b>, on the road between your army at <b>${at}</b> and ${home}. Your <b>${mpN(mpCount(a))}</b> can march home and fight their way through, hold where they stand, or press on with the campaign. If they stay, they may have to fight their way home later.</div>`,
+      [{label:"Continue",fn:()=>closeModal()}]);
+    setModalPortrait(b.owner);
   });
 }
 // Open a war between any two powers, whichever of them is the player.
@@ -2590,7 +2739,7 @@ function processYear(){
     const landIncome=(r.type==="city"||r.type==="mking"||(r.type==="nomad"&&r.civilized));
     if(landIncome){
       if(r.cropsBurned){ r.cropsBurned=false; if(isPlayer(r.id))logEvent("Your fields were burned — no Grain or Silver taxes this year.","war"); }
-      else { inc.silver=(inc.silver||0)+2*r.plots; inc.grain=(inc.grain||0)+2*r.plots; }
+      else { inc.silver=(inc.silver||0)+landSilver(r)*r.plots; inc.grain=(inc.grain||0)+2*r.plots; }
     }
     // Remember the year's output: tribute is levied on what a subject PRODUCES, not what it
     // holds (see collectTribute). Burned fields therefore also cost the overlord his tribute.
@@ -5162,6 +5311,7 @@ function advanceDays(days){
     tickSieges(step);     // besieged cities eat through their granaries as the days pass
     claimStrandedHCs();   // chariots left without crew are taken in by whoever holds the ground
     resolveStandoffs();   // hostile forces already sharing a location come to blows
+    checkLinesOfCommunication();   // an enemy astride the road home: the player is warned, the AI turns back
     startDueSieges();     // …and a walled city with enemies at the gate and no men of its own
                           // is shut in, even though nobody "arrived" to start it
     const newYearIdx=Math.floor(S.day/DAYS_PER_YEAR);
@@ -5657,7 +5807,7 @@ function irrigationHTML(cid){
       : r.plots+(r._devPending||0)>=r.maxPlots ? `Dig Plots · At the Limit of ${r.maxPlots}` : `Dig Plots · Need 4 Silver`;
     h+=sliderActionHTML("devPlots","New Plots to Dig",devMax,"doDevelop","lapis","Choose How Many Plots to Dig",devWhy);
   } else if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 2 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.</div>`;
+    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 1 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.</div>`;
   } else { h+=`<div class="mini-note">Your people roam and till no fields. Settle your people to put down roots.</div>`; }
   return h;
 }
@@ -6977,12 +7127,15 @@ function playerBattleLine(rep){
   else if(rep.winner) logEvent(`${where}${foe} ${many?"prevail":"prevails"} over you, and you lose ${tally}.`,"war");
   else logEvent(`${where}you and ${foe} fight to a bloody draw, and you lose ${tally}.`,"war");
 }
-function showBattleReport(rep,onDone){
+// opts.draw = {fightOn, withdraw, canWithdraw}: on a drawn battle the report offers Fight On or
+// Withdraw in place of Continue (Paul, Dec 22). Headless runs take onDone, as before.
+function showBattleReport(rep,onDone,opts){
   const done=()=>{ playerBattleLine(rep); if(onDone)onDone(); };
   if(!HAS_DOM){ done(); return; }
-  queueDecision(()=>openBattleReport(rep,done));
+  const draw=(!rep.winner && opts && opts.draw) ? opts.draw : null;
+  queueDecision(()=>openBattleReport(rep,done,draw));
 }
-function openBattleReport(rep,onDone){
+function openBattleReport(rep,onDone,draw){
   const wname=rep.winnerName||(rep.winner?S.roles[rep.winner].name:"No one");
   showModal(`Battle at ${CITIES[rep.loc].name}`,true,
     `<div class="battle-vs">
@@ -6993,7 +7146,12 @@ function openBattleReport(rep,onDone){
 	<div class="nm">${rep.defName||S.roles[rep.def].name} | ${mpN(rep.defMP)}</div></div>
      </div>
      ${rep.lines.map(l=>`<div class="battle-line">${l}</div>`).join("")}`,
-    [{label:"Continue",fn:()=>closeModalThen(onDone)}]);
+    draw
+      ? [{label:"Fight On",cls:"war",fn:()=>closeModalThen(()=>{ playerBattleLine(rep); draw.fightOn(); })},
+         draw.canWithdraw===false
+           ? {label:"Withdraw · No Walls to Shelter Behind",disabled:true,fn:()=>{}}
+           : {label:"Withdraw",fn:()=>closeModalThen(()=>{ playerBattleLine(rep); draw.withdraw(); })}]
+      : [{label:"Continue",fn:()=>closeModalThen(onDone)}]);
   const foe = isPlayer(rep.att) ? rep.def : (isPlayer(rep.def) ? rep.att : rep.att);
   setModalPortrait(foe);
 }
@@ -7235,7 +7393,7 @@ function guideBody(){
   let yieldStr = py.length ? `Each year your mines and workshops bring ${joinNames(py)}.` : "";
   const landHolder=(type==="city"||type==="mking"||civ);
   if(landHolder){
-    yieldStr += ` Your fields add <b>2 Silver</b> and <b>2 Grain</b> per plot — about <b>${r.plots*2} Silver</b> and <b>${r.plots*2} Grain</b> at your present ${r.plots} plots.`;
+    yieldStr += ` Your fields add <b>${landSilver(r)} Silver</b> and <b>2 Grain</b> per plot — about <b>${r.plots*landSilver(r)} Silver</b> and <b>${r.plots*2} Grain</b> at your present ${r.plots} plots.`;
   } else if(type==="nomad"){
     yieldStr += ` You draw nothing from the land until you settle — but your chariot herds grow each year until your pastures are full.`;
   }
@@ -7560,7 +7718,7 @@ function comingYear(){
     if(r.prod) for(const k in r.prod) if(k in inc){ inc[k]+=r.prod[k]; }
     if(landIncome){
       if(r.cropsBurned) warn.push("Your fields were burned, so they will yield no Grain or Silver this year.");
-      else { inc.silver+=2*plots; inc.grain+=2*plots; }
+      else { inc.silver+=landSilver(r)*plots; inc.grain+=2*plots; }
     }
     produced.silver=inc.silver; produced.grain=inc.grain;
   }
@@ -7576,8 +7734,8 @@ function comingYear(){
   const vassals=ROLE_DEFS.map(d=>S.roles[d.id]).filter(v=>v.conqueredBy===me&&!v.underSiege);
   if(vassals.length){
     for(const v of vassals){
-      const land=(v.type==="city"||v.type==="mking"||(v.type==="nomad"&&v.civilized))&&!v.cropsBurned?2*v.plots:0;
-      const sv=Math.floor((land+((v.prod&&v.prod.silver)||0))*TRIBUTE_SHARE), gr=Math.floor((land+((v.prod&&v.prod.grain)||0))*TRIBUTE_SHARE);
+      const farms=(v.type==="city"||v.type==="mking"||(v.type==="nomad"&&v.civilized))&&!v.cropsBurned;
+      const sv=Math.floor(((farms?landSilver(v)*v.plots:0)+((v.prod&&v.prod.silver)||0))*TRIBUTE_SHARE), gr=Math.floor(((farms?2*v.plots:0)+((v.prod&&v.prod.grain)||0))*TRIBUTE_SHARE);
       inc.silver+=sv; inc.grain+=gr; silver+=sv; grain+=gr;
     }
   }
@@ -7651,7 +7809,7 @@ function rulesBody(){
     ${row("Grain","Feeds a city under siege, temple workers, and guards. Also builds walls, settles nomads, and grows the Population of the smaller powers.")}
     ${row("Tin and Copper","Smelted together into Bronze: 1 Tin and 5 Copper make 1 Bronze.")}
     ${row("Bronze","Arms your Population as soldiers: 4 Bronze for each MP.")}
-    ${row("Land","Never spent. Each plot yields 2 Silver and 2 Grain a year, and every 2 plots support one Population.")}
+    ${row("Land","Never spent. Each irrigated plot yields 2 Silver and 2 Grain a year and each unirrigated plot 1 Silver and 2 Grain, and every 2 plots support one Population.")}
     ${row("Horse &amp; Chariot","A weapon of war, not a good that scores. It doubles the strength of the soldier who drives it and speeds the march.")}
   </tbody></table>
   <p>Only Gold, Silver, and Lapis count toward Victory Points. Tin, Copper, Bronze, and Grain are tools, worth nothing in themselves until they are traded or put to use.</p>
@@ -7685,7 +7843,7 @@ function rulesBody(){
   <p>A city-state may dig new fields at <b>4 Silver per plot</b>, paid at once; the new plots bloom next spring. Though not cheap, it pays in the long run: more taxes every year, more Population, and a larger army if you can find the Bronze. You may not dig beyond your 30 plots, and no one digs with an army at the gates. Remember that every new Population is also another mouth to feed in a siege.</p>
   <p>A city that ends the year under siege can maintain nothing: a quarter of its plots, rounded up, fall to ruin, and any fields still being dug are lost. It is obviously not in a ruler's interest to end the year under siege!</p>
   <div class="rb-h">Land Without Irrigation</div>
-  <p>Ugarit and Byblos begin with <b>8 plots</b> and settled nomads with <b>6</b>. They farm without irrigation, so their land needs no upkeep and never falls to ruin, and each plot yields the same 2 Silver and 2 Grain. They cannot dig fields. Their land grows with their Population instead, as Section Five explains.</p>
+  <p>Ugarit and Byblos begin with <b>8 plots</b> and settled nomads with <b>6</b>. They farm without irrigation, so their land needs no upkeep and never falls to ruin, but unirrigated fields are poorer: each plot yields <b>1 Silver and 2 Grain</b>, the same as an irrigated plot once its upkeep is paid. They cannot dig fields. Their land grows with their Population instead, as Section Five explains.</p>
 
   <div class="sect">Section Four: Warfare and the Military</div>
   <p>Wars are fought with armies counted in Military Points. Each Population may bear arms as one MP. There are three kinds of soldier, reflecting the different levels of training and discipline that armies have had throughout history, and the difference is called <b>morale</b>:</p>
@@ -7707,9 +7865,12 @@ function rulesBody(){
   <p>Four guards, for example, have a combat factor of (4 + 16) ÷ 3 = 7. An army of 2 militia and 2 guards has (4 + 4 + 8) ÷ 3 = 5. Every soldier who drives a chariot counts <b>double</b>.</p>
   <p>Both sides strike at the same time, and each side's combat factor decides how hard it strikes. Chance plays its part: the higher the combat factor, the more enemy MPs a side is likely to destroy, but a small army may strike well and a large one poorly. An army with a combat factor of 1 or 2 kills one MP at most, and usually none; one with a factor of 5 destroys up to 2 MPs; one with a factor of 10 destroys between 2 and 4. Every further 10 points of combat factor strike again with the same force, so great hosts inflict great losses. Militia fall first, then nomad warriors, then guards.</p>
   <div class="rb-h">Victory and Routs</div>
-  <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw: an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
+  <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw, and each side may fight on or withdraw without further loss. You choose for your own army; if both fight on, the next round is fought at once. A defender who withdraws at home goes behind its walls and is besieged, and one with no walls cannot withdraw. Between two other powers, an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
   <div class="rb-h">Retreating Before a Battle</div>
-  <p>An army away from home that finds itself facing worse than two to one odds will not throw itself away: it turns for home without a battle, losing 1 MP covering the withdrawal. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
+  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size has no choice: it turns for home without a battle, losing 1 MP. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
+
+  <div class="rb-h">Lines of Communication</div>
+  <p>An army far from home must watch the road behind it. If an enemy army takes up position at a city between one of your armies and your home city, riders bring you word, and you decide whether to march home and fight your way through, hold where you stand, or press on. The other powers do not wait: a ruler whose road home is cut calls that army back at once and fights through whatever stands in the way.</p>
 
   <div class="rb-h">Sieges</div>
   <p>Since it was next to impossible to take a city by assault at this date, the only way to take a walled city was to starve it out, and a city with plenty of food could hold out for a long time. A city whose army has been beaten at home, or that will not face a larger one, shuts its gates and is besieged. Only a city with walls can be besieged; an open city falls to the first army that beats it in the field or finds it undefended.</p>
@@ -7737,7 +7898,7 @@ function rulesBody(){
   <div class="rb-h">Settling the Nomads</div>
   <p>A nomad people may settle at any time by spending <b>50 Grain</b> to signify learning the skill of agriculture. Settling takes effect at once and cannot be undone.</p>
   <p><b>Disadvantages:</b> settled nomads can no longer run off into the hills when invaded, their warriors become peasant militia at morale 2 (and militia cannot drive chariots until they are trained as guards), and their new city has no walls.</p>
-  <p><b>Advantages:</b> they receive <b>6 plots</b> of land, which yield taxes at the normal rate and count for VP, since a settled people starts its land count at zero. They may build walls, raise a temple, and above all grow their Population, and with it their army. A nomad people that never settles is stuck at a Population of 3 forever, and if it does not sell its chariots it will soon have many more teams than warriors to drive them.</p>
+  <p><b>Advantages:</b> they receive <b>6 plots</b> of unirrigated land, which yield 1 Silver and 2 Grain each a year and count for VP, since a settled people starts its land count at zero. They may build walls, raise a temple, and above all grow their Population, and with it their army. A nomad people that never settles is stuck at a Population of 3 forever, and if it does not sell its chariots it will soon have many more teams than warriors to drive them.</p>
   <div class="rb-h">Growing the Population of Non-Irrigating Powers</div>
   <p>Ugarit, Byblos, and settled nomads grow by feeding a larger Population. Each new Population costs <b>5 Grain for every Population you already have</b> and brings <b>2 new plots</b>, ready next spring. You may add several in one year, each priced at your present size. For example, Byblos with a Population of 4 pays 20 Grain for each new Population; next year, at 5, each costs 25. No power may grow past a Population of <b>${POP_CAP}</b>.</p>
   <div class="rb-h">Building Walls</div>
