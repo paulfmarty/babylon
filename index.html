@@ -104,7 +104,7 @@ body{
 .city-bar.s-war,.army-bar.s-war{fill:var(--stance-war);stroke:var(--war-deep)}
 /* A power held in someone else's vassalage takes its master's stance, marked by a dashed
    edge rather than a sixth colour. */
-.city-bar.vassal{stroke-dasharray:4 2.5;stroke-width:1.6}
+.city-bar.vassal,.army-bar.vassal{stroke-dasharray:4 2.5;stroke-width:1.6}
 /* Bar labels: light text on the dark stances, dark on the pale ones, so names stay legible. */
 .city-barname{font-family:'Cinzel',serif;font-weight:700;font-size:11px;
   fill:#2a1c0c;text-anchor:middle;pointer-events:none}
@@ -293,6 +293,8 @@ button{font-family:'Alegreya',serif;cursor:pointer}
 
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .stat-grid.city .stat:last-child:nth-child(odd){grid-column:1 / -1}
+.stat-grid.city .mil-stat{grid-column:1 / -1}
+.mil-entry + .mil-entry{margin-top:10px}
 .mil-stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .stat{background:rgba(255,250,235,.5);border:1px solid var(--panel-line);border-radius:5px;
   padding:8px 11px}
@@ -970,6 +972,32 @@ function besiegersOf(cid){ return S.armies.filter(a=>a.besieging===cid&&!a.movin
 // The soldiers actually behind the walls. A sally can only be made with these — armies off in
 // the field are no use to a city that is ringed, however many MPs their ruler owns in total.
 function garrisonOf(cid){ const r=ruler(cid); return armiesAt(cid).filter(a=>a.owner===r.id&&mpCount(a)>0); }
+// Spelled-out troop list for the city panel: "3 Militia, 2 Guards, 4 Horse & Chariot".
+function troopList(a){
+  const p=[], hc=Math.floor(a.hcs);
+  if(a.militia>0) p.push(a.militia+" Militia");
+  if(a.nomads>0)  p.push(a.nomads+(a.nomads===1?" Nomad":" Nomads"));
+  if(a.guards>0)  p.push(a.guards+(a.guards===1?" Guard":" Guards"));
+  if(hc>0) p.push(hc+" Horse &amp; Chariot");
+  return p.length?p.join(", "):"None";
+}
+// One {k,v} per place the realm's forces stand, home first (shown even when empty).
+function milBoxes(id){
+  const r=S.roles[id], out=[];
+  const live=armyOf(id).filter(a=>mpCount(a)+Math.floor(a.hcs)>0);
+  const home=live.filter(a=>!a.moving&&a.loc===r.city);
+  const homeSum=home.reduce((t,a)=>({militia:t.militia+a.militia,nomads:t.nomads+a.nomads,guards:t.guards+a.guards,hcs:t.hcs+Math.floor(a.hcs)}),{militia:0,nomads:0,guards:0,hcs:0});
+  out.push({k:"Military at "+CITIES[r.city].name,v:troopList(homeSum)});
+  for(const a of live){
+    if(home.includes(a)) continue;
+    let k;
+    if(a.moving) k="Military Marching to "+CITIES[a.moving.to].name;
+    else if(a.besieging) k="Military Besieging "+CITIES[a.besieging].name;
+    else k="Military at "+CITIES[a.loc].name;
+    out.push({k,v:troopList(a)});
+  }
+  return out;
+}
 function totalMPs(id){ return armyOf(id).reduce((s,a)=>s+mpCount(a),0); }
 function totalHCs(id){ return armyOf(id).reduce((s,a)=>s+a.hcs,0); }
 function homeArmy(id){
@@ -5303,13 +5331,16 @@ function syncMap(){
     const label=(st==="war"&&!a.besieging?"⚔":"")+parts.join("|")+(a.besieging?"⚔":"");
     // selection ring is a class toggle (applySelRings), kept out of the signature.
     // Stance IS in the signature so bars repaint when relations change (see syncCities).
-    const sig=`${st}|${label}`;
+    // A vassal's army gets the same dashed edge as its city label, so its men can't be
+    // mistaken for the master's own (Paul, Dec 22).
+    const ar=ruler(a.owner), avas=!!(ar&&ar.conqueredBy);
+    const sig=`${st}|${label}|${avas?1:0}`;
     if(g._sig!==sig){
       g._sig=sig;
       const bw=Math.max(18,label.length*6+8);  // colour-coded strength bar sized to fit the label
       g.innerHTML=`<circle class="army-ring" cx="0" cy="-2" r="16"/>
         <image href="${ARMY_IMG}" x="-15" y="-17" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>
-        <rect class="army-bar s-${st}" x="${(-bw/2).toFixed(1)}" y="12" width="${bw}" height="13" rx="3"/>
+        <rect class="army-bar s-${st}${avas?" vassal":""}" x="${(-bw/2).toFixed(1)}" y="12" width="${bw}" height="13" rx="3"/>
         <text class="army-count" y="22">${label}</text>`;
     }
   }
@@ -5892,8 +5923,10 @@ function renderDrawer(){
   h+=`<div class="stat"><div class="k">Population</div><div class="v">${r.pop}</div></div>`;
   h+=`<div class="stat"><div class="k">Temple</div><div class="v">${r.temple?"standing":(r.templeBuilt?"sacked":"none")}</div></div>`;
   h+=`<div class="stat"><div class="k">Walls</div><div class="v">${r.walls?"standing":(mine&&r._wallsPending?"rising":"none")}</div></div>`;
-  // The realm's whole army, wherever it stands. To see an army itself, click it on the map.
-  h+=`<div class="stat mil-stat"><div><div class="k">Military</div><div class="v">${totalMPs(cid)} <small>${totalMPs(cid)===1?"MP":"MPs"}${Math.floor(totalHCs(cid))?` +${Math.floor(totalHCs(cid))} HC`:""}</small></div></div></div>`;
+  // The realm's army in one box, one entry per place it stands (Paul, Dec 22): home first, always shown,
+  // then each field army labelled by what it is doing. Every army is visible on the map anyway,
+  // so this reveals nothing the player couldn't see.
+  h+=`<div class="stat mil-stat"><div>${milBoxes(cid).map(m=>`<div class="mil-entry"><div class="k">${m.k}</div><div class="v">${m.v}</div></div>`).join("")}</div></div>`;
   h+=`</div>`;
 
   if(mine){
