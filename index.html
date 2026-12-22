@@ -1394,19 +1394,28 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome){
 
   // (1) THE ATTACKER is overmatched and is away from its own city: it withdraws, losing 1 MP.
   if(!attAtHome && defMP > attMP*RETREAT_ODDS){
+    const where=CITIES[cid].name;
+    // The player chooses (Paul, Dec 22: the game never moves your army): press on at bad odds,
+    // or turn back at the cost of 1 MP. Computer armies keep the 1998 rule and turn back.
+    if(isPlayer(army.owner)){
+      if(!HAS_DOM){ loseOneMP(army); if(mpCount(army)>0) retreatHome([army],army.owner); return true; }
+      queueDecision(()=>{
+        if(army.moving||army.loc!==cid||mpCount(army)<=0){ pumpDecisions(); return; }
+        showModal("Worse Than Two to One", true,
+          `<div class="mini-note dlg-lead">Your captains come in sight of <b>${where}</b> and find <b>${mpN(defMP)}</b> drawn up against their <b>${mpN(attMP)}</b>, worse than two to one. They can press on and give battle at those odds, or turn for home, losing <b>1 MP</b> covering the withdrawal.</div>`,
+          [{label:"Press On",cls:"war",fn:()=>closeModalThen(()=>{ if(!army.moving&&army.loc===cid&&mpCount(army)>0) playerEngage(army,cid,true,true); })},
+           {label:"Turn Back",fn:()=>closeModalThen(()=>{
+              loseOneMP(army); if(mpCount(army)>0) retreatHome([army],army.owner);
+              logEvent(`Your army finds ${mpN(defMP)} drawn up at ${where} against its ${mpN(attMP)} and turns back, losing 1 MP on the road.`,"war");
+              syncMap();
+            })}]);
+        setModalPortrait(defArmies[0].owner);
+      });
+      return true;
+    }
     loseOneMP(army);
     if(mpCount(army)>0) retreatHome([army],army.owner);
-    const where=CITIES[cid].name;
-    if(isPlayer(army.owner)){
-      logEvent(`Your army finds ${mpN(defMP)} drawn up at ${where} against its ${mpN(attMP)} and turns back, losing 1 MP on the road.`,"war");
-      queueDecision(()=>{
-        showModal("Your Army Turns Back", true,
-          `<div class="mini-note dlg-lead">Your captains come in sight of <b>${where}</b> and find <b>${mpN(defMP)}</b> drawn up against their <b>${mpN(attMP)}</b> — worse than two to one.
-           <br><br>They will not throw the army away on those odds. The column turns for home, and <b>1 MP</b> is lost covering the withdrawal.</div>`,
-          [{label:"They Were Right to Turn Back",fn:closeModal}]);
-        setModalPortrait(S.playerId);
-      });
-    } else if(defArmies.some(a=>isPlayer(a.owner))){
+    if(defArmies.some(a=>isPlayer(a.owner))){
       logEvent(`${attName} comes within sight of ${where}, finds your ${mpN(defMP)} waiting, and withdraws.`,"good");
     } else {
       logEvent(`${attName} draws off from ${where} rather than face odds of ${defMP} to ${attMP}.`);
@@ -2186,7 +2195,7 @@ function playerAssault(cid){
   for(let i=1;i<here.length;i++){ const a=here[i]; lead.militia+=a.militia;lead.guards+=a.guards;lead.nomads+=a.nomads;lead.hcs+=a.hcs; a.militia=a.guards=a.nomads=0;a.hcs=0; }
   playerEngage(lead,cid);
 }
-function playerEngage(army,cid,noFallBack){
+function playerEngage(army,cid,noFallBack,pressOn){
   const defR=ruler(cid);
   if(cid===defR.city && hostile(army.owner,defR.id)) drawInOverlord(army.owner, defR);
   const rulerHostile=hostile(army.owner,defR.id);
@@ -2206,7 +2215,7 @@ function playerEngage(army,cid,noFallBack){
   const defHome=rulerHostile && cid===defR.city;
   if(defHome) recallToDefend(defR.id);   // their home is under attack — bring the men back
   (S._standoff=S._standoff||{})[cid]=S.day;
-  if(forcedPreBattleRetreat(army, defArmies, cid, defHome)) return;
+  if(!pressOn && forcedPreBattleRetreat(army, defArmies, cid, defHome)) return;
   // A computer army caught away from its home by your much larger force may fall back (Paul, Dec 22).
   if(!noFallBack){
     const attMP=mpCount(army), defMP=defArmies.reduce((n,a)=>n+mpCount(a),0), owners=[...new Set(defArmies.map(a=>a.owner))];
@@ -7825,7 +7834,7 @@ function rulesBody(){
   <p>Caravans travel the roads of the Fertile Crescent, city by city, for travel through the desert was hard and dangerous. If a hostile power lies on the road between two cities, its men may fall on the caravans that pass, so it is vital to keep the powers astride the main roads friendly or neutral, whether by gifts, threats, or friendship.</p>
   <p>Two short cuts exist. Babylon and Larsa may each send caravans straight across the desert to Byblos, in one stage and beyond the reach of any raider, at a cost of <b>${DESERT_TOLL} Grain</b> for the guides and pack animals, which nobody receives. And Ugarit and Byblos trade with each other by sea, harbour to harbour, where no raider can touch them.</p>
   <div class="rb-h">Raiding Trade Caravans</div>
-  <p>A ruler may raid a caravan when the trade is not its own and the caravan passes through a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. The other courts raid by the same odds, and they raid only powers they are at war with or deeply hostile to.</p>
+  <p>A ruler may raid a caravan when the trade is not its own and the caravan passes through a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. The other courts raid by the same odds, but only in cities they hold or are besieging, and only the caravans of powers they are at war with or deeply hostile to. Even then they do not fall on every caravan that passes.</p>
   <div class="rb-h">Trading While Under Siege</div>
   <p>A besieged city may still trade, but its caravans must run the siege lines on the way out or in. The besiegers take most of them; only about one in five slips through in the dark. Through-traffic at a besieged city falls to the besiegers too, not to the ruler shut up behind the walls. Byblos and Ugarit may still trade freely with each other by sea, even under siege.</p>
 
@@ -7840,7 +7849,7 @@ function rulesBody(){
   <div class="rb-h">Maintaining Irrigated Plots</div>
   <p>Irrigated plots must be maintained every year at <b>1 Silver per plot</b>. The bill is paid at the New Year, before the harvest comes in, out of the Silver you hold then. For every 4 plots left unpaid, one falls into disrepair and is lost. Maintenance is a standing order: once set, it is paid each year until you change it.</p>
   <div class="rb-h">Developing New Irrigated Plots</div>
-  <p>A city-state may dig new fields at <b>4 Silver per plot</b>, paid at once; the new plots bloom next spring. Though not cheap, it pays in the long run: more taxes every year, more Population, and a larger army if you can find the Bronze. You may not dig beyond your 30 plots, and no one digs with an army at the gates. Remember that every new Population is also another mouth to feed in a siege.</p>
+  <p>A city-state may dig new fields at <b>4 Silver per plot</b>, paid at once; the new plots bloom next spring. Though not cheap, it pays in the long run: more taxes every year, more Population, and a larger army if you can find the Bronze. You may not dig beyond your 30 plots, and no one digs while besieged. Remember that every new Population is also another mouth to feed in a siege.</p>
   <p>A city that ends the year under siege can maintain nothing: a quarter of its plots, rounded up, fall to ruin, and any fields still being dug are lost. It is obviously not in a ruler's interest to end the year under siege!</p>
   <div class="rb-h">Land Without Irrigation</div>
   <p>Ugarit and Byblos begin with <b>8 plots</b> and settled nomads with <b>6</b>. They farm without irrigation, so their land needs no upkeep and never falls to ruin, but unirrigated fields are poorer: each plot yields <b>1 Silver and 2 Grain</b>, the same as an irrigated plot once its upkeep is paid. They cannot dig fields. Their land grows with their Population instead, as Section Five explains.</p>
@@ -7867,7 +7876,7 @@ function rulesBody(){
   <div class="rb-h">Victory and Routs</div>
   <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw, and each side may fight on or withdraw without further loss. You choose for your own army; if both fight on, the next round is fought at once. A defender who withdraws at home goes behind its walls and is besieged, and one with no walls cannot withdraw. Between two other powers, an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
   <div class="rb-h">Retreating Before a Battle</div>
-  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size has no choice: it turns for home without a battle, losing 1 MP. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
+  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size must decide before the battle: press on at those odds, or turn for home, losing 1 MP. You decide for your own army; other rulers always turn back. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
 
   <div class="rb-h">Lines of Communication</div>
   <p>An army far from home must watch the road behind it. If an enemy army takes up position at a city between one of your armies and your home city, riders bring you word, and you decide whether to march home and fight your way through, hold where you stand, or press on. The other powers do not wait: a ruler whose road home is cut calls that army back at once and fights through whatever stands in the way.</p>
@@ -7881,7 +7890,7 @@ function rulesBody(){
   <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. The victor may also tear down the city walls: the city can then never shut out an army again, which makes it easy to take but also hard to hold.</p>
   <div class="rb-h">Ruling Subject Cities</div>
   <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal renders its overlord <b>half the Silver and Grain its land yielded</b> and <b>half the Gold and Lapis in its storehouse</b>. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
-  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner while always leaving the vassal one man at home. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free, its walls stand again, and it is at war with its old master. If you are held as a vassal, you may rise whenever you choose, and raise your walls in the same hour if you can pay for them.</p>
+  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner while always leaving the vassal one man at home. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
   <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army. But an army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army turns for home. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
@@ -7913,7 +7922,7 @@ function rulesBody(){
   <div class="rb-h">Gifts and Friendship</div>
   <p>A gift of Gold, Silver, or Lapis warms a court's regard for you. A gift means more to a court that barely knows you than to one already fond of you. A court that regards you warmly enough may accept your friendship; if it refuses, you must wait <b>24 months</b> before asking again. Friendly powers will not take up arms against each other and may march to each other's aid. Regard fades slowly over the years unless it is kept up.</p>
   <div class="rb-h">Tribute</div>
-  <p>You may demand tribute from any court at peace with you. Strength is the whole of the argument, and a smaller demand is easier to swallow. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. Other courts may make the same demand of you, and refusing them means war.</p>
+  <p>You may demand tribute from any court at peace with you. Strength is the whole of the argument, and a smaller demand is easier to swallow. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. Other courts may demand tribute of you too, asking for one good, which you may pay in Silver instead. Refusing them means war.</p>
   <div class="rb-h">War and Peace</div>
   <p>Declaring war makes a sworn enemy, and the enemy's friends may take up arms beside it. A war on a vassal is a war on its master. To end a war you may sue for peace, and you may send a purse of treasure with your envoys, paid only if they accept. A court far stronger than you may refuse.</p>
   <div class="rb-h">Calling for Aid</div>
