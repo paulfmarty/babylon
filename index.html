@@ -57,15 +57,30 @@ body{
 .hud-spacer{flex:1;position:relative;overflow:hidden;min-width:0;align-self:stretch}
 #mapsvg{width:100%;height:100%;display:block}
 /* View Entire Map | Zoom to Fit: a small switch along the bottom edge of the map */
-#mapZoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;
-  border:1.5px solid var(--gold-deep);border-radius:6px;overflow:hidden;box-shadow:0 2px 6px var(--shadow)}
-#mapZoom button{font-family:inherit;font-size:13.5px;font-weight:600;padding:5px 12px;border:0;cursor:pointer;
+#mapControls{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:stretch}
+#mapZoom,#mapZoomStep{display:flex;border:1.5px solid var(--gold-deep);border-radius:6px;overflow:hidden;box-shadow:0 2px 6px var(--shadow)}
+#mapZoom button,#mapZoomStep button{font-family:inherit;font-size:13.5px;font-weight:600;padding:5px 12px;border:0;cursor:pointer;
   background:linear-gradient(180deg,var(--lapis-lit),var(--lapis));color:var(--tan-lit)}
-#mapZoom button+button{border-left:1px solid var(--gold-deep)}
-#mapZoom button:hover{background:var(--lapis-glow)}
+#mapZoom button+button,#mapZoomStep button+button{border-left:1px solid var(--gold-deep)}
+#mapZoom button:hover,#mapZoomStep button:not(:disabled):hover{background:var(--lapis-glow)}
+#mapZoomStep{background:linear-gradient(180deg,var(--lapis-lit),var(--lapis));align-items:center}
+/* Zoom slider: a gold thumb on a sand track; a small tick marks the Zoom to Fit point (--fitpos, 0..1). */
+#mzSlide{position:relative;display:flex;align-items:center;width:150px;height:100%;padding:0 10px;cursor:pointer}
+#mzSlide::after{content:"";position:absolute;top:50%;width:2px;height:12px;margin:-6px 0 0 -1px;background:var(--tan-lit);opacity:.8;
+  pointer-events:none;left:calc(10px + 8px + (100% - 20px - 16px) * var(--fitpos,0))}
+#mzSlider{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:pointer;position:relative;z-index:1}
+#mzSlider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(232,214,170,.45)}
+#mzSlider::-moz-range-track{height:4px;border-radius:2px;background:rgba(232,214,170,.45)}
+#mzSlider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;
+  background:linear-gradient(180deg,var(--gold-lit),var(--gold));border:1.5px solid var(--gold-deep);box-shadow:0 1px 3px var(--shadow)}
+#mzSlider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;box-sizing:border-box;
+  background:linear-gradient(180deg,var(--gold-lit),var(--gold));border:1.5px solid var(--gold-deep);box-shadow:0 1px 3px var(--shadow)}
 #mapZoom button.on{background:linear-gradient(180deg,var(--gold-lit),var(--gold));color:#2a1c06;cursor:default}
 #mapview.zoomed #mapsvg{cursor:grab;touch-action:none}
 #mapview.zoomed.dragging #mapsvg{cursor:grabbing}
+/* Zoomed in past the fitted view: one finger moves the map every way, on the phone layout too
+   (out-ranks the phone rule #mapview.zoomed #mapsvg{touch-action:pan-y}). */
+#mapview.zoomed.zoomin #mapsvg{touch-action:none}
 /* keep routes/cities/armies hidden until map.png loads, then fade in together */
 #mapsvg #layer-routes,#mapsvg #layer-cities,#mapsvg #layer-movers{opacity:0;transition:opacity .45s ease}
 #mapsvg.mapready #layer-routes,#mapsvg.mapready #layer-cities,#mapsvg.mapready #layer-movers{opacity:1}
@@ -638,7 +653,6 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
     color:var(--gold-lit);padding:12px 16px 0}
   #drawer #feed{max-height:60vh}
   #toast{left:20px}
-  #mapZoom{display:none}
   /* Phone top bar in three rows: the title, the three gold badges, then the clock. */
   /* z-index above the city panel (31) so the panel scrolls under the bar, like the map (Paul, Dec 21); dialogs (50) stay on top. */
   #topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px;position:fixed;z-index:40}
@@ -669,6 +683,16 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   .modal-main{flex:1 1 auto;min-height:0}
   .modal-body,.modal:has(.sg-body) .modal-body{max-height:none;overflow-y:auto}
 }
+/* Phone layout zoom controls (Paul, Dec 22): the same switch and slider as on a wide screen,
+   floating along the bottom of the map, made smaller and allowed to stretch across a narrow phone. */
+@media (max-width:1200px){
+  #mapControls{left:8px;right:8px;bottom:8px;transform:none;justify-content:center;gap:6px}
+  #mapZoom{display:flex;flex:0 0 auto}
+  #mapZoom button{font-size:12.5px;padding:4px 9px;white-space:nowrap}
+  #mapZoomStep{flex:0 1 170px;min-width:96px}
+  #mzSlide{width:100%;padding:0 9px}
+  #mzSlide::after{left:calc(9px + 8px + (100% - 18px - 16px) * var(--fitpos,0))}
+}
 /* Narrow screens (Paul, Dec 20): the portrait column is dropped so the text gets the width. */
 @media (max-width:600px){
   .modal.has-portrait .modal-portrait{display:none}
@@ -681,7 +705,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 <div id="stage">
   <div id="mapview">
     <svg id="mapsvg" viewBox="0 0 1351 875" preserveAspectRatio="xMidYMid meet"></svg>
-    <div id="mapZoom"><button type="button" data-z="all" class="on">View Entire Map</button><button type="button" data-z="fit">Zoom to Fit</button></div>
+    <div id="mapControls"><div id="mapZoom"><button type="button" data-z="all" class="on">View Entire Map</button><button type="button" data-z="fit">Zoom to Fit</button></div><div id="mapZoomStep"><label id="mzSlide" title="Zoom"><input type="range" id="mzSlider" min="0" max="1000" step="1" value="0" aria-label="Zoom"></label></div></div>
   </div>
 
   <!-- HUD -->
@@ -4091,6 +4115,8 @@ function cfExplain(army, atHome){
   else s+=`Together they give this army a Combat Strength of <b>${now}</b>.`;
   return s;
 }
+// The New Year review states the player's total once, in the line under the score rows (Paul, Dec 21).
+function vpHold(vp){ return `You hold <b>${fmt(vp)}</b> Victory Point${fmt(vp)==="1"?"":"s"}`; }
 // Explain, for the New Year review, what drove the player's victory-point change (or its steadiness).
 function vpExplain(now, prev, opening){
   const cityHalf=P().type==="city";            // the player's type is fixed for the game
@@ -4100,7 +4126,9 @@ function vpExplain(now, prev, opening){
     if(w) bits.push(`<b>${w}</b> from the wealth in your storehouses`);
     if(l) bits.push(`<b>${l>0?"+":""}${l}</b> from your lands`);
     if(t) bits.push(`<b>25</b> from your temple`);
-    return bits.length ? `Your standing rests on ${joinNames(bits)}.` : `Your realm begins with a clean slate.`;
+    if(!bits.length) return `${vpHold(now.vp)}. Your realm begins with a clean slate.`;
+    if(bits.length===1) return `${vpHold(now.vp)}, all ${bits[0].replace(/^<b>[^<]*<\/b> /,"")}.`;
+    return `${vpHold(now.vp)}: ${joinNames(bits)}.`;
   }
   const dW=wOf(now)-wOf(prev), dL=now.plots-prev.plots, dT=(now.temple?25:0)-(prev.temple?25:0);
   const dvp=now.vp-prev.vp, resid=Math.round((dvp-dW-dL-dT)*10)/10, f=[];
@@ -4111,9 +4139,10 @@ function vpExplain(now, prev, opening){
   if(dW>0) f.push(`<b>+${dW}</b> from fuller storehouses`);
   if(dW<0) f.push(`<b>${dW}</b> from thinner storehouses`);
   if(Math.abs(resid)>=1) f.push(resid>0?`<b>+${fmt(resid)}</b> from other gains`:`<b>${fmt(resid)}</b> from penalties`);
-  if(!f.length) return `Your score held steady — your wealth, lands, and works changed little this year.`;
-  const lead = dvp>0 ? "Your score climbed:" : dvp<0 ? "Your score fell:" : "Your score shifted:";
-  return `${lead} ${joinNames(f)}.`;
+  const dr=Math.round(Math.abs(dvp)*10)/10;
+  const change = dr===0 ? "unchanged this year" : `<b>${fmt(dr)}</b> ${dvp>0?"more":"fewer"} than last year`;
+  if(!f.length) return `${vpHold(now.vp)}, ${change}. Your wealth, lands, and works changed little this year.`;
+  return `${vpHold(now.vp)}, ${change}: ${joinNames(f)}.`;
 }
 
 /* ============ AI LEGIBILITY: motives, dispositions, dossiers, briefings ============ */
@@ -4878,12 +4907,7 @@ function showYearReview(prev, now, opening){
   if(now.walls && !prev.walls) built.push("city walls");
   if(now.temple && !prev.temple) built.push("a temple to the gods");
   const buildNote = built.length ? `<div class="ny-note">This year you completed ${built.join(" and ")}.</div>` : "";
-  // Victory points
   const dvp = Math.round((now.vp-prev.vp)*10)/10;
-  const vpDeltaHtml = opening ? "" :
-    (dvp>0 ? `<span style="color:var(--field-dark);font-style:normal">▲ ${fmt(dvp)} this year</span>`
-     : dvp<0 ? `<span style="color:var(--war-deep);font-style:normal">▼ ${fmt(-dvp)} this year</span>`
-     : `unchanged this year`);
   // Framing line
   let intro;
   if(opening){
@@ -4903,7 +4927,7 @@ function showYearReview(prev, now, opening){
     <div class="sect">Land, People &amp; Host</div>
     <div class="ny-grid">${realmRows}</div>
     ${buildNote}
-    <div class="sect">Victory Points <span class="em">${fmt(now.vp)} in all${vpDeltaHtml?` · ${vpDeltaHtml}`:""}</span></div>
+    <div class="sect">Victory Points</div>
     ${scoreRowsHTML()}
     <p class="sg-yield">${vpExplain(now, prev, opening)}</p>
     ${advisorHTML(ROLE_DEFS.every(d=>vpOf(d.id)<=vpOf(S.playerId))?"To Keep Your Lead":"To Improve Your Standing")}
@@ -7289,36 +7313,94 @@ function showStandings(){
 }
 
 /* ==================== BOOT ==================== */
-/* ==================== MAP ZOOM: View Entire Map | Zoom to Fit ==================== */
-// "View Entire Map" shows the whole painted map, letterboxed to fit. "Zoom to Fit" scales it to
-// fill the space between the sidebars exactly and crops the overflow; the player drags (or
-// scrolls) to move around. Only the SVG viewBox changes, so every click, hover and marker keeps
-// working in map coordinates. The choice is a preference, kept apart from the saved game.
-const MAP_W=1351, MAP_H=875, ZOOM_KEY="watersOfBabylon.mapZoom";
-const MZ={mode:"all", cx:MAP_W/2, cy:MAP_H/2, drag:null, suppress:false, phone:false};
-// On a phone-sized screen the map is always Zoom to Fit and the toggle is hidden (Paul, Dec 20).
-// The saved desktop choice is left alone, so a wide window goes back to it.
+/* ==================== MAP ZOOM: View Entire Map | Zoom to Fit, a zoom slider, and pinch ==================== */
+// One zoom scale, MZ.z, counted from the fitted view (1 = Zoom to Fit: the map fills the space
+// between the sidebars and the overflow is cropped). Below 1 the map shrinks toward View Entire
+// Map (mzMinZ(): the whole map letterboxed, centred); above 1 it grows to MZ_MAX times closer.
+// The slider runs smoothly from View Entire Map (far left) to MZ_MAX (far right), on a log scale
+// so each stretch of it feels alike; the two switch buttons jump it to their points, and it lights
+// whichever button matches (Paul, Dec 21). Pinch, trackpad pinch and ctrl+wheel move the same scale.
+// Markers and names grow with the map so they become readable. Only the SVG viewBox changes, so
+// every click, hover and marker keeps working in map coordinates. View Entire Map / Zoom to Fit is
+// kept as a preference apart from the saved game; any other zoom is not kept.
+// Phone layout: the same switch and slider float on the map, as on a wide screen (Paul, Dec 22).
+// At View Entire Map and the fitted view one finger still scrolls the page up and down and pans
+// the map sideways; once zoomed in (.zoomin) one finger moves the map in any direction, and the
+// page scrolls from the city panel or the Chronicle. Each layout keeps its own View Entire Map /
+// Zoom to Fit choice; a phone starts at Zoom to Fit.
+const MAP_W=1351, MAP_H=875, ZOOM_KEY="watersOfBabylon.mapZoom", MZ_MAX=3, MZ_EPS=0.002;
+const MZ={mode:"all", cx:MAP_W/2, cy:MAP_H/2, z:1, drag:null, pinch:null, gest:null, suppress:false, phone:null};
 function mzPhone(){ return !!(HAS_DOM && window.matchMedia && window.matchMedia("(max-width:1200px)").matches); }
-function mzFit(){ return MZ.mode==="fit" || mzPhone(); }
-function mapUnitsPerPx(){ const mv=$("mapview"); return 1/Math.max(mv.clientWidth/MAP_W, mv.clientHeight/MAP_H); }
+// The drawn map area is the SVG itself (on a phone the zoom bar sits under it, inside #mapview).
+function mzBox(){ const svg=$("mapsvg"), r=svg.getBoundingClientRect(); return {left:r.left, top:r.top, w:r.width||svg.clientWidth, h:r.height||svg.clientHeight}; }
+function mzBaseScale(b){ return Math.max(b.w/MAP_W, b.h/MAP_H); }   // screen px per map unit at the fitted view
+function mzMinZ(b){ b=b||mzBox(); return (b.w&&b.h) ? Math.min(b.w/MAP_W, b.h/MAP_H)/mzBaseScale(b) : 1; }
+// The map can be moved whenever it runs past the view on either side (on a phone at the fitted view, sideways).
+function mzOverflows(b){ b=b||mzBox(); if(!b.w||!b.h) return false; const u=1/(mzBaseScale(b)*MZ.z); return b.w*u<MAP_W-0.5 || b.h*u<MAP_H-0.5; }
+function mzPannable(){ return mzOverflows(); }
+function mapUnitsPerPx(){ return 1/(mzBaseScale(mzBox())*MZ.z); }
+function mzSuppressClick(){ MZ.suppress=true; clearTimeout(MZ.supT); MZ.supT=setTimeout(()=>{ MZ.suppress=false; },120); }
 function applyMapZoom(){
   if(!HAS_DOM) return;
   const svg=$("mapsvg"), mv=$("mapview"); if(!svg||!mv) return;
   const phone=mzPhone();
-  if(phone && !MZ.phone){ const c=CITIES[(S&&S.selCity)||(S&&S.playerId)]; if(c){ MZ.cx=c.x; MZ.cy=c.y; } }   // just went narrow: open on your city
+  if(MZ.phone!==null && phone!==MZ.phone){ MZ.phone=phone; setMapZoom(mzSavedMode(), true); return; }   // changed layout: that layout's own choice
   MZ.phone=phone;
-  if(!mzFit()){ svg.setAttribute("viewBox",`0 0 ${MAP_W} ${MAP_H}`); mv.classList.remove("zoomed"); return; }
-  const w=mv.clientWidth, h=mv.clientHeight; if(!w||!h) return;
-  const sc=Math.max(w/MAP_W, h/MAP_H), vw=w/sc, vh=h/sc;
-  MZ.cx=clamp(MZ.cx, vw/2, MAP_W-vw/2); MZ.cy=clamp(MZ.cy, vh/2, MAP_H-vh/2);   // never past the edge
+  const b=mzBox(), w=b.w, h=b.h; if(!w||!h){ mzSyncButtons(); return; }
+  const zmin=mzMinZ(b);
+  if(MZ.mode==="all") MZ.z=zmin;   // View Entire Map follows the window's shape
+  MZ.z=clamp(MZ.z, zmin, MZ_MAX);
+  MZ.mode = MZ.z<=zmin+MZ_EPS ? "all" : Math.abs(MZ.z-1)<=MZ_EPS ? "fit" : "free";
+  const sc=mzBaseScale(b)*MZ.z, vw=w/sc, vh=h/sc;
+  // Never past the edge; along a side that doesn't fill the view the map stays centred.
+  MZ.cx = vw>=MAP_W ? MAP_W/2 : clamp(MZ.cx, vw/2, MAP_W-vw/2);
+  MZ.cy = vh>=MAP_H ? MAP_H/2 : clamp(MZ.cy, vh/2, MAP_H-vh/2);
   svg.setAttribute("viewBox",`${(MZ.cx-vw/2).toFixed(1)} ${(MZ.cy-vh/2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-  mv.classList.add("zoomed");
+  mv.classList.toggle("zoomed", mzOverflows(b)); mv.classList.toggle("zoomin", MZ.z>1+MZ_EPS);
+  mzSyncButtons();
 }
-function setMapZoom(mode){
+// The map point under a screen point, in the view as it stands now.
+function mzMapPoint(sx, sy){
+  const b=mzBox(), u=mapUnitsPerPx();
+  return {x:MZ.cx-b.w*u/2+(sx-b.left)*u, y:MZ.cy-b.h*u/2+(sy-b.top)*u};
+}
+// Zoom to z with map point P held under screen point (sx,sy).
+function mzZoomTo(z, P, sx, sy){
+  const b=mzBox(); if(!b.w||!b.h) return;
+  MZ.mode="free"; MZ.z=clamp(z, mzMinZ(b), MZ_MAX);
+  const u=1/(mzBaseScale(b)*MZ.z);
+  MZ.cx=P.x-(sx-b.left)*u+b.w*u/2; MZ.cy=P.y-(sy-b.top)*u+b.h*u/2;
+  applyMapZoom();
+}
+function mzZoomAt(z, sx, sy){ mzZoomTo(z, mzMapPoint(sx,sy), sx, sy); }
+// Slider position 0..1000 <-> zoom, on a log scale from View Entire Map to MZ_MAX.
+function mzToPos(z, zmin){ const a=Math.log(zmin), r=Math.log(MZ_MAX)-a; return r>0 ? Math.round(1000*(Math.log(z)-a)/r) : 0; }
+function mzFromPos(p, zmin){ const a=Math.log(zmin); return Math.exp(a+(Math.log(MZ_MAX)-a)*p/1000); }
+function mzSlide(pos){   // the slider zooms around the middle of the view, and snaps onto its two marks
+  const b=mzBox(); if(!b.w||!b.h) return;
+  const zmin=mzMinZ(b), fitPos=mzToPos(1, zmin);
+  if(pos<=8) pos=0; else if(Math.abs(pos-fitPos)<=12) pos=fitPos;
+  const z = pos<=0 ? zmin : pos===fitPos ? 1 : mzFromPos(pos, zmin);
+  mzZoomAt(z, b.left+b.w/2, b.top+b.h/2);
+}
+function mzModeKey(){ return mzPhone() ? ZOOM_KEY+".phone" : ZOOM_KEY; }
+function mzSavedMode(){ let m=null; try{ m=localStorage.getItem(mzModeKey()); }catch(e){} return m || (mzPhone() ? "fit" : "all"); }
+function mzSetMode(mode){
   MZ.mode = mode==="fit" ? "fit" : "all";
-  try{ localStorage.setItem(ZOOM_KEY, MZ.mode); }catch(e){}
-  document.querySelectorAll("#mapZoom button").forEach(b=>b.classList.toggle("on", b.dataset.z===MZ.mode));
-  if(MZ.mode==="fit"){   // open on the selected city, or your own
+  try{ localStorage.setItem(mzModeKey(), MZ.mode); }catch(e){}
+}
+function mzSyncButtons(){
+  if(!HAS_DOM) return;
+  const b=mzBox(), zmin=mzMinZ(b);
+  const lit = !b.w ? MZ.mode : MZ.z<=zmin+MZ_EPS ? "all" : Math.abs(MZ.z-1)<=MZ_EPS ? "fit" : "";
+  document.querySelectorAll("#mapZoom button").forEach(el=>el.classList.toggle("on", el.dataset.z===lit));
+  const sl=$("mzSlider"); if(sl && !MZ.sliding) sl.value=String(b.w ? mzToPos(MZ.z, zmin) : 0);
+  const st=$("mzSlide"); if(st) st.style.setProperty("--fitpos", (b.w ? mzToPos(1, zmin)/1000 : 0).toFixed(3));
+}
+function setMapZoom(mode, recentre){
+  const showingAll = MZ.z<=mzMinZ()+MZ_EPS;
+  mzSetMode(mode); MZ.z = MZ.mode==="fit" ? 1 : mzMinZ();
+  if(MZ.mode==="fit" && (showingAll || recentre)){   // from the whole map, or a new layout: open on the selected city, or your own
     const c=CITIES[(S&&S.selCity)||(S&&S.playerId)]; if(c){ MZ.cx=c.x; MZ.cy=c.y; }
   }
   applyMapZoom();
@@ -7327,37 +7409,79 @@ function wireMapZoom(){
   if(!HAS_DOM || MZ.wired) return; MZ.wired=true;
   const svg=$("mapsvg"), mv=$("mapview");
   document.querySelectorAll("#mapZoom button").forEach(b=>b.onclick=()=>setMapZoom(b.dataset.z));
+  { const sl=$("mzSlider");
+    if(sl){ sl.addEventListener("input",()=>{ MZ.sliding=true; mzSlide(+sl.value); MZ.sliding=false; });
+      sl.addEventListener("change",()=>mzSyncButtons()); } }   // let go: settle the thumb on any snap
+  const ptrs=new Set();
   svg.addEventListener("pointerdown",e=>{
-    if(!mzFit() || e.button!==0) return;
+    ptrs.add(e.pointerId);
+    if(ptrs.size>1 || MZ.pinch){ if(MZ.drag){ MZ.drag=null; mv.classList.remove("dragging"); mzSuppressClick(); } return; }   // two fingers: a pinch, not a drag
+    if(!mzPannable() || e.button!==0) return;
     MZ.drag={x:e.clientX, y:e.clientY, cx:MZ.cx, cy:MZ.cy, moved:false, id:e.pointerId};
   });
   svg.addEventListener("pointermove",e=>{
-    const d=MZ.drag; if(!d) return;
+    const d=MZ.drag; if(!d || MZ.pinch || e.pointerId!==d.id) return;
     const dx=e.clientX-d.x, dy=e.clientY-d.y;
     if(!d.moved){ if(Math.hypot(dx,dy)<5) return;   // a short press is still a click
       d.moved=true; mv.classList.add("dragging"); try{ svg.setPointerCapture(d.id); }catch(err){} }
     const u=mapUnitsPerPx(); MZ.cx=d.cx-dx*u; MZ.cy=d.cy-dy*u; applyMapZoom();
   });
-  const endDrag=()=>{ const d=MZ.drag; MZ.drag=null; mv.classList.remove("dragging");
-    if(d&&d.moved){ MZ.suppress=true; setTimeout(()=>{ MZ.suppress=false; },80); } };
+  const endDrag=e=>{ if(e) ptrs.delete(e.pointerId);
+    const d=MZ.drag; if(d && e && e.pointerId!==d.id) return;
+    MZ.drag=null; mv.classList.remove("dragging");
+    if(d&&d.moved) mzSuppressClick(); };
   svg.addEventListener("pointerup",endDrag); svg.addEventListener("pointercancel",endDrag);
-  // A drag that ends over a city must not open it: swallow that one click before markers see it.
+  // A finger or button let go off the map still counts as let go.
+  window.addEventListener("pointerup",e=>ptrs.delete(e.pointerId)); window.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
+  // A drag or pinch that ends over a city must not open it: swallow that click before markers see it.
   svg.addEventListener("click",e=>{ if(MZ.suppress){ e.stopPropagation(); e.preventDefault(); MZ.suppress=false; } },true);
+  // Two-finger pinch (phone, iPad, touch screens). Touch events, not pointer events, because only
+  // they can stop the browser from scrolling or zooming the page while the map is pinched.
+  const pinchInfo=ts=>{ const a=ts[0], c=ts[1];
+    return {d:Math.hypot(a.clientX-c.clientX, a.clientY-c.clientY)||1, x:(a.clientX+c.clientX)/2, y:(a.clientY+c.clientY)/2}; };
+  svg.addEventListener("touchstart",e=>{
+    if(e.touches.length<2) return;
+    if(e.cancelable) e.preventDefault();
+    if(MZ.drag){ MZ.drag=null; mv.classList.remove("dragging"); }
+    const p=pinchInfo(e.touches);
+    MZ.pinch={d0:p.d, z0:MZ.z, P:mzMapPoint(p.x,p.y)};
+    mzSuppressClick();
+  },{passive:false});
+  svg.addEventListener("touchmove",e=>{
+    if(!MZ.pinch || e.touches.length<2) return;
+    if(e.cancelable) e.preventDefault();
+    const p=pinchInfo(e.touches);
+    mzZoomTo(MZ.pinch.z0*p.d/MZ.pinch.d0, MZ.pinch.P, p.x, p.y);
+  },{passive:false});
+  const endPinch=e=>{ if(MZ.pinch && e.touches.length<2){ MZ.pinch=null; mzSuppressClick(); } };
+  svg.addEventListener("touchend",endPinch); svg.addEventListener("touchcancel",endPinch);
+  // Safari sends a trackpad pinch on a Mac as gesture events (iOS sends them too, alongside the
+  // touches above, so they are ignored while a touch pinch runs). Always stop the page zooming.
+  svg.addEventListener("gesturestart",e=>{ e.preventDefault(); if(MZ.pinch) return;
+    MZ.gest={z0:MZ.z, x:e.clientX, y:e.clientY, P:mzMapPoint(e.clientX,e.clientY)}; });
+  svg.addEventListener("gesturechange",e=>{ e.preventDefault(); const g=MZ.gest; if(!g||MZ.pinch) return;
+    mzZoomTo(g.z0*e.scale, g.P, g.x, g.y); });
+  svg.addEventListener("gestureend",e=>{ e.preventDefault(); MZ.gest=null; });
   svg.addEventListener("wheel",e=>{
-    if(!mzFit()) return;
-    // On a phone layout the page scrolls up and down, so only a sideways wheel moves the map.
-    if(mzPhone() && !e.shiftKey && Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
+    // A trackpad pinch (and ctrl+wheel) in Chrome, Edge and Firefox: zoom around the pointer.
+    if(e.ctrlKey){ e.preventDefault();
+      const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+      mzZoomAt(MZ.z*Math.exp(-dy*0.01), e.clientX, e.clientY); return; }
+    if(!mzPannable()) return;
+    const zin=MZ.z>1+MZ_EPS;
+    // On a phone layout at the fitted view the page scrolls up and down, so only a sideways wheel moves the map.
+    if(mzPhone() && !zin && !e.shiftKey && Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
     e.preventDefault();
-    const u=mapUnitsPerPx(); let dx=e.deltaX||(e.shiftKey?e.deltaY:0), dy=e.shiftKey?0:e.deltaY;
-    // The map only ever overflows one way, so an ordinary wheel scrolls whichever way it can.
-    const sideways = mv.clientWidth/mv.clientHeight < MAP_W/MAP_H;
-    if(sideways){ dx=dx||dy; dy=0; } else { dy=dy||dx; dx=0; }
+    const b=mzBox(), u=mapUnitsPerPx(); let dx=e.deltaX||(e.shiftKey?e.deltaY:0), dy=e.shiftKey?0:e.deltaY;
+    // When the map overflows only one way, an ordinary wheel scrolls whichever way it can.
+    const ox=b.w*u<MAP_W-0.5, oy=b.h*u<MAP_H-0.5;
+    if(ox && !oy){ dx=dx||dy; dy=0; } else if(oy && !ox){ dy=dy||dx; dx=0; }
     MZ.cx+=dx*u; MZ.cy+=dy*u; applyMapZoom();
   },{passive:false});
   window.addEventListener("resize",applyMapZoom);
   if(window.ResizeObserver) new ResizeObserver(applyMapZoom).observe(mv);
-  let saved="all"; try{ saved=localStorage.getItem(ZOOM_KEY)||"all"; }catch(e){}
-  setMapZoom(saved);
+  MZ.phone=mzPhone();
+  setMapZoom(mzSavedMode(), true);
 }
 // The top bar wraps to three rows on a phone, so its height is measured, not assumed:
 // the map, Chronicle, city panel and dialogs all start at --topbar-h.
