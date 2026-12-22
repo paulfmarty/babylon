@@ -529,6 +529,10 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 }
 .modal.has-portrait .modal-portrait{display:block}
 .battle-line{padding:5px 0;border-bottom:1px dotted var(--panel-line);font-size:16px}
+.bt-story{font-size:16px;margin:4px 0 8px}
+.bt-next{font-size:16px;margin:0;padding-top:8px;border-top:1px solid var(--panel-line)}
+.battle-vs .bt-tally{font-family:'Spectral SC',serif;font-size:12.5px;letter-spacing:1px;color:var(--ink-soft);margin-top:3px}
+
 .battle-vs{display:flex;justify-content:space-around;align-items:center;gap:18px;margin:14px 0;text-align:center}
 .battle-vs .side{flex:1;padding:0 6px}
 .battle-vs .cf{display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -834,7 +838,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
       <div class="resume-note" id="resumeNote"></div>
       <button class="big-start" id="resumeBtn">Continue Your Reign</button>
       <div class="resume-or" style="margin-top:22px">or begin a new game</div>
-      <div class="resume-note">Starting a new game replaces your saved game at its first new year.</div>
+      <div class="resume-note">Starting a new game replaces your saved game at its first New Year.</div>
     </div>
     <div id="rolePicker"></div>
     <div id="roleFlavor"><p class="rf-line"></p><p class="rf-note"></p></div>
@@ -861,7 +865,9 @@ function rnd(){ return Math.random(); }
 function fmt(n){ return (Math.round(n*10)/10).toString(); }
 
 /* ==================== GAME DATA ==================== */
-const RES_KEYS=["gold","silver","tin","bronze","copper","lapis","grain"];
+const RES_KEYS=["gold","silver","lapis","tin","copper","bronze","grain"];   // Paul, Dec 22: treasures, then ores and the Bronze they make, then Grain (matches the Market)
+// The keys of a bundle of goods in the one game order (RES_KEYS, then Horse & Chariot), so every list of goods reads the same way.
+function goodsInOrder(b){ const order=RES_KEYS.concat(["hcs"]); return Object.keys(b||{}).sort((x,y)=>order.indexOf(x)-order.indexOf(y)); }
 const CARGO_KEYS=RES_KEYS.concat(["hcs"]); // caravans can also carry horse-and-chariot units
 const RES_LABEL={gold:"Gold",silver:"Silver",tin:"Tin",bronze:"Bronze",copper:"Copper",lapis:"Lapis",grain:"Grain"};
 // SVG symbol colors for each resource
@@ -1307,6 +1313,7 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   rep.attMP=a0.mp; rep.defMP=d0.mp;
   const cA=rollCasualties(a0.cf), cD=rollCasualties(d0.cf);
   const lD=applyLosses(defArmies,cA), lA=applyLosses(attArmies,cD);
+  rep.defHome=!!defHome; rep.attKilled=lD.lost; rep.defKilled=lA.lost;   // MPs each side actually struck down
   // 1998 rules, Note 1: "One half of all HCs teamed up with MPs destroyed in battle are also
   // destroyed. The remaining half become the property of the VICTORIOUS side." Both sides' dead
   // yield teams, but every surviving team goes to whoever wins — a beaten army carries nothing
@@ -1320,14 +1327,17 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   if(winner){
     const wArm=winner==="att"?attArmies:defArmies, lArm=winner==="att"?defArmies:attArmies;
     const diff=Math.abs(a1.morale-d1.morale), rout=Math.floor(diff/5);
-    if(rout>0){applyLosses(lArm,rout);rep.lines.push(`The losers break and are pursued — ${rout} more cut down in the rout.`);}
+    // Report the men actually cut down, never more than were left to rout.
+    const routed=rout>0?applyLosses(lArm,rout).lost:0;
+    rep.routed=routed; rep.routSide=winner==="att"?"def":"att";
+    if(routed>0) rep.lines.push(`The losers break and are pursued — ${routed} more cut down in the rout.`);
     rep.winner=winner==="att"?rep.att:rep.def; rep.loser=winner==="att"?rep.def:rep.att;
     rep.winnerOwners=winner==="att"?attOwners:defOwners;
     rep.winnerName=winner==="att"?rep.attName:rep.defName;
     rep.lines.push(`${rep.winnerName} hold${rep.winnerOwners.length>1?"":"s"} the field.`);
     // The victor holds the field, so the victor collects the loose teams — from BOTH sides' dead.
     if(spoilsHC>0){
-      wArm[0].hcs+=spoilsHC;
+      wArm[0].hcs+=spoilsHC; rep.spoilsHC=spoilsHC;
       rep.lines.push(`${rep.winnerName} take${rep.winnerOwners.length>1?"":"s"} <b>${goodsStr("hcs",spoilsHC)}</b> from the fallen.`);
     }
   } else { rep.winner=null; rep.lines.push("Both armies bleed and neither breaks — a bloody draw.");
@@ -1344,6 +1354,7 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   if(defDone && !attDone) toAtt=strip(defArmies);
   if(attDone && !defDone) toDef=strip(attArmies);
   if(attDone && defDone){ strip(attArmies); strip(defArmies); }   // both broken: teams scatter
+  rep.abandonedHC={att:toAtt,def:toDef};
   if(toAtt>0){ attArmies[0].hcs+=toAtt; rep.lines.push(`${rep.attName} take${attOwners.length>1?"":"s"} <b>${goodsStr("hcs",toAtt)}</b> left abandoned on the field.`); }
   if(toDef>0){ defArmies[0].hcs+=toDef; rep.lines.push(`${rep.defName} take${defOwners.length>1?"":"s"} <b>${goodsStr("hcs",toDef)}</b> left abandoned on the field.`); }
   rep.attLost=Math.max(0,rep.attMP-sideStats(attArmies,false).mp); rep.defLost=Math.max(0,rep.defMP-sideStats(defArmies,defHome).mp);   // for the Chronicle line
@@ -2548,12 +2559,12 @@ function checkLinesOfCommunication(){
   for(const k in seen) if(!live[k]) delete seen[k];   // the road is clear again; a new cut warns afresh
 }
 function showRoadCutReport(a,b,cid){
-  const foe=S.roles[b.owner].name, where=CITIES[cid].name, at=CITIES[a.loc].name, home=CITIES[S.roles[a.owner].city].name;
+  const foe=S.roles[b.owner].name, where=CITIES[cid].name, at=CITIES[a.loc].name;
   logEvent(`${foe}'s army of ${mpN(mpCount(b))} stands at ${where}, across the road home from your army at ${at}.`,"war");
   if(!HAS_DOM) return;
   queueDecision(()=>{
     showModal("Your Road Home Is Cut",true,
-      `<div class="mini-note dlg-lead">Riders bring word that <b>${foe}</b> has stationed <b>${mpN(mpCount(b))}</b> at <b>${where}</b>, on the road between your army at <b>${at}</b> and ${home}. Your <b>${mpN(mpCount(a))}</b> can march home and fight their way through, hold where they stand, or press on with the campaign. If they stay, they may have to fight their way home later.</div>`,
+      `<div class="mini-note dlg-lead">Riders bring word that <b>${foe}</b> has stationed <b>${mpN(mpCount(b))}</b> at <b>${where}</b>, on the road between your army at <b>${at}</b> and home. Your <b>${mpN(mpCount(a))}</b> can march home and fight their way through, hold where they stand, or press on with the campaign. If they stay, they may have to fight their way home later.</div>`,
       [{label:"Continue",fn:()=>closeModal()}]);
     setModalPortrait(b.owner);
   });
@@ -3429,7 +3440,7 @@ function relMargin(id){ if(atWarWithPlayer(id))return 99; const g=(PERSONA[id]||
 function aiEvaluateTrade(id,give,get){
   const ai=S.roles[id], vIn=bundleValue(give,id), vOut=bundleValue(get,id), margin=relMargin(id);
   if(margin>10) return {verdict:"refuse",why:"They are at war with you and will not trade."};
-  if(inCoalitionAgainst(id,S.playerId)) return {verdict:"refuse",why:`${TheName(ai.name)} ${plName(ai.name)?"have":"has"} joined the league against you and will not trade.`};
+  if(inCoalitionAgainst(id,S.playerId)) return {verdict:"refuse",why:`${TheName(ai.name)} ${plName(ai.name)?"have":"has"} joined the alliance against you and will not trade.`};
   // Asking for more than they hold is refused without naming the good, as a refused tribute is:
   // the refusal must not tell you what is in their storehouse (Paul).
   for(const k in get){ const held=k==="hcs"?totalHCs(id):(ai.res[k]||0);
@@ -3794,7 +3805,7 @@ const DEMAND_KEYS=["silver","gold","lapis","grain","bronze","copper","tin","hcs"
 function heldOf(id,k){ return k==="hcs" ? Math.floor(totalHCs(id)) : Math.floor(S.roles[id].res[k]||0); }
 // Short name for boxes and slider labels (Paul, Dec 21): "Horse & Chariot" there; prose keeps "Teams".
 function boxLabel(k){ return k==="hcs" ? "Horse & Chariot" : RES_LABEL[k]; }
-function boxBundleStr(b){ const p=[]; for(const k in b) if(b[k]>0) p.push(`${b[k]} ${boxLabel(k)}`); return p.join(", "); }
+function boxBundleStr(b){ const p=[]; for(const k of goodsInOrder(b)) if(b[k]>0) p.push(`${b[k]} ${boxLabel(k)}`); return p.join(", "); }
 function goodLabel(k,n){ return k==="hcs" ? `Horse & Chariot Team${n===1?"":"s"}` : RES_LABEL[k]; }
 function goodsStr(k,n){ return k==="hcs" ? `${n} Horse & Chariot Team${n===1?"":"s"}` : `${n} ${RES_LABEL[k]}`; }
 // What you may demand: a set worth in silver, scaled to the size of the power you lean on, asked
@@ -3986,7 +3997,7 @@ function tradeProfile(r){
   // A court sitting on a great hoard of Gold will part with some of it, and then no longer asks
   // for more (Paul, Dec 22). Below the hoard, Gold stays wanted by cities and merchant-kings.
   if((r.res.gold||0)>GOLD_HOARD){ give.push("gold"); const i=want.indexOf("gold"); if(i>=0) want.splice(i,1); }
-  return {give:[...new Set(give)], want:[...new Set(want)]};
+  const ord=k=>RES_KEYS.concat(["hcs"]).indexOf(k); return {give:[...new Set(give)].sort((x,y)=>ord(x)-ord(y)), want:[...new Set(want)].sort((x,y)=>ord(x)-ord(y))};
 }
 function playerHasFor(k){ // does the player plausibly have what the AI wants?
   const p=P();
@@ -4092,7 +4103,7 @@ function finalizeTrade(partnerId, playerGives, playerReceives, viaDesert){
   if(HAS_DOM) syncMap();
 }
 // Prose names chariot teams in full ("3 Horse & Chariot Teams"); "HC" is kept for map labels and stat boxes.
-function bundleStr(b){ const p=[]; for(const k in b) if(b[k]>0) p.push(goodsStr(k,b[k])); return p.join(", "); }
+function bundleStr(b){ const p=[]; for(const k of goodsInOrder(b)) if(b[k]>0) p.push(goodsStr(k,b[k])); return p.join(", "); }
 function launchCaravan(from,to,goods,partnerId,recipient,involvesPlayer,viaDesert){
   if(involvesPlayer===undefined) involvesPlayer=true;
   const path=bfsPath(from,to,!!viaDesert);
@@ -4489,7 +4500,7 @@ function intelDossier(cid){
         <div class="stance-badge s-${st}">${st==="war"?"⚔ ":""}${STANCE_WORD[st]}</div>
       </div>
       <div class="intel-text">
-        <div class="intel-head"><b>${cap(dispositionWord(cid))}</b> by temperament</div>
+        <div class="intel-head"><b>${cap(dispositionWord(cid))}</b></div>
         <p class="intel-para">${plGrammar(plPron(`Its ambition is ${ambitionOf(cid)}. Your spies reckon ${nm} <b>${powerWordVsPlayer(cid)}</b>, its fortunes <b>${momentumWord(cid)}</b>. It is ${standingWord(cid)}, and ${restTxt}. It is presently ${currentFocus(cid)}.${grudgeToward(cid,S.playerId)>=20?` Its court harbors a grudge against you.`:""} ${webLine(cid)}`,nm))}</p>
       </div>
     </div>`;
@@ -4532,8 +4543,8 @@ function heraldBriefing(opening){
   if(rev.length) ev.push(`${NN(rev[0].a)} rose against ${N(rev[0].b)} and threw off the yoke${rev.length>1?`, and ${N(rev[1].a)} did the same`:""}.`);
   else if(down.length) ev.push(`A rising in ${N(down[0].a)} was put down by ${N(down[0].b)}.`);
   if(lg.length){ const pl=plName(S.roles[lg[0].a].name);
-    ev.push(`Fearing ${N(lg[0].a)}, ${pl?"their":"its"} neighbors formed a league against ${pl?"them":"it"}.`); }
-  else if(lgEnd.length) ev.push(`The league against ${N(lgEnd[0].a)} fell apart.`);
+    ev.push(`Fearing ${N(lg[0].a)}, ${pl?"their":"its"} neighbors formed an alliance against ${pl?"them":"it"}.`); }
+  else if(lgEnd.length) ev.push(`The alliance against ${N(lgEnd[0].a)} fell apart.`);
   if(warsLong.length){
     const [w1,w2]=warsLong;
     ev.push(`${NN(w1.a)} went to war with ${N(w1.b)}${w2?(w2.a===w1.a?`, and with ${N(w2.b)}`:`, and ${N(w2.a)} with ${N(w2.b)}`):""}${warsLong.length>2?", and other quarrels flared besides":""}.`);
@@ -4562,8 +4573,8 @@ function heraldBriefing(opening){
   if(still.length) now.push(`War still rages between ${still.slice(0,2).join(", and between ")}${still.length>2?", among others":""}.`);
   else if(!wars.length && !mine.length) now.push(`For now, an uneasy peace holds across the land between the rivers.`);
   if(S.coalition){ const c=S.coalition, nm=joinNames(c.members.map(id=>N(id)));
-    if(isPlayer(c.target)) now.push(`A league of ${nm} stands against <b>you</b>.`);
-    else if(!lg.length) now.push(`A league of ${nm} stands against ${N(c.target)}.`); }
+    if(isPlayer(c.target)) now.push(`An alliance of ${nm} stands against <b>you</b>.`);
+    else if(!lg.length) now.push(`An alliance of ${nm} stands against ${N(c.target)}.`); }
   const me=P().name;
   now.push(`In the wider world, ${theName(me)} ${plName(me)?"are":"is"} reckoned <b>${playerRepWord()}</b>.`);
   return `<div class="sect">Word from the Wider World</div><p class="ny-herald">${year.concat(now).join(" ")}</p>`;
@@ -4930,8 +4941,8 @@ function updateCoalition(){
   if(prev && (!tId || prev.target!==tId || !members.length)){
     const T=S.roles[prev.target];
     logEvent(isPlayer(prev.target)
-      ? `The league against you falls apart; its members go their own ways.`
-      : `The league against ${theName(T.name)} falls apart.`, isPlayer(prev.target)?"good":undefined); yrNote('leagueEnd',prev.target);
+      ? `The alliance against you falls apart; its members go their own ways.`
+      : `The alliance against ${theName(T.name)} falls apart.`, isPlayer(prev.target)?"good":undefined); yrNote('leagueEnd',prev.target);
     S.coalition=null;
   }
   if(!members.length) return;
@@ -4942,9 +4953,9 @@ function updateCoalition(){
     if(isPlayer(tId)){
       logEvent(`Fearing your rise, ${names} make common cause against you.`,"war");
       queueDecision(()=>{
-        showModal(`A League Forms Against You`, true,
+        showModal(`An Alliance Forms Against You`, true,
           `<div class="mini-note dlg-lead">Your rise has frightened your neighbors. <b>${cap(names)}</b> have put their quarrels aside and made common cause against you.</div>
-           <p class="mini-note">They will not trade with you, and if one of them goes to war with you, the others are likely to follow. The league holds only while you stay far ahead or keep conquering.</p>`,
+           <p class="mini-note">They will not trade with you, and if one of them goes to war with you, the others are likely to follow. The alliance holds only while you stay far ahead or keep conquering.</p>`,
           [{label:"Let Them Come",cls:"war",fn:closeModal}]);
         setModalPortrait(members[0]);
       });
@@ -4974,10 +4985,10 @@ function updateCoalition(){
     if(joined.length){
       const names=joinNames(joined.map(id=>theName(S.roles[id].name)));
       const many=joined.length>1||plName(S.roles[joined[0]].name);
-      logEvent(`Keeping faith with the league, ${names} ${many?"declare":"declares"} war on ${isPlayer(tId)?"you":theName(T.name)}!`,"war");
+      logEvent(`Keeping faith with the alliance, ${names} ${many?"declare":"declares"} war on ${isPlayer(tId)?"you":theName(T.name)}!`,"war");
       if(isPlayer(tId)) queueDecision(()=>{
-        showModal(`The League Marches`, true,
-          `<div class="mini-note dlg-lead">Keeping faith with the league against you, <b>${cap(names)}</b> ${many?"have":"has"} declared war on you.</div>`,
+        showModal(`The Alliance Marches`, true,
+          `<div class="mini-note dlg-lead">Keeping faith with the alliance against you, <b>${cap(names)}</b> ${many?"have":"has"} declared war on you.</div>`,
           [{label:"To Arms",cls:"war",fn:closeModal}]);
         setModalPortrait(joined[0]);
       });
@@ -4996,8 +5007,8 @@ function webLine(id){
     .sort((a,b)=>relOf(id,a)-relOf(id,b)).slice(0,2).map(o=>theName(S.roles[o].name));
   if(foes.length) out.push(`It bears ${joinNames(foes)} ill will.`);
   const c=S.coalition;
-  if(c && c.members.includes(id)) out.push(isPlayer(c.target) ? `It has joined the <b>league against you</b>.` : `It has joined the league against ${theName(S.roles[c.target].name)}.`);
-  if(c && c.target===id) out.push(`A league of its neighbors stands against it.`);
+  if(c && c.members.includes(id)) out.push(isPlayer(c.target) ? `It has joined the <b>alliance against you</b>.` : `It has joined the alliance against ${theName(S.roles[c.target].name)}.`);
+  if(c && c.target===id) out.push(`An alliance of its neighbors stands against it.`);
   return out.join(" ");
 }
 
@@ -5789,7 +5800,7 @@ function showOrderTag(id,on){ const t=$(id); if(t) t.style.visibility=on?"":"hid
 function guardNoteText(n,trained,soldiers){
   if(soldiers!=null && n>soldiers)
     return `Only <b>${mpN(soldiers)}</b> to train. The other <b>${n-soldiers}</b> wait until you muster more.`;
-  if(n<=0) return `No guards ordered.${trained?` Your <b>${trained}</b> trained guard${trained>1?"s":""} will stand down next spring.`:""} Only guards and nomad warriors can drive chariots.`;
+  if(n<=0) return `You have ordered no guards.${trained?` Your <b>${trained}</b> trained guard${trained>1?"s":""} will stand down next spring.`:""} Only guards and nomad warriors can drive Horse & Chariot Teams.`;
   return `Retrained every spring from your militia for <b>${n*2} Silver and ${n*4} Grain a year</b>.${trained?` <b>${trained}</b> ${trained>1?"are":"is"} trained now.`:""}`;
 }
 function irrigationHTML(cid){
@@ -5816,8 +5827,7 @@ function irrigationHTML(cid){
       : r.plots+(r._devPending||0)>=r.maxPlots ? `Dig Plots · At the Limit of ${r.maxPlots}` : `Dig Plots · Need 4 Silver`;
     h+=sliderActionHTML("devPlots","New Plots to Dig",devMax,"doDevelop","lapis","Choose How Many Plots to Dig",devWhy);
   } else if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 1 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.</div>`;
-  } else { h+=`<div class="mini-note">Your people roam and till no fields. Settle your people to put down roots.</div>`; }
+  }
   return h;
 }
 function militaryHTML(cid){
@@ -5827,7 +5837,7 @@ function militaryHTML(cid){
   // naming the count and cost, so an unconfirmed muster is plain to see before you close.
   const room=Math.max(0, r.pop-totalMPs(cid)), canArm=Math.min(room, Math.floor(r.res.bronze/4));
   const bronzeHeld=Math.floor(r.res.bronze||0);
-  h+=`<div class="mini-note">You have <b>${totalMPs(cid)}</b> of a possible <b>${mpN(r.pop)}</b>, and <b>${bronzeHeld} Bronze</b> in your storehouse.</div>`;
+  h+=`<div class="mini-note">You have armed <b>${totalMPs(cid)}</b> of a possible <b>${mpN(r.pop)}</b>, and you hold ${bronzeHeld>0?`<b>${bronzeHeld} Bronze</b>`:"no Bronze"}.</div>`;
   h+=sliderActionHTML("buildMP","New MPs to Arm",canArm,"doBuild","lapis","Choose How Many MPs to Arm",
     room<=0?`Arm MPs · Everyone Already Bears Arms`:`Arm MPs · Need 4 Bronze`);
   if(!(r.type==="nomad"&&!r.civilized)){
@@ -5910,7 +5920,20 @@ function sliderActionHTML(id,label,max,btnId,cls,blank,why){
       <span class="n" id="${id}N">0</span></div></div>
       <button class="btn ${cls}" id="${btnId}" style="width:100%" disabled>${can?blank:why}</button>`;
 }
-function cityPanelHTML(cid,which){ return (which==="irr"?irrigationHTML(cid):which==="mil"?militaryHTML(cid):improvementsHTML(cid)); }
+// One opening paragraph for each Governance dialog, worded for the kind of people you lead.
+function cityPanelLead(cid,which){
+  const r=S.roles[cid], roaming=r.type==="nomad"&&!r.civilized;
+  let t;
+  if(which==="irr") t = r.type==="city" ? "Your fields live by the canals. Keep them clear each year, and dig new plots so your Population can grow."
+    : roaming ? "Your people roam with their herds and till no fields. Settle your people to put down roots."
+    : `Your unirrigated fields need no canals. Your <b>${r.plots}</b> plots never fall to ruin, each pays 1 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.`;
+  else if(which==="mil") t = roaming ? "You call the warriors of your tribe to arms." : "You call the men of your city to arms, and train guards who serve all year for pay.";
+  else t = roaming ? "You may settle your people in a city of their own, and smelt Tin and Copper into the Bronze that arms your warriors."
+    : r.type==="city" ? "You raise great works for the gods and the city, and smelt Tin and Copper into the Bronze that arms your men."
+    : "You grow your Population, raise great works for the gods and the city, and smelt Tin and Copper into the Bronze that arms your men.";
+  return `<div class="mini-note dlg-lead">${t}</div>`;
+}
+function cityPanelHTML(cid,which){ return cityPanelLead(cid,which)+(which==="irr"?irrigationHTML(cid):which==="mil"?militaryHTML(cid):improvementsHTML(cid)); }
 function openCityPanel(cid,which){
   // Titled exactly as the Governance buttons that open them.
   const r=S.roles[cid], titles={irr:"Maintain and Develop Irrigation", mil:"Muster Forces and Train Guards", works:"Improvements and Public Works"};
@@ -7144,17 +7167,57 @@ function showBattleReport(rep,onDone,opts){
   const draw=(!rep.winner && opts && opts.draw) ? opts.draw : null;
   queueDecision(()=>openBattleReport(rep,done,draw));
 }
+/* Battle report (Paul, Dec 22): the outcome first, a tally under each side, the blow-by-blow as
+   one short paragraph, and what happens next. Written from the player's side. */
+function battleReportHTML(rep){
+  const attMine=(rep.attOwners||[rep.att]).some(isPlayer);
+  const side=k=>({name:k==="att"?(rep.attName||S.roles[rep.att].name):(rep.defName||S.roles[rep.def].name),
+    owners:k==="att"?(rep.attOwners||[rep.att]):(rep.defOwners||[rep.def]),
+    cf:k==="att"?rep.attCF:rep.defCF, mp:k==="att"?rep.attMP:rep.defMP, lost:k==="att"?rep.attLost:rep.defLost||0,
+    killed:k==="att"?rep.attKilled:rep.defKilled, mine:(k==="att")===attMine});
+  const me=side(attMine?"att":"def"), foe=side(attMine?"def":"att");
+  const many=foe.owners.length>1||plName(foe.name), V=(one,pl)=>many?pl:one;
+  const lostWord=(lost,start)=> lost<=0 ? "no MPs" : (lost>=start ? (start===1?"your only MP":start===2?"both your MPs":`all ${start} of your MPs`) : mpN(lost));
+  const won=rep.winner && (rep.winnerOwners||[rep.winner]).some(isPlayer), lost=rep.winner && !won;
+  const head = won ? "You hold the field." : lost ? `${foe.name} ${V("holds","hold")} the field.` : "Neither side breaks.";
+  const lead=`${head} You lose ${lostWord(me.lost,me.mp)}, and ${foe.name} ${V("loses","lose")} ${foe.lost<=0?"none":mpN(foe.lost)}.`;
+  // The blow-by-blow
+  const fs=[];
+  fs.push(`Both sides strike at once: your ${mpN(me.mp)} cut down ${me.killed||0} of ${possName(foe.name)} ${foe.mp}, and ${foe.name} ${V("kills","kill")} ${foe.killed||0} of yours.`);
+  if(rep.routed>0){
+    const routMine=(rep.routSide==="att")===attMine;
+    fs.push(routMine ? `Your army breaks, and ${rep.routed} more ${rep.routed===1?"falls":"fall"} in the rout.`
+                     : `${possName(foe.name)} army breaks, and ${rep.routed} more ${rep.routed===1?"is":"are"} cut down in the rout.`);
+  }
+  if(rep.spoilsHC>0) fs.push(won ? `You take ${goodsStr("hcs",rep.spoilsHC)} from the fallen.` : `${foe.name} ${V("takes","take")} ${goodsStr("hcs",rep.spoilsHC)} from the fallen.`);
+  const ab=rep.abandonedHC||{}, abMine=attMine?ab.att:ab.def, abFoe=attMine?ab.def:ab.att;
+  if(abMine>0) fs.push(`You take ${goodsStr("hcs",abMine)} left abandoned on the field.`);
+  if(abFoe>0) fs.push(`${foe.name} ${V("takes","take")} ${goodsStr("hcs",abFoe)} left abandoned on the field.`);
+  // What happens next
+  const r=ruler(rep.loc), atHome=id=>S.roles[id]&&S.roles[id].city===rep.loc;
+  let next="";
+  const meLeft=me.mp-me.lost, foeLeft=foe.mp-foe.lost;
+  if(won){
+    if(foeLeft<=0) next=`${possName(foe.name)} army is destroyed.`;
+    else if(foe.owners.some(atHome)) next = r.walls ? `${foe.name} ${V("falls","fall")} back behind the walls and ${V("is","are")} besieged.` : (foe.owners.some(o=>S.roles[o].type==="nomad"&&!S.roles[o].civilized) ? `Beaten in their own camp, ${foe.name} must submit to you.` : `With no walls to hold, ${foe.name} cannot keep the city.`);
+    else next=`${foe.name} ${V("falls","fall")} back toward home.`;
+  } else if(lost){
+    if(meLeft<=0) next="Your army is destroyed.";
+    else if(atHome(S.playerId)) next = r.walls ? "You fall back behind your walls and are besieged." : "With no walls to hold, the city is lost.";
+    else next="Your army falls back toward home.";
+  } else next="Both armies still stand. You may fight on, or withdraw without further loss.";
+  const tally=x=>{ const left=Math.max(0,x.mp-x.lost);
+    return `<div class="bt-tally">${x.lost>0?`Lost ${x.lost}`:"None lost"} · ${left} Left</div>`; };
+  const col=x=>`<div class="side"><div class="cf"><span class="cf-label">Combat Strength</span><span class="cf-num">${x.cf}</span></div>
+    <div class="nm">${x.name} | ${mpN(x.mp)}${x.mine?' <span class="you-tag">YOU</span>':""}</div>${tally(x)}</div>`;
+  const L=attMine?me:foe, Rt=attMine?foe:me;
+  return `<div class="mini-note dlg-lead bt-lead${won?" bt-won":lost?" bt-lost":""}">${lead}</div>
+    <div class="battle-vs">${col(L)}<div class="x">vs</div>${col(Rt)}</div>
+    <p class="bt-story">${fs.join(" ")}</p>
+    <p class="bt-next">${next}</p>`;
+}
 function openBattleReport(rep,onDone,draw){
-  const wname=rep.winnerName||(rep.winner?S.roles[rep.winner].name:"No one");
-  showModal(`Battle at ${CITIES[rep.loc].name}`,true,
-    `<div class="battle-vs">
-       <div class="side"><div class="cf"><span class="cf-label">Combat Strength</span><span class="cf-num">${rep.attCF}</span></div>
-	<div class="nm">${rep.attName||S.roles[rep.att].name} | ${mpN(rep.attMP)}</div></div>
-       <div class="x">vs</div>
-       <div class="side"><div class="cf"><span class="cf-label">Combat Strength</span><span class="cf-num">${rep.defCF}</span></div>
-	<div class="nm">${rep.defName||S.roles[rep.def].name} | ${mpN(rep.defMP)}</div></div>
-     </div>
-     ${rep.lines.map(l=>`<div class="battle-line">${l}</div>`).join("")}`,
+  showModal(`Battle at ${CITIES[rep.loc].name}`,true, battleReportHTML(rep),
     draw
       ? [{label:"Fight On",cls:"war",fn:()=>closeModalThen(()=>{ playerBattleLine(rep); draw.fightOn(); })},
          draw.canWithdraw===false
@@ -7217,8 +7280,8 @@ function renderTradeOffer(id, give, get, isCounter, firstGive){
     // that good; your side at what you hold.
     const pp=P(), mine=k=>k==="hcs"?Math.floor(totalHCs(pp.id)):Math.floor(pp.res[k]||0);
     const theirMax=(k,v)=>Math.max(1, 2*((firstGive[k]!=null)?firstGive[k]:v));
-    const giveRows=Object.entries(give).map(([k,v])=>tradeSliderRow(`cg-${k}`, k, boxLabel(k), theirMax(k,v), v)).join("");
-    const getRows=Object.entries(get).map(([k,v])=>tradeSliderRow(`cq-${k}`, k, `${boxLabel(k)}${holdNote(mine(k))}`, mine(k), v)).join("");
+    const giveRows=goodsInOrder(give).map(k=>[k,give[k]]).map(([k,v])=>tradeSliderRow(`cg-${k}`, k, boxLabel(k), theirMax(k,v), v)).join("");
+    const getRows=goodsInOrder(get).map(k=>[k,get[k]]).map(([k,v])=>tradeSliderRow(`cq-${k}`, k, `${boxLabel(k)}${holdNote(mine(k))}`, mine(k), v)).join("");
     $("counterGive").innerHTML=giveRows||`<div class="mini-note">—</div>`;
     $("counterGet").innerHTML=getRows||`<div class="mini-note">—</div>`;
     wireTradeSliders($("counterBox"));
@@ -7428,7 +7491,7 @@ function guideBody(){
       <div class="sg-src">${landIco}<div><div class="sg-k">Land you hold</div><div class="sg-v">${landText}</div></div></div>
       <div class="sg-src">${templeIco}<div><div class="sg-k">A temple raised</div><div class="sg-v">A one-time <b>+25</b> — the single greatest prize — and it steels your soldiers' morale. It costs ${templeCostStr()}. Its +25 counts once, even if you sack it and build again.</div></div></div>
       <p class="mini-note">Beware the losses: each plot fallen below your start costs 1 VP, and losing your <b>independence</b> costs 10 VP. You win those 10 back if you rise and throw off your master.</p>
-      <p class="mini-note">Mind the other powers, too: they make friends among themselves, and striking one may bring its friends against you. Pull too far ahead, or conquer too often, and your neighbors may form a league to stop you.</p>
+      <p class="mini-note">Mind the other powers, too: they make friends among themselves, and striking one may bring its friends against you. Pull too far ahead, or conquer too often, and your neighbors may form an alliance to stop you.</p>
     </div>`;
 
   return body;
@@ -7618,7 +7681,7 @@ function advisorTips(){
   }
   if(S.coalition && S.coalition.target===me && S.coalition.members.length){
     const names=joinNames(S.coalition.members.map(id=>theName(S.roles[id].name)));
-    tips.push({trouble:true, t:`Beware the league`, x:`${cap(names)} have made common cause against you and will not trade with you. The league holds only while you stay far ahead or keep conquering.`});
+    tips.push({trouble:true, t:`Beware the alliance`, x:`${cap(names)} have made common cause against you and will not trade with you. The alliance holds only while you stay far ahead or keep conquering.`});
   }
   if(r.type==="city" && !r.underSiege){
     const paying = r.irrigateAuto===false ? Math.min(r.irrigateCount??r.plots, r.plots) : r.plots;
@@ -7893,7 +7956,7 @@ function rulesBody(){
   <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner while always leaving the vassal one man at home. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
-  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army. But an army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army turns for home. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
+  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army, and nomads beaten in their own camp become the victor's vassals, like an unwalled city. But an army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army turns for home. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
   <div class="rb-h">The Horse and Chariot</div>
   <p>About this time in history the nomads to the north of the Fertile Crescent arrived with the horse and chariot. Each nomad people begins with <b>3 teams</b>. Each team carries one soldier, and only <b>guards and nomad warriors</b> can drive one: peasant militia never learned, so teams held by militia stand idle. A soldier driving a chariot gains two special abilities:</p>
   <ul class="rb-list">
@@ -7927,8 +7990,8 @@ function rulesBody(){
   <p>Declaring war makes a sworn enemy, and the enemy's friends may take up arms beside it. A war on a vassal is a war on its master. To end a war you may sue for peace, and you may send a purse of treasure with your envoys, paid only if they accept. A court far stronger than you may refuse.</p>
   <div class="rb-h">Calling for Aid</div>
   <p>At war, you may call on each friend for aid once every <b>12 months</b>. A friend who answers enters the war against your enemy, marching to break a siege if it is strong enough, or carrying the war to the enemy's own country.</p>
-  <div class="rb-h">The League</div>
-  <p>Pull too far ahead, or conquer too often, and your neighbors may put their quarrels aside and form a league against you. Its members will not trade with you, and when one goes to war with you the others are likely to follow. The league holds only while you stay far ahead or keep conquering.</p>
+  <div class="rb-h">Alliances Against the Strong</div>
+  <p>Pull too far ahead, or conquer too often, and your neighbors may put their quarrels aside and form an alliance against you. Its members will not trade with you, and when one goes to war with you the others are likely to follow. The alliance holds only while you stay far ahead or keep conquering.</p>
 
   </div>`;
 }
@@ -7963,7 +8026,7 @@ function allianceCell(a,b){
   const lg=S.coalition;
   if(lg && lg.members && ((lg.target===b&&lg.members.includes(a))||(lg.target===a&&lg.members.includes(b)))){
     const m=lg.target===b?ra:rb, t=lg.target===b?rb:ra;
-    return {t:"League", c:"war", why:`${TheName(m.name)} ${plName(m.name)?"have":"has"} joined the league against ${theName(t.name)}`};
+    return {t:"Alliance", c:"war", why:`${TheName(m.name)} ${plName(m.name)?"have":"has"} joined the alliance against ${theName(t.name)}`};
   }
   const ea=warSide(a), eb=warSide(b);
   if(ea===eb) return null;                       // fellow subjects of one master
@@ -7994,7 +8057,7 @@ function alliancesBody(){
   }
   const foot=`<tr><th></th>${ids.map(b=>`<th class="al-foot${isPlayer(b)?" me":""}">${nm(b)}${isPlayer(b)?'<br><span class="you-tag">YOU</span>':""}</th>`).join("")}</tr>`;
   return `<div class="sg-body">
-    <div class="mini-note dlg-lead">Envoys report on how each court regards each other, with each envoy speaking for the power named first. Friendly powers will not take up arms against each other and may march to each other's aid. Hostile powers hold a grudge, and war may follow. At War means they are fighting now, and Besieging or Besieged means a siege is under way. League marks courts that have banded together against a rival grown too strong. Lord and Vassal mark a city held by another, which fights its master's wars.</div>
+    <div class="mini-note dlg-lead">Envoys report on how each court regards each other, with each envoy speaking for the power named first. Friendly powers will not take up arms against each other and may march to each other's aid. Hostile powers hold a grudge, and war may follow. At War means they are fighting now, and Besieging or Besieged means a siege is under way. Alliance marks courts that have banded together against a rival grown too strong. Lord and Vassal mark a city held by another, which fights its master's wars.</div>
     <div class="al-wrap"><table class="al-table"><tbody>${rows}${foot}</tbody></table></div>
   </div>`;
 }
@@ -8437,7 +8500,7 @@ const ROLE_FLAVOR={
   hurrians:"Northern nomads pressing down from the mountains, hungry for the green fields of the plain."
 };
 const PICKER_GROUPS=[
-  {type:"city",  label:"CITY-STATES",    note:"Win through land and irrigation — your fields count for much toward victory, your Gold for less."},
+  {type:"city",  label:"CITY-STATES",    note:"Win through land and irrigation — your fields count for much toward victory, your treasure for less."},
   {type:"mking", label:"MERCHANT-KINGS", note:"Few fields, but your storehouses score in full. Grow rich, and outlast them all."},
   {type:"nomad", label:"NOMAD PEOPLES",  note:"Begin uncivilized — no fields, no walls. Raid, grow strong, and perhaps settle into a city of your own."}
 ];
