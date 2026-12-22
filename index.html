@@ -189,6 +189,14 @@ body{
 .sg-src .sg-n{margin-left:auto;font-family:'Cinzel',serif;font-weight:700;font-size:16px;color:var(--ink);white-space:nowrap;padding-left:10px}
 .sg-src .sg-n.neg{color:var(--war-deep)}
 .sg-src .sg-main{flex:1;min-width:0}
+/* Rules view of the Strategy Guide (Paul, Dec 22): the 1998 Students' Guide, matched to the game. */
+.rb-body .rb-h{font-family:'Cinzel',serif;font-weight:600;font-size:14.5px;color:var(--ink);margin:14px 0 2px}
+.rb-body .rb-list{margin:6px 0 8px;padding-left:22px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.rb-body .rb-formula{text-align:center;font-weight:600}
+.rb-table{border-collapse:collapse;font-size:12.5px;color:var(--ink);margin:8px 0}
+.rb-table.rb-kv{width:100%}
+.rb-table.rb-kv td{padding:5px 8px;border-bottom:1px solid rgba(138,109,66,.25);vertical-align:top;line-height:1.5}
+.rb-table.rb-kv td.rb-k{font-family:'Cinzel',serif;font-weight:600;white-space:nowrap;width:1%}
 
 
 /* seasonal band + clock controls now live inline in the top bar */
@@ -477,7 +485,34 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 @media (min-width:1201px){ .modal.trade-panel .modal-body,.modal.tall-panel .modal-body{max-height:calc(100vh - 190px)} }
 /* Standings: four number columns plus names and stance tags need more than 520px,
    and room to spare once scores reach double and triple digits (Paul, Dec 21). */
-.modal.standings-panel{max-width:min(720px,100%)}
+.modal.standings-panel{max-width:min(900px,100%)}
+/* Footer view switch (Standings · Alliances · …), styled like the map's switch (Paul, Dec 22). */
+.view-switch{display:flex;border:1.5px solid var(--gold-deep);border-radius:6px;overflow:hidden;align-self:stretch}
+.view-switch button{font-family:inherit;font-size:13.5px;font-weight:600;padding:5px 12px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,var(--lapis-lit),var(--lapis));color:var(--tan-lit);opacity:.75}
+.view-switch button+button{border-left:1px solid var(--gold-deep)}
+.view-switch button.on{opacity:1;background:linear-gradient(180deg,var(--gold-lit),var(--gold));color:#2a1c06}
+.view-switch button:not(.on):hover{opacity:1;background:var(--lapis-glow)}
+/* Alliances grid: a staircase, column names along the bottom (Paul, Dec 22). */
+.al-wrap{overflow-x:auto;margin-top:6px}
+.al-table{border-collapse:collapse;margin:0 auto}
+.al-table th.al-row{font-family:'Cinzel',serif;font-size:12.5px;font-weight:700;text-align:right;padding:0 8px 0 0;white-space:nowrap;color:var(--ink)}
+.al-table td{width:66px;min-width:66px;max-width:66px;height:28px;padding:2px;text-align:center}
+.al-table td.al-sq{border:1px solid rgba(138,109,66,.35)}
+.al-table td.al-sq.me{background:rgba(217,164,65,.16)}
+.al-table td.al-self{background:rgba(74,58,38,.22)}
+.al-table th.al-row.me{color:var(--gold-deep)}
+.al-table td.al-none{border:0}
+/* Column names run along the bottom, under each column (Paul, Dec 22). */
+.al-table th.al-foot{font-family:'Cinzel',serif;font-size:12.5px;font-weight:700;color:var(--ink);text-align:center;vertical-align:top;
+  padding:6px 2px 0;line-height:1.5;white-space:nowrap}
+.al-table th.al-foot.me{color:var(--gold-deep)}
+.al-chip{display:block;font-family:'Spectral SC',serif;font-size:10px;letter-spacing:.2px;text-transform:uppercase;font-weight:600;
+  border-radius:3px;padding:2px 0;border:1px solid;line-height:1.1;cursor:default}
+.al-chip.war{color:var(--war-deep);background:rgba(150,60,45,.13);border-color:rgba(150,60,45,.45)}
+.al-chip.hostile{color:var(--gold-deep);background:rgba(198,150,40,.13);border-color:rgba(166,120,24,.45)}
+.al-chip.friend{color:var(--field-dark);background:rgba(122,150,74,.15);border-color:rgba(90,120,50,.45)}
+.al-chip.vas{color:var(--lapis-deep);background:rgba(52,92,150,.10);border-color:rgba(52,92,150,.5);border-style:dashed}
 /* New Year and Strategy Guide match the Standings width (Paul, Dec 21). */
 .modal.has-portrait.reading-panel{width:min(720px,100%);max-width:min(720px,100%)}
 /* Desktop, dialogs centered on the map (Paul, Dec 21): when the map is narrower than a dialog
@@ -489,7 +524,7 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   #modal-veil.centered .modal.has-portrait.city-panel{min-width:min(680px,calc(100vw - 40px))}
   #modal-veil.centered .modal.has-portrait.trade-panel{max-width:min(820px,calc(100vw - 40px))}
   #modal-veil.centered .modal.has-portrait.counter-open{min-width:min(760px,calc(100vw - 40px))}
-  #modal-veil.centered .modal.standings-panel{width:min(720px,calc(100vw - 40px));max-width:min(720px,calc(100vw - 40px))}
+  #modal-veil.centered .modal.standings-panel{width:min(900px,calc(100vw - 40px));max-width:min(900px,calc(100vw - 40px))}
   #modal-veil.centered .modal.has-portrait.reading-panel{width:min(720px,calc(100vw - 40px));min-width:0;max-width:min(720px,calc(100vw - 40px))}
 }
 .modal.has-portrait .modal-portrait{display:block}
@@ -529,6 +564,27 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .st-table td.st-total{font-family:'Cinzel',serif;font-weight:700;font-size:16px}
 .st-table .st-mvcol{width:34px;text-align:left}
 .st-table tr.me td{background:rgba(217,164,65,.18)}
+/* Strength and Market views: words in the book face, not the number face (Paul, Dec 22). */
+.st-table .st-word{font-family:'Alegreya',serif;font-size:14.5px}
+.st-table td.st-vas,.st-table th.st-vas{text-align:left;white-space:normal}
+.st-table td .st-tag{margin-left:0}
+.st-strength td.st-name{white-space:normal}
+.st-strength td.st-wrap{white-space:nowrap;text-align:left}
+.st-strength th{white-space:normal}
+.st-strength td small{font-size:11px;color:var(--ink-soft)}
+.st-market td.st-word{text-align:left;white-space:normal;width:34%}
+.st-market .mk-good{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.st-market .mk-good .sym{width:17px;height:17px;flex:none}
+/* The Coming Year (Advice view, Paul Dec 22) */
+.cy-table td.st-name{white-space:nowrap}
+.cy-table td .up{color:var(--field-dark)}.cy-table td .down{color:var(--war-deep)}
+.cy-table .sym{width:17px;height:17px;flex:none}
+.cy-warn{color:var(--war-deep)}
+.st-market .st-name{width:auto;white-space:nowrap;padding-right:14px}
+.st-market th{text-align:left}
+.st-market th.num{text-align:center}
+.st-market .mk-war{color:var(--war-deep);font-weight:700}
+.st-market .mk-friend{color:var(--field-dark);font-weight:700}
 .st-table tr.me .st-rank,.st-table tr.me .st-total{color:var(--gold-deep)}
 .st-pen{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;color:var(--war-deep)}
 .st-mv{font-family:'JetBrains Mono',monospace;font-size:11px;display:inline-block;min-width:24px;text-align:left}
@@ -1285,6 +1341,7 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   if(attDone && defDone){ strip(attArmies); strip(defArmies); }   // both broken: teams scatter
   if(toAtt>0){ attArmies[0].hcs+=toAtt; rep.lines.push(`${rep.attName} take${attOwners.length>1?"":"s"} <b>${goodsStr("hcs",toAtt)}</b> left abandoned on the field.`); }
   if(toDef>0){ defArmies[0].hcs+=toDef; rep.lines.push(`${rep.defName} take${defOwners.length>1?"":"s"} <b>${goodsStr("hcs",toDef)}</b> left abandoned on the field.`); }
+  rep.attLost=Math.max(0,rep.attMP-sideStats(attArmies,false).mp); rep.defLost=Math.max(0,rep.defMP-sideStats(defArmies,defHome).mp);   // for the Chronicle line
   return rep;
 }
 // 1998 rules, "Retreating from a Battle" (line 202): an army away from home faced by a much
@@ -2245,7 +2302,7 @@ function showNomadRaidReport(attackerId, defR, outcome, need, roll, loot){
   let title, cls, body;
   if(outcome==="eluded"){
     title=`The ${defR.name} Slip Away`; cls=false;
-    body=`Your men come upon the camps of the <b>${defR.name}</b> and find cold fires and cart tracks. Having no walls to hold and no fields to lose, the ${defR.name} simply went — herds, tents, families and all — melting into the hills before your column could close.
+    body=`Your men come upon the camps of the <b>${defR.name}</b> and find cold fires and cart tracks. Having no walls to hold and no fields to lose, the ${defR.name} simply went — herds, tents, families, and all — melting into the hills before your column could close.
       <br><br>${odds}
       <br><br>There is nothing here to take and no one to fight. Your army turns for home.`;
   } else if(outcome==="seized"){
@@ -3323,8 +3380,10 @@ function grainReserve(r){
   return Math.round(r.pop*10*years);
 }
 // How much of a good this power is actually willing to part with right now.
+const GOLD_HOARD=20;   // Gold a court keeps before it will offer any (Paul, Dec 22)
 function tradableStock(r,k){
   const held = (k==="hcs") ? Math.floor(totalHCs(r.id)) : Math.floor(r.res[k]||0);
+  if(k==="gold") return Math.max(0, held - GOLD_HOARD);   // a court sells only the Gold above its hoard of 20
   if(k!=="grain") return held;
   return Math.max(0, held - grainReserve(r));
 }
@@ -3766,6 +3825,9 @@ function tradeProfile(r){
     }
     want.push("grain"); want.push("silver");
   }
+  // A court sitting on a great hoard of Gold will part with some of it, and then no longer asks
+  // for more (Paul, Dec 22). Below the hoard, Gold stays wanted by cities and merchant-kings.
+  if((r.res.gold||0)>GOLD_HOARD){ give.push("gold"); const i=want.indexOf("gold"); if(i>=0) want.splice(i,1); }
   return {give:[...new Set(give)], want:[...new Set(want)]};
 }
 function playerHasFor(k){ // does the player plausibly have what the AI wants?
@@ -3796,7 +3858,7 @@ function aiGenerateOffer(id){
   else if(gk==="silver") gAmt=8+Math.floor(rnd()*10);
   else if(gk==="grain") gAmt=10+Math.floor(rnd()*15);
   else gAmt=3+Math.floor(rnd()*6);
-  gAmt=Math.min(gAmt, gk==="hcs"?totalHCs(id):Math.floor(r.res[gk]));
+  gAmt=Math.min(gAmt, gk==="hcs"?totalHCs(id):gk==="gold"?tradableStock(r,"gold"):Math.floor(r.res[gk]));
   if(gAmt<=0) return null;
   const give={[gk]:gAmt};                 // what the AI gives to the player
   // Valued exactly as your own proposals are (bundleValue at their prices, with their goodwill
@@ -4934,7 +4996,7 @@ function showYearReview(prev, now, opening){
   const built=[];
   if(now.walls && !prev.walls) built.push("city walls");
   if(now.temple && !prev.temple) built.push("a temple to the gods");
-  const buildNote = built.length ? `<div class="ny-note">This year you completed ${built.join(" and ")}.</div>` : "";
+  const buildNote = built.length ? `<div class="ny-note">This year you completed ${joinNames(built)}.</div>` : "";
   const dvp = Math.round((now.vp-prev.vp)*10)/10;
   // Framing line
   let intro;
@@ -5109,6 +5171,7 @@ function advanceDays(days){
       S.year=newYearIdx;
       logEvent(`The year is ${START_YEAR - S.year} BC — a new year dawns over the land between the rivers.`);
       S._vpSnap={}; for(const d of ROLE_DEFS) S._vpSnap[d.id]=vpOf(d.id);  // last year's standing, for momentum
+      S._mktSnap={}; for(const k in BASE_VALUE) S._mktSnap[k]=priceInSilver(k);  // for Rising/Falling in the Market view
       S._deferDecisions=true;          // hold back trade/diplomacy/battle prompts…
       processYear();
       S._lastYrLog=S._yrLog||[]; S._yrLog=[];   // the year just ended, for the herald's summary
@@ -5594,7 +5657,7 @@ function irrigationHTML(cid){
       : r.plots+(r._devPending||0)>=r.maxPlots ? `Dig Plots · At the Limit of ${r.maxPlots}` : `Dig Plots · Need 4 Silver`;
     h+=sliderActionHTML("devPlots","New Plots to Dig",devMax,"doDevelop","lapis","Choose How Many Plots to Dig",devWhy);
   } else if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 2 Silver and 2 Grain a year, and your land grows by 2 plots as your people grow.</div>`;
+    h+=`<div class="mini-note">Your <b>${r.plots}</b> plots need no irrigation and never fall to ruin. Each pays 2 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.</div>`;
   } else { h+=`<div class="mini-note">Your people roam and till no fields. Settle your people to put down roots.</div>`; }
   return h;
 }
@@ -5642,13 +5705,13 @@ function improvementsHTML(cid){
   }
   // Population — settled realms grow their people
   if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
-    h+=`<div class="sect">Population${r._popPending?` <span class="sect-pend">${r._popPending} ${r._popPending>1?"People":"Person"} Pending</span>`:""} <span class="em">${r.pop*5} Grain per person; ready next spring</span></div>`;
+    h+=`<div class="sect">Population${r._popPending?` <span class="sect-pend">${r._popPending} Population Pending</span>`:""} <span class="em">${r.pop*5} Grain per Population; ready next spring</span></div>`;
     const room=Math.max(0, POP_CAP - r.pop - (r._popPending||0)), each=r.pop*5;
     const popMax=Math.min(room, Math.floor((r.res.grain||0)/each));
     const grainHeld=Math.floor(r.res.grain||0), canFeed=Math.floor(grainHeld/each);
-    h+=`<div class="mini-note">You hold <b>${grainHeld} Grain</b>, enough for <b>${canFeed} more ${canFeed===1?"person":"people"}</b>.</div>`;
-    h+=sliderActionHTML("popN","People to Add Next Spring",popMax,"doPop","","Choose How Many People to Add",
-      room<=0?`Add People · At the Limit of ${POP_CAP}`:`Add People · Need ${each} Grain`);
+    h+=`<div class="mini-note">You hold <b>${grainHeld} Grain</b>, enough for <b>${canFeed} more Population</b>.</div>`;
+    h+=sliderActionHTML("popN","Population to Add Next Spring",popMax,"doPop","","Choose How Much Population to Add",
+      room<=0?`Add Population · At the Limit of ${POP_CAP}`:`Add Population · Need ${each} Grain`);
   }
   // Settle — an uncivilized nomad puts down roots
   if(r.type==="nomad"&&!r.civilized)
@@ -5713,7 +5776,7 @@ function wireCityPanel(cid,which){
   live("devPlots","doDevelop","Choose How Many Plots to Dig",v=>`Dig ${v} New Plot${v>1?"s":""} — ${v*4} Silver`);
   { const ds=$("devPlots"); if(ds) ds.addEventListener("input",()=>setTxt("devNote",devNoteText(r,parseInt(ds.value,10)||0))); }
   live("buildMP","doBuild","Choose How Many MPs to Arm",v=>`Arm ${mpN(v)} — ${v*4} Bronze`);
-  live("popN","doPop","Choose How Many People to Add",v=>`Add ${v} ${v>1?"People":"Person"} — ${v*r.pop*5} Grain`);
+  live("popN","doPop","Choose How Much Population to Add",v=>`Add ${v} Population — ${v*r.pop*5} Grain`);
   live("smeltN","doSmelt","Choose How Much Bronze to Smelt",v=>`Smelt ${v} Bronze — ${v} Tin and ${v*5} Copper`);
   // Guards: standing order, applied as the slider moves.
   const gs=$("guardTgt"); if(gs)gs.addEventListener("input",()=>{ const v=parseInt(gs.value,10)||0; r.guardTarget=v; showOrderTag("guardOrderTag",v>0);
@@ -5726,7 +5789,7 @@ function wireCityPanel(cid,which){
     const cost=n*4; if(!paySilverFlex(r,cost,0)){say(`Your storehouse holds only ${Math.floor(r.res.silver||0)} Silver, and the digging costs ${cost}.`,false);return;}
     r._devPending=(r._devPending||0)+n; say(`${n} new plot${n>1?"s":""} ordered. ${n>1?"They bloom":"It blooms"} next spring.`,true); });
   on("doBuild",()=>{ const n=num("buildMP");
-    if(n<=0)return; if(totalMPs(cid)+n>r.pop){say(`Your people can field only ${mpN(r.pop)}.`,false);return;}
+    if(n<=0)return; if(totalMPs(cid)+n>r.pop){say(`Your Population can field only ${mpN(r.pop)}.`,false);return;}
     if(r.res.bronze<n*4){say(`Your storehouse holds only ${Math.floor(r.res.bronze)} Bronze, and arming them costs ${n*4}.`,false);return;}
     r.res.bronze-=n*4; homeArmy(cid).militia+=n; syncMap(); say(`${mpN(n)} armed.`,true); });
   on("doTemple",()=>{ const c=TEMPLE_COST;
@@ -5745,9 +5808,9 @@ function wireCityPanel(cid,which){
       {label:"Cancel",fn:()=>{ closeOnly(); setModalMsg(""); }}]);
   });
   on("doPop",()=>{ const n=num("popN"); if(n<=0) return; const cost=n*r.pop*5;
-    if(r.pop+(r._popPending||0)+n>POP_CAP){say(`Your people cannot grow past ${POP_CAP}.`,false);return;}
+    if(r.pop+(r._popPending||0)+n>POP_CAP){say(`Your Population cannot grow past ${POP_CAP}.`,false);return;}
     if(r.res.grain<cost){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and they cost ${cost}.`,false);return;}
-    r.res.grain-=cost; r._popPending=(r._popPending||0)+n; say(`${n} more ${n>1?"people":"person"} will join you next spring.`,true); });
+    r.res.grain-=cost; r._popPending=(r._popPending||0)+n; say(`Your Population will grow by ${n} next spring.`,true); });
   on("doCiv",()=>{ if(r.res.grain<50){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and settling costs 50.`,false);return;}
     r.res.grain-=50; r.civilized=true; r.plots=6; r.maxPlots=30; r.startPlots=0;
     for(const a of armyOf(cid)){a.militia+=a.nomads;a.nomads=0;}
@@ -5907,7 +5970,7 @@ function renderDrawer(){
   if(r.conqueredBy) tag+=r.conqueredBy===S.playerId?" · Your Vassal":` · Vassal of ${S.roles[r.conqueredBy].name}`;
   if(r.underSiege){
     const by=[...new Set(besiegersOf(cid).map(a=>a.owner))].map(o=>o===S.playerId?"You":S.roles[o].name);
-    tag+=" · Under Siege"+(by.length?" by "+(by.length>1?by.slice(0,-1).join(", ")+" and "+by[by.length-1]:by[0]):"");
+    tag+=" · Under Siege"+(by.length?" by "+joinNames(by):"");
   }
   if(atWarWithPlayer(cid)) tag+=" · At War with You";
   $("drawerTag").textContent=tag;
@@ -6408,7 +6471,7 @@ function confirmLevy(vassalId){
   showModal(`Call Up a Levy from ${v.name}`, false,
     `<div class="mini-note dlg-lead">
        ${v.name} can spare <b>${mpN(have)}</b> for the field and keeps one man at home. A subject answers a levy once every 6 months. Those you call up will march to join your nearest host and serve under your banner.
-       <br><br>They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.
+       <br><br>They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> Population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.
        <br><br>Their common muster answers first; ${v.name} keeps its trained guards for its own walls as long as it can.
      </div>
      ${sliderRowHTML("levyN","MPs to Call Up",have,Math.min(have,3),1)}`,
@@ -6474,7 +6537,7 @@ function renderArmyDrawer(){
   if(mine && a.levyFrom){
     const bits=Object.keys(a.levyFrom).filter(k=>a.levyFrom[k]>0)
       .map(k=>`<b>${a.levyFrom[k]}</b> levied from ${S.roles[k].name}`);
-    if(bits.length) h+=`<div class="mini-note">Of these, ${joinNames(bits)} — their muster counts against their own people, not yours.</div>`;
+    if(bits.length) h+=`<div class="mini-note">Of these, ${joinNames(bits)} — their muster counts against their own Population, not yours.</div>`;
   }
   if(mounted&&mpCount(a)>0&&!(mine&&!a.moving)) h+=`<div class="mini-note">This army is fully mounted, so it may march two cities in one move.</div>`;
 
@@ -6899,9 +6962,25 @@ function closeModalThen(fn){
 }
 // Battle reports wait in line with every other prompt. Opened at once, a second battle on the
 // same day replaced the first report, and the first battle's retreat, siege or conquest was lost.
+// Every battle the player is in also goes to the Chronicle once its report is closed (Paul, Dec 22),
+// worded like the other powers' battles, with what each side lost.
+function playerBattleLine(rep){
+  const mineAtt=(rep.attOwners||[rep.att]).some(isPlayer), mineDef=(rep.defOwners||[rep.def]).some(isPlayer);
+  if(!mineAtt&&!mineDef) return;
+  const foeOwners=mineAtt?(rep.defOwners||[rep.def]):(rep.attOwners||[rep.att]);
+  const foe=mineAtt?rep.defName:rep.attName, many=foeOwners.length>1;
+  const mine=mineAtt?rep.attLost:rep.defLost, theirs=mineAtt?rep.defLost:rep.attLost;
+  if(mine==null) return;
+  const where=`Battle at ${CITIES[rep.loc].name}: `, tally=`${mpN(mine)} to their ${theirs}`;
+  const won=rep.winner&&(rep.winnerOwners||[rep.winner]).some(isPlayer);
+  if(won) logEvent(`${where}you prevail over ${foe}, losing ${tally}.`,"war");
+  else if(rep.winner) logEvent(`${where}${foe} ${many?"prevail":"prevails"} over you, and you lose ${tally}.`,"war");
+  else logEvent(`${where}you and ${foe} fight to a bloody draw, and you lose ${tally}.`,"war");
+}
 function showBattleReport(rep,onDone){
-  if(!HAS_DOM){ if(onDone)onDone(); return; }
-  queueDecision(()=>openBattleReport(rep,onDone));
+  const done=()=>{ playerBattleLine(rep); if(onDone)onDone(); };
+  if(!HAS_DOM){ done(); return; }
+  queueDecision(()=>openBattleReport(rep,done));
 }
 function openBattleReport(rep,onDone){
   const wname=rep.winnerName||(rep.winner?S.roles[rep.winner].name:"No one");
@@ -7112,8 +7191,7 @@ const SG_ICO={
   temple:`<svg class="sg-ic" width="19" height="19" viewBox="0 0 19 19"><g fill="#c08a4e"><rect x="3.5" y="12" width="12" height="3" rx="0.5"/><rect x="5.5" y="9" width="8" height="3" rx="0.5"/><rect x="7.5" y="6" width="4" height="3" rx="0.5"/></g></svg>`,
   loss:`<svg class="sg-ic" width="19" height="19" viewBox="0 0 19 19"><g stroke="#7a2e1a" stroke-width="1.8" stroke-linecap="round"><path d="M5 5 L14 14"/><path d="M14 5 L5 14"/></g></svg>`
 };
-function strategyGuide(){
-  if(!HAS_DOM)return;
+function guideBody(){
   const r=S.roles[S.playerId], nm=r.name, type=r.type;
   const civ=(type==="nomad"&&r.civilized);
   const coinIco=SG_ICO.coin, landIco=SG_ICO.land, templeIco=SG_ICO.temple;
@@ -7131,7 +7209,7 @@ function strategyGuide(){
   let road;
   if(type==="city"){
     road=`
-      <p>You rule one of the great <b>river cities</b>: the broadest irrigated fields, the most people, and the strongest armies at the start. Land is where your strength lies. Your storehouse counts for only half, so treat coin as the means to more land and a temple, not as the goal.</p>
+      <p>You rule one of the great <b>river cities</b>: the broadest irrigated fields, the largest Population, and the strongest armies at the start. Land is where your strength lies. Your storehouse counts for only half, so treat coin as the means to more land and a temple, not as the goal.</p>
       <div class="sg-choice"><span class="sg-ct">Grow your land — your surest climb</span>Each new irrigated plot is <b>+1 VP</b> and richer taxes (2 Silver and 2 Grain a year). Maintain what you hold — 1 Silver per plot each year, or a quarter falls to ruin — and develop more at 4 Silver a plot. It compounds, and no one can trade it away from you.</div>
       <div class="sg-choice"><span class="sg-ct">Raise a temple — the great prize</span>Save toward <b>${templeCostStr()}</b> for a one-time <b>+25</b> and a stronger army. Your fields make Silver and Grain, so trade them for the Gold and Lapis a temple demands.</div>
       <div class="sg-choice"><span class="sg-ct">Fill your storehouse — but it pays half</span>Your Gold, Silver, and Lapis score at <b>half value</b> for a city-state, so coin is your <b>supporting</b> road, not your main one. Bank what is left once your fields and temple are seen to.</div>
@@ -7141,14 +7219,14 @@ function strategyGuide(){
     road=`
       <p>You rule a <b>trading port</b> on the coast: few fields and no irrigation, but your storehouse scores in <b>full</b>, so wealth is your straightest road to greatness. You are smaller than the river cities, so let them fight one another while you sell to all of them.</p>
       <div class="sg-choice"><span class="sg-ct">Master the Bronze trade</span>You command much of the age's <b>Bronze</b> — the metal every king needs to arm soldiers. Sell it dear, and let the kings bid against one another.</div>
-      <div class="sg-choice"><span class="sg-ct">Grow land without the plow</span>You farm without irrigation: spend Grain to raise your people, and each new person brings <b>2 new plots</b>, each still <b>+1 VP</b>, with no upkeep and no decay. Each new person costs 5 Grain for every person you already have, and your people stop at <b>15</b>.</div>
+      <div class="sg-choice"><span class="sg-ct">Grow land without the plow</span>You farm without irrigation: spend Grain to raise your Population, and each new Population brings <b>2 new plots</b>, each still <b>+1 VP</b>, with no upkeep and no decay. Each new Population costs 5 Grain for every Population you already have, and your Population stops at <b>15</b>.</div>
       <div class="sg-choice"><span class="sg-ct">Raise a temple too</span>A one-time <b>+25</b> is within reach — ${templeCostStr()}.</div>
       <p class="mini-note">Keep <b>${partner}</b> friendly: trade between you crosses the <b>sea</b> and can never be raided — even under siege.</p>`;
   } else { // nomad
     road=`
       <p>You ride to war with the <b>horse and chariot</b> — the terror weapon of the age, doubling your armies' strength and nearly doubling their speed. No settled king has it… yet. Your storehouse scores in <b>full</b>, so turn plunder and chariot-sales into Gold, Silver, and Lapis.</p>
-      <div class="sg-choice"><span class="sg-ct">Sell your chariots — or hoard them?</span>Your herds grow fast, about <b>half again each year</b>, until they fill your pastures at about <b>3 teams per person</b>, which soon outnumbers the warriors who can ride them. Every king will pay a fortune — but the moment you sell, the advantage spreads to all within a few years.</div>
-      <div class="sg-choice"><span class="sg-ct">Settle — or stay free?</span>While nomadic you are locked at 3 people, 3 warriors, and score <b>no land</b>. Spend <b>50 Grain</b> to go civilized: you gain 6 fields (<b>+6 VP</b>), plus the freedom to grow your people (each new person brings 2 more plots, up to 15 people), build walls, and raise a temple. But your warriors become militia, who cannot drive chariots, so your teams stand idle until you train guards, and you can no longer melt away into the hills.</div>
+      <div class="sg-choice"><span class="sg-ct">Sell your chariots — or hoard them?</span>Your herds grow fast, about <b>half again each year</b>, until they fill your pastures at about <b>3 teams per Population</b>, which soon outnumbers the warriors who can ride them. Every king will pay a fortune — but the moment you sell, the advantage spreads to all within a few years.</div>
+      <div class="sg-choice"><span class="sg-ct">Settle — or stay free?</span>While nomadic you are locked at 3 Population, 3 warriors, and score <b>no land</b>. Spend <b>50 Grain</b> to go civilized: you gain 6 fields (<b>+6 VP</b>), plus the freedom to grow your Population (each new Population brings 2 more plots, up to 15 Population), build walls, and raise a temple. But your warriors become militia, who cannot drive chariots, so your teams stand idle until you train guards, and you can no longer melt away into the hills.</div>
       <p class="mini-note">Mind the <b>Grain trap</b>: you begin with none and grow none until you settle, yet settling costs 50 Grain, and once settled, each trained guard costs 4 Grain a year. Trade for it early.</p>`;
   }
 
@@ -7186,13 +7264,18 @@ function strategyGuide(){
       <p class="mini-note">Mind the other powers, too: they make friends among themselves, and striking one may bring its friends against you. Pull too far ahead, or conquer too often, and your neighbors may form a league to stop you.</p>
     </div>`;
 
-  showModal(`The Way of ${nm}`, false, body, [{label:"Close",cls:"gold",fn:closeModal}]);
-  setModalPortrait(S.playerId);
-  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("reading-panel"); }
-  $("modal-veil").classList.add("centered");
+  return body;
 }
-/* ============ ADVISOR: the one or two moves worth most right now ============ */
-// Shared by the New Year review and the Standings, so both always give the same advice. Tips are
+/* The Strategy Guide has three views (Paul, Dec 22): the guide itself, the full advice of the
+   moment, and the rules of the game. New Year keeps the short form of the same advice. */
+const GUIDE_VIEWS=[
+  {id:"guide", label:"Guide", title:()=>`The Way of ${P().name}`, body:()=>guideBody()},
+  {id:"advice", label:"Advice", title:"Counsel of Your Advisors", body:()=>adviceBody()},
+  {id:"rules", label:"Rules", title:"The Rules of the Game", body:()=>rulesBody()},
+];
+function strategyGuide(){ openViewDialog("guide"); }
+/* ============ ADVISOR: the moves worth most right now ============ */
+// Shared by the New Year review (the first two) and the Strategy Guide's Advice view (all of them). Tips are
 // in priority order (trouble first, then the big prizes, then steady growth), and each names the
 // actual shortfall where it can, so it reads as advice rather than a recital of the rules.
 function shortList(r,cost){
@@ -7207,16 +7290,168 @@ function supplierOf(k){
       &&tradeProfile(o).give.includes(k));
   return c.length?c[0]:null;
 }
-function advisorTips(){
-  const r=P(), tips=[];
+// Two kinds of counsel, from what you can see for yourself: your own realm, the armies on the roads,
+// the city panels and the merchants' reports. Nothing here reads another court's storehouse.
+//   nextMoves(): Your Next Moves (Paul, Dec 22), the concrete things to do now, each naming the act
+//                and the place: defend, strike, call on vassals and friends, arm, dig, trade.
+//   advisorTips(): To Improve Your Standing, the longer course: freedom, temple, fields, walls.
+// New Year shows two (advisorShort); the Strategy Guide's Advice view shows both lists in full.
+function advisorCtx(){
+  const r=P(), me=S.playerId;
   const landed=(r.type!=="nomad"||r.civilized);
+  const others=ROLE_DEFS.map(d=>S.roles[d.id]).filter(o=>!isPlayer(o.id));
+  const foes=playerFoes();
+  const grain=Math.floor(r.res.grain||0), bronze=Math.floor(r.res.bronze||0);
+  const room=Math.max(0, r.pop-totalMPs(me));
+  const templeShort=(landed && !(r.temple||r.templeBuilt)) ? shortList(r,TEMPLE_COST) : [];
+  return {r, me, landed, others, foes, atWar:foes.length>0, grain, bronze, room, templeShort};
+}
+// MPs standing at a city, owned by one power (what its city panel shows of it).
+function mpsAt(owner,cid){ return S.armies.filter(a=>a.owner===owner&&a.loc===cid&&!a.moving).reduce((n,a)=>n+mpCount(a),0); }
+function nextMoves(){
+  const c=advisorCtx(), {r,me,others,foes}=c, moves=[];
+  const push=(pri,t,x)=>moves.push({pri,t,x});
+  const nm=id=>S.roles[id].name, the=id=>theName(S.roles[id].name), The=id=>cap(theName(S.roles[id].name));
+  const verb=(id,one,many)=>plName(S.roles[id].name)?many:one;
+  const myField=S.armies.filter(a=>a.owner===me&&!a.moving&&mpCount(a)>0&&a.loc!==r.city);
+  const awayMPs=myField.reduce((n,a)=>n+mpCount(a),0);
+  // --- Defend: an enemy host on the road to your city or a vassal's ---
+  const marching=(cid)=>{ const by={};
+    for(const a of S.armies){ if(!a.moving||mpCount(a)<=0||!hostile(a.owner,me)) continue;
+      if(a.mission===cid||a.moving.to===cid) by[a.owner]=(by[a.owner]||0)+mpCount(a); }
+    return by; };
+  if(!r.underSiege){
+    const by=marching(r.city), ids=Object.keys(by);
+    if(ids.length){
+      const n=ids.reduce((s,id)=>s+by[id],0), home=mpsAt(me,r.city), who=cap(joinNames(ids.map(the)));
+      const many=ids.length>1||plName(S.roles[ids[0]].name);
+      if(awayMPs>0){
+        const where=joinNames([...new Set(myField.map(a=>CITIES[a.loc].name))]);
+        push(100,`Bring your army home from ${where}`, `${who}${many?"'":"'s"} ${mpN(n)} ${many?"are":"is"} marching on ${CITIES[r.city].name}, and only ${mpN(home)} stand${home===1?"s":""} at home.`);
+      } else {
+        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your city with ${mpN(n)} against your ${mpN(home)}.${!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, your men will fall back behind the walls.`:` Your men will fight on their own ground.`}`);
+      }
+    }
+  }
+  for(const v of others){
+    if(v.conqueredBy!==me) continue;
+    const by=marching(v.city), ids=Object.keys(by); if(!ids.length) continue;
+    const n=ids.reduce((s,id)=>s+by[id],0);
+    const army=S.armies.filter(a=>a.owner===me&&!a.moving&&mpCount(a)>0&&a.loc!==v.city&&!a.besieging).sort((x,y)=>mpCount(y)-mpCount(x))[0];
+    if(army) push(95,`March to the defense of ${theName(v.name)}`, `${cap(joinNames(ids.map(the)))} ${ids.length>1||plName(S.roles[ids[0]].name)?"march":"marches"} on your vassal with ${mpN(n)}, and your ${mpN(mpCount(army))} at ${CITIES[army.loc].name} could meet them.`);
+    break;
+  }
+  // --- Defend from inside: a sally the odds favor ---
+  if(r.underSiege){
+    const bs=besiegersOf(r.city), theirs=bs.reduce((n,a)=>n+mpCount(a),0), mine=mpsAt(me,r.city);
+    if(mine>0 && mine>=theirs) push(90,`Sally out against the siege lines`, `${mpN(mine)} stand behind your walls against ${mpN(theirs)} outside, and your men fight with the home-ground bonus.`);
+  }
+  // --- Strike: an enemy whose home is weakly held (never with the men your own city needs) ---
+  const homeThreat=moves.some(m=>m.pri>=95);
+  for(const fid of foes){
+    const f=S.roles[fid]; if(!f||f.underSiege||(f.type==="nomad"&&!f.civilized)) continue;
+    const home=mpsAt(fid,f.city), away=totalMPs(fid)-home;
+    if(away<=0 && home>0) continue;
+    const mine=S.armies.filter(a=>a.owner===me&&!a.moving&&!a.besieging&&!(homeThreat&&a.loc===r.city)&&mpCount(a)>Math.max(1,home*1.5)).sort((x,y)=>mpCount(y)-mpCount(x))[0];
+    if(!mine) continue;
+    const awayAt=S.armies.find(a=>a.owner===fid&&mpCount(a)>0&&(a.moving||a.loc!==f.city));
+    const where=awayAt?(awayAt.besieging?` besieging ${CITIES[awayAt.besieging].name}`:awayAt.moving?` on the march`:` at ${CITIES[awayAt.loc].name}`):"";
+    const held=home>0?`only ${mpN(home)} ${home===1?"holds":"hold"} the city`:`no one holds the city`;
+    push(80,`Attack ${theName(f.name)}`, `${awayAt?`${possName(f.name)} army is away${where}, and `:""}${held}. Your ${mpN(mpCount(mine))} at ${CITIES[mine.loc].name===CITIES[r.city].name?"home":CITIES[mine.loc].name} could ${f.walls?"lay siege to it":"take it outright, for its walls are down"}.`);
+    break;
+  }
+  for(const cid in CITIES){
+    const v=ruler(cid);
+    if(!v||!v.underSiege||v.cropsBurned||!besiegersOf(cid).some(a=>a.owner===me)) continue;
+    push(70,`Burn the fields of ${CITIES[cid].name}`, `Your army is already before the walls, and the city would get no Silver or Grain from its land at the New Year.`);
+    break;
+  }
+  // --- Vassals and friends ---
+  if(c.atWar){
+    for(const v of others){
+      if(v.conqueredBy!==me || levyWait(v.id)>0 || levySpare(v.id)<=0) continue;
+      push(65,`Call up the levy from ${theName(v.name)}`, `${v.name} ${verb(v.id,"is","are")} ready to answer, with ${mpN(levySpare(v.id))} to spare.`);
+      break;
+    }
+    const friend=others.find(o=>!o.conqueredBy&&stanceOf(o.id)==="friend"&&!foes.some(f=>hostile(o.id,f)&&false)
+      &&!(o.lastAidCall!=null&&S.day-o.lastAidCall<AID_COOLDOWN)&&totalMPs(o.id)>0&&!foes.includes(o.id));
+    if(friend) push(60,`Call on ${theName(friend.name)} for aid`, `${friend.name} ${verb(friend.id,"is","are")} friendly to you and can field ${mpN(totalMPs(friend.id))} against ${joinNames(foes.map(the))}.`);
+  }
+  {
+    const near=others.filter(o=>!o.conqueredBy&&!atWarWithPlayer(o.id)&&stanceOf(o.id)==="neutral"&&(S.rel[o.id]||0)>=FRIEND_REL-12)
+      .sort((a,b)=>(S.rel[b.id]||0)-(S.rel[a.id]||0))[0];
+    const purse=GIFT_KEYS.reduce((n,k)=>n+Math.floor(r.res[k]||0),0);
+    if(near && purse>0) push(30,`Send a gift to ${theName(near.name)}`, `One more good turn would make ${verb(near.id,"it","them")} Friendly, and friends do not take up arms against each other.`);
+  }
+  // --- Smelt and arm ---
+  if(c.room>0){
+    const canArm=Math.min(c.room, Math.floor(c.bronze/4));
+    const smelt=Math.min(Math.floor(r.res.tin||0), Math.floor((r.res.copper||0)/5));
+    const pri=c.atWar?75:50;
+    if(canArm>0) push(pri,`Arm ${mpN(canArm)} at ${CITIES[r.city].name}`, `You hold the Bronze, and ${c.room} of your Population bear no arms.`);
+    else {
+      const need=c.room*4-c.bronze, k=Math.min(smelt, need), m=Math.min(c.room, Math.floor((c.bronze+k)/4));
+      if(m>0) push(pri,`Smelt ${k} Bronze, then arm ${mpN(m)}`, `You hold the Tin and Copper, and ${c.room} of your Population bear no arms.`);
+    }
+  }
+  if(c.landed){
+    const hcs=Math.floor(totalHCs(me)), soldiers=armyOf(me).reduce((s,a)=>s+a.militia+a.guards,0);
+    const target=Math.min(r.guardTarget||0, soldiers), riders=Math.max(totalRiders(me), target);
+    const add=Math.min(hcs-riders, soldiers-target);
+    if(add>0) push(c.atWar?55:45,`Train ${add} more guard${add>1?"s":""}`, `${goodsStr("hcs",hcs-riders)} stand idle, for militia cannot drive them. Each guard costs 2 Silver and 4 Grain a year.`);
+  }
+  // --- Dig (and grow) ---
+  if(r.type==="city" && !r.underSiege && r.plots<r.maxPlots){
+    const can=Math.min(r.maxPlots-r.plots-(r._devPending||0), Math.floor(Math.max(0,(r.res.silver||0)-r.plots)/4));
+    if(can>0) push(40,`Dig ${can} new plot${can>1?"s":""}`, `You can pay for ${can>1?"them":"it"} now and still meet next year's upkeep of ${r.plots} Silver.`);
+  }
+  if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop<POP_CAP){
+    const each=r.pop*5, can=Math.min(POP_CAP-r.pop-(r._popPending||0), Math.floor(c.grain/each));
+    if(can>0) push(40,`Add ${can} Population to ${CITIES[r.city].name}`, `You hold the Grain at ${each} each, and every new Population brings 2 plots.`);
+  }
+  // --- Trade: what the merchants' reports say is there to be done (not through siege lines) ---
+  if(!r.underSiege){
+    const traders=others.filter(o=>!atWarWithPlayer(o.id)&&!inCoalitionAgainst(o.id,me)&&(!o.conqueredBy||o.conqueredBy===me));
+    const prof={}; for(const o of traders) prof[o.id]=tradeProfile(o);
+    const needs=[];
+    for(const o of c.templeShort) if(o.k!=="grain") needs.push({k:o.k,why:`your temple still needs ${o.n}`});
+    if(c.room>0 && c.bronze<4 && Math.min(Math.floor(r.res.tin||0),Math.floor((r.res.copper||0)/5))*1+c.bronze<4) needs.push({k:"bronze",why:`${c.room} of your Population bear no arms`});
+    if(r.type==="nomad"&&!r.civilized&&c.grain<50) needs.push({k:"grain",why:`you need ${50-c.grain} more to settle`});
+    const buy=needs.map(n=>({...n,o:traders.find(o=>prof[o.id].give.includes(n.k))})).find(n=>n.o);
+    if(buy) push(35,`Buy ${RES_LABEL[buy.k]} from ${theName(buy.o.name)}`, `${possName(buy.o.name)} merchants will trade it, and ${buy.why}.`);
+    // Surplus you can spare: Grain beyond a year's siege and any temple, metal you cannot pair,
+    // Bronze with no one left to arm, and a nomad's teams beyond its riders.
+    const tin=Math.floor(r.res.tin||0), cop=Math.floor(r.res.copper||0);
+    const siege=r.pop*10+(c.templeShort.some(o=>o.k==="grain")||(c.landed&&!(r.temple||r.templeBuilt))?TEMPLE_COST.grain:0)+(r.type==="nomad"&&!r.civilized?50:0);
+    const spare={grain:c.grain-siege, copper:cop-tin*5, tin:tin-Math.floor(cop/5), bronze:c.room>0?0:c.bronze,
+      hcs:(r.type==="nomad"&&!r.civilized)?Math.floor(totalHCs(me))-totalRiders(me)-1:0};
+    const min={grain:20,copper:10,tin:3,bronze:4,hcs:1};
+    const why={grain:n=>`you have ${n} to spare beyond a year's siege${siege>r.pop*10?" and your other needs":""}`, copper:n=>`you have ${n} more than your Tin can smelt`,
+      tin:n=>`you have ${n} more than your Copper can smelt`, bronze:n=>`you have ${n} and no one left to arm`,
+      hcs:n=>`you have ${goodsStr("hcs",n)} more than your warriors can drive`};
+    let sold=null;
+    for(const k of ["hcs","grain","copper","tin","bronze"]){
+      if(spare[k]<min[k] || (buy&&buy.k===k)) continue;
+      const o=traders.find(o=>prof[o.id].want.includes(k)&&(!buy||o.id!==buy.o.id))||traders.find(o=>prof[o.id].want.includes(k));
+      if(o){ sold={k,o}; break; }
+    }
+    if(sold) push(36,`Sell ${sold.k==="hcs"?"Horse & Chariot Teams":RES_LABEL[sold.k]} to ${theName(sold.o.name)}`, `${TheName(sold.o.name)} ${verb(sold.o.id,"is","are")} looking for ${sold.k==="hcs"?"them":"it"}, and ${why[sold.k](spare[sold.k])}.`);
+  }
+  return moves.sort((a,b)=>b.pri-a.pri).slice(0,5);
+}
+function advisorTips(){
+  const c=advisorCtx(), {r,me,landed,others,atWar,grain}=c, tips=[];
   // --- trouble first ---
   if(r.conqueredBy){
     const m=S.roles[r.conqueredBy];
-    tips.push({t:`Win back your freedom`, x:`You answer to <b>${m.name}</b>. Build up your men at home until they match the garrison, then raise the standard of revolt against them. Breaking free wins back the <b>10 VP</b> you lost.`});
+    tips.push({trouble:true, t:`Win back your freedom`, x:`You answer to <b>${m.name}</b>. Build up your men at home until they match the garrison, then raise the standard of revolt against them. Breaking free wins back the <b>10 VP</b> you lost.`});
   }
   if(r.underSiege){
-    tips.push({t:`Break the siege`, x:`An enemy camps at your gates${r.type==="city"?`, and every year under siege ruins a quarter of your fields`:``}. Sally out, call on a friend, or sue for peace before it costs you more.`});
+    tips.push({trouble:true, t:`Break the siege`, x:`An enemy camps at your gates${r.type==="city"?`, and every year under siege ruins a quarter of your fields`:``}. Sally out, call on a friend, or sue for peace before it costs you more.`});
+  }
+  if(S.coalition && S.coalition.target===me && S.coalition.members.length){
+    const names=joinNames(S.coalition.members.map(id=>theName(S.roles[id].name)));
+    tips.push({trouble:true, t:`Beware the league`, x:`${cap(names)} have made common cause against you and will not trade with you. The league holds only while you stay far ahead or keep conquering.`});
   }
   if(r.type==="city" && !r.underSiege){
     const paying = r.irrigateAuto===false ? Math.min(r.irrigateCount??r.plots, r.plots) : r.plots;
@@ -7225,42 +7460,307 @@ function advisorTips(){
   }
   // --- the big prizes ---
   if(r.type==="nomad" && !r.civilized){
-    const g=Math.floor(r.res.grain||0);
-    tips.push(g>=50
+    tips.push(grain>=50
       ? {t:`Settle, if you're ready`, x:`You hold the <b>50 Grain</b> it costs to go civilized: <b>+6 VP</b> at once, room to grow, and a temple within reach. You give up melting away into the hills.`}
-      : {t:`Trade for Grain`, x:`You hold <b>${g}</b> of the 50 Grain it takes to settle, and you grow none until you do. Your Copper and Tin will buy it.`});
+      : {t:`Save Grain to settle`, x:`You hold <b>${grain}</b> of the 50 Grain it takes to settle, and you grow none until you do. Settling brings <b>+6 VP</b> at once and room to grow.`});
   }
   if(landed && !(r.temple||r.templeBuilt)){
-    const short=shortList(r,TEMPLE_COST);
-    if(!short.length) tips.push({t:`Raise your temple`, x:`You can afford it now: a one-time <b>+25 VP</b> and stronger soldiers. Your masons wait only for your word.`});
+    if(!c.templeShort.length) tips.push({t:`Raise your temple`, x:`You can afford it now: a one-time <b>+25 VP</b> and stronger soldiers. Your masons wait only for your word.`});
     else {
-      const missing=joinNames(short.map(o=>`${o.n} ${RES_LABEL[o.k]}`));
-      const firstK=short.find(o=>o.k!=="grain")||short[0], sup=supplierOf(firstK.k);
+      const missing=joinNames(c.templeShort.map(o=>`${o.n} ${RES_LABEL[o.k]}`));
+      const firstK=c.templeShort.find(o=>o.k!=="grain")||c.templeShort[0], sup=supplierOf(firstK.k);
       tips.push({t:`Save for a temple`, x:`A temple is worth <b>+25 VP</b>. You still need <b>${missing}</b>.${sup?` ${sup.name} has ${RES_LABEL[firstK.k]} to trade.`:``}`});
     }
   }
-  // --- steady growth ---
-  if(r.type==="city" && !r.underSiege && r.plots<r.maxPlots){
-    const can=Math.min(r.maxPlots-r.plots-(r._devPending||0), Math.floor(Math.max(0,(r.res.silver||0)-r.plots)/4));
-    if(can>0) tips.push({t:`Dig new fields`, x:`After this year's upkeep you can afford about <b>${can}</b> new plot${can>1?"s":""} at 4 Silver each, <b>+1 VP</b> apiece and more taxes every year after.`});
+  // --- the longer course ---
+  if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop+(r._popPending||0)<POP_CAP && grain<r.pop*5)
+    tips.push({t:`Gather Grain to grow`, x:`Each new Population costs <b>${r.pop*5} Grain</b> and brings 2 new plots, +2 VP. You hold ${grain}.`});
+  if(c.room>0 && c.bronze<4 && Math.min(Math.floor(r.res.tin||0),Math.floor((r.res.copper||0)/5))+c.bronze<4)
+    tips.push({t:`Find Bronze for your soldiers`, x:`<b>${c.room}</b> of your Population bear no arms, and each MP needs 4 Bronze. You hold ${c.bronze}.`});
+  if(landed && !r.walls && !r._wallsPending && !r.conqueredBy){
+    tips.push({t:`Raise walls`, x:`Without walls, any army that beats yours in the field takes your city on the spot. Walls cost <b>${r.pop*5} Grain</b> and rise by next spring. You hold ${grain}.`});
   }
-  if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop<POP_CAP){
-    const each=r.pop*5, can=Math.min(POP_CAP-r.pop-(r._popPending||0), Math.floor((r.res.grain||0)/each));
-    tips.push(can>0
-      ? {t:`Raise your people`, x:`You can feed <b>${can}</b> more ${can>1?"people":"person"} at ${each} Grain each. Each brings <b>2 new plots</b>, +2 VP.`}
-      : {t:`Gather Grain to grow`, x:`Each new person costs <b>${each} Grain</b> and brings 2 new plots, +2 VP. You hold ${Math.floor(r.res.grain||0)}.`});
+  if(atWar && r.walls && !r.underSiege && r.pop>0){
+    const need=r.pop*10, months=Math.floor(grain/need*12);
+    if(months<12) tips.push({t:`Lay in Grain against a siege`, x:`Behind your walls your Population eats <b>${need} Grain</b> a year. You hold ${grain}, enough for ${months<1?"less than a month":`about ${months} month${months>1?"s":""}`} if you are shut in.`});
+  }
+  for(const o of others){
+    if(o.conqueredBy!==me) continue;
+    const w=restivenessWord(o);
+    if(w!=="quiet"){
+      tips.push({t:`Keep watch on ${o.name}`, x:`${o.name} ${plName(o.name)?"are":"is"} ${w}. A subject can rise only when its men at home match your garrison there, so keep the garrison strong.`});
+      break;
+    }
+  }
+  {
+    const near=(ADJ[r.city]||[]).map(id=>S.roles[id]).find(o=>o&&!isPlayer(o.id)&&!atWarWithPlayer(o.id)&&stanceOf(o.id)==="hostile");
+    if(near) tips.push({t:`Mend matters with ${near.name}`, x:`${near.name} ${plName(near.name)?"bear":"bears"} you ill will and ${plName(near.name)?"sit":"sits"} on your border. A gift may warm them before it comes to war.`});
   }
   if(r.type!=="city"){
     tips.push({t:`Sell what doesn't score`, x:`Your Gold, Silver, and Lapis count in <b>full</b>. Copper, Tin, Bronze, and spare Grain count for nothing until you trade them for those.`});
   } else {
     tips.push({t:`Bank what is left`, x:`Your treasure counts at half, but it still counts. Once your fields and temple are seen to, keep your Gold, Silver, and Lapis.`});
   }
-  return tips.slice(0,2);
+  return tips;
 }
-function advisorHTML(heading){
-  const tips=advisorTips();
-  return `<div class="sect">${heading}</div>`
-    + tips.map(o=>`<div class="sg-choice"><span class="sg-ct">${o.t}</span><div class="sg-cv">${o.x}</div></div>`).join("");
+// New Year's two: real trouble first if there is any, otherwise the most pressing next move,
+// then the most important part of the longer course.
+function advisorShort(){
+  const lt=advisorTips(), nm=nextMoves(), out=[];
+  if(lt[0]&&lt[0].trouble) out.push(lt[0]);
+  if(nm[0]) out.push(nm[0]);
+  for(const t of lt) if(out.length<2 && !out.includes(t)) out.push(t);
+  return out.slice(0,2);
+}
+const tipHTML=o=>`<div class="sg-choice"><span class="sg-ct">${o.t}</span><div class="sg-cv">${o.x}</div></div>`;
+// The short form for New Year, under one heading.
+function advisorHTML(heading){ return `<div class="sect">${heading}</div>`+advisorShort().map(tipHTML).join(""); }
+// The Strategy Guide's Advice view: the next moves, then the longer course in full.
+/* ==================== THE COMING YEAR (Advice view, Paul Dec 22) ====================
+   A forecast of the next New Year for your own realm only, worked out in the same order as
+   processYear(): irrigation is paid first, then new plots and Population arrive, herds breed,
+   income comes in, tribute changes hands, and guards are paid last. It reads nothing from another
+   court's storehouse: tribute from a vassal is estimated from its land, as its city panel shows.
+   Keep it in step with processYear() whenever the yearly rules change. */
+function comingYear(){
+  const r=P(), me=S.playerId, warn=[], spring=[];
+  const keys=["gold","silver","lapis","tin","copper","bronze","grain"];
+  const now={}, inc={}, out={}; for(const k of keys){ now[k]=Math.floor(r.res[k]||0); inc[k]=0; out[k]=0; }
+  let silver=now.silver, grain=now.grain;
+  const besieged=!!r.underSiege;
+  let plots=r.plots, pop=r.pop;
+  if(r.type==="city"){
+    if(besieged){
+      const decay=Math.ceil(plots/4); plots=Math.max(0,plots-decay);
+      warn.push(`While the siege holds, a quarter of your irrigated land (${decay} plot${decay>1?"s":""}) will fall to ruin at New Year${r._devPending?", and the plots you are digging will be lost":""}.`);
+    } else {
+      const bill=irrBill(r), pay=Math.min(bill,silver);
+      out.silver+=pay; silver-=pay;
+      const unm=plots-pay, decay=Math.floor(unm/4);
+      if(pay<bill) warn.push(`You hold ${silver+pay} Silver but your irrigation costs ${bill}, so ${decay>0?`about ${decay} plot${decay>1?"s":""} would fall into disrepair`:"some fields would go untended"}.`);
+      else if(decay>0) warn.push(`You fund ${pay} of ${plots} irrigated plots, so ${decay} would fall into disrepair.`);
+      plots-=decay;
+      if(r._devPending){ plots+=r._devPending; spring.push(`${r._devPending} new plot${r._devPending>1?"s":""} of irrigated land`); }
+    }
+    pop=Math.floor(plots/2);
+  }
+  if(r._popPending){ pop+=r._popPending; plots+=2*r._popPending; spring.push(`${r._popPending} more Population, with ${2*r._popPending} more plots`); }
+  if(r._wallsPending) spring.push("your new walls, finished");
+  // Herds: the same taper as processYear, rounded down to whole teams.
+  const horse=(r.type==="nomad");
+  const cap=!horse?Math.max(3,(pop||3)*HC_PER_POP_SETTLED):r.civilized?Math.max(3*HC_PER_POP,(pop||3)*HC_PER_POP_SETTLED):Math.max(6,(pop||3)*HC_PER_POP);
+  const tot=totalHCs(me)+(r.hcFrac||0), foals=Math.floor((r.hcFrac||0)+Math.max(0,(horse?HC_RATE_NOMAD:HC_RATE_SETTLED)*tot*(1-tot/cap)));
+  if(foals>0) spring.push(`about ${goodsStr("hcs",foals)} from your herds`);
+  // Income
+  const landIncome=(r.type==="city"||r.type==="mking"||(r.type==="nomad"&&r.civilized));
+  const produced={silver:0,grain:0};
+  if(besieged){
+    warn.push("Besieged, you will get no new goods at New Year, and the siege eats your Grain day by day until then.");
+  } else {
+    if(r.prod) for(const k in r.prod) if(k in inc){ inc[k]+=r.prod[k]; }
+    if(landIncome){
+      if(r.cropsBurned) warn.push("Your fields were burned, so they will yield no Grain or Silver this year.");
+      else { inc.silver+=2*plots; inc.grain+=2*plots; }
+    }
+    produced.silver=inc.silver; produced.grain=inc.grain;
+  }
+  silver+=inc.silver; grain+=inc.grain;
+  // Tribute you owe: half of the year's Silver and Grain, and half of your Gold and Lapis.
+  if(r.conqueredBy&&!besieged&&S.roles[r.conqueredBy]&&r.conqueredBy!==me){
+    const held={silver, grain, gold:now.gold, lapis:now.lapis};
+    for(const k of TRIBUTE_PRODUCE_KEYS){ const t=Math.min(Math.floor(produced[k]*TRIBUTE_SHARE),Math.floor(held[k])); out[k]+=t; }
+    for(const k of TRIBUTE_TREASURE_KEYS){ const t=Math.floor(held[k]*TRIBUTE_SHARE); out[k]+=t; }
+    silver-=Math.min(Math.floor(produced.silver*TRIBUTE_SHARE),silver); grain-=Math.min(Math.floor(produced.grain*TRIBUTE_SHARE),grain);
+  }
+  // Tribute from your vassals, judged by their land: half of what their fields and mines yield.
+  const vassals=ROLE_DEFS.map(d=>S.roles[d.id]).filter(v=>v.conqueredBy===me&&!v.underSiege);
+  if(vassals.length){
+    for(const v of vassals){
+      const land=(v.type==="city"||v.type==="mking"||(v.type==="nomad"&&v.civilized))&&!v.cropsBurned?2*v.plots:0;
+      const sv=Math.floor((land+((v.prod&&v.prod.silver)||0))*TRIBUTE_SHARE), gr=Math.floor((land+((v.prod&&v.prod.grain)||0))*TRIBUTE_SHARE);
+      inc.silver+=sv; inc.grain+=gr; silver+=sv; grain+=gr;
+    }
+  }
+  // Guards, paid last: 2 Silver and 4 Grain apiece.
+  const want=(r.type==="nomad"&&!r.civilized)?0:(r.guardTarget||0);
+  if(want>0){
+    const pool=armyOf(me).reduce((n,a)=>n+a.militia+a.guards,0);
+    const keep=Math.max(0,Math.min(want,pool,Math.floor(silver/2),Math.floor(grain/4)));
+    out.silver+=keep*2; out.grain+=keep*4; silver-=keep*2; grain-=keep*4;
+    if(keep<Math.min(want,pool)) warn.push(`Your guards' wages come to ${2*Math.min(want,pool)} Silver and ${4*Math.min(want,pool)} Grain, so only ${keep} of ${Math.min(want,pool)} guard${Math.min(want,pool)>1?"s":""} could be kept and the rest would go back to the militia.`);
+  }
+  const after={}; for(const k of keys) after[k]=Math.max(0,now[k]+inc[k]-out[k]);
+  const fmtIn=n=>n>0?`<span class="up">+${n}</span>`:"–", fmtOut=n=>n>0?`<span class="down">−${n}</span>`:"–";
+  const rows=keys.filter(k=>now[k]||inc[k]||out[k]).map(k=>`<tr>
+      <td class="st-name"><span class="mk-good">${resSymbol(k)}${RES_LABEL[k]}</span></td>
+      <td class="num">${now[k]}</td><td class="num">${fmtIn(inc[k])}</td><td class="num">${fmtOut(out[k])}</td><td class="num"><b>${after[k]}</b></td>
+    </tr>`).join("");
+  let h=`<p>Your scribes reckon what the next New Year will bring if nothing changes before then.${vassals.length?" Tribute from your vassals is judged by their land, and does not count their share of Gold and Lapis.":""}</p>`;
+  h+=rows?`<table class="st-table st-market cy-table"><thead><tr><th class="st-name"></th><th class="num">Now</th><th class="num">Comes In</th><th class="num">Goes Out</th><th class="num">After</th></tr></thead><tbody>${rows}</tbody></table>`
+         :`<p>Your storehouses stand empty, and nothing is due to come in.</p>`;
+  if(spring.length) h+=`<p>In the spring you will also see ${joinNames(spring)}.</p>`;
+  for(const w of warn) h+=`<p class="cy-warn">${w}</p>`;
+  return h;
+}
+function adviceBody(){
+  const first=ROLE_DEFS.every(d=>vpOf(d.id)<=vpOf(S.playerId));
+  const nm=nextMoves();
+  return `<div class="sg-body">
+    <div class="mini-note dlg-lead">Your counselors weigh where ${P().name} stands and set out what they would have you do now, and the longer course beyond it.</div>
+    <div class="sect">Your Next Moves</div>
+    ${nm.length?nm.map(tipHTML).join(""):`<p>Nothing presses this season. Your counselors would have you look to the longer course.</p>`}
+    <div class="sect">The Coming Year</div>
+    ${comingYear()}
+    <div class="sect">${first?"To Keep Your Lead":"To Improve Your Standing"}</div>
+    ${advisorTips().map(tipHTML).join("")}
+  </div>`;
+}
+/* ==================== THE RULES OF THE GAME (Strategy Guide, Rules view) ==================== */
+// Rewritten from the 1998 Students' Guide (Drive doc "Babylon Rules"), keeping its order, its
+// voice and its history, with every number and mechanic matched to how the game plays now
+// (Paul, Dec 22). Paul: the text describes only this game, never the 1998 one; odds in plain
+// words, no casualty chart, no quick summary. Classroom machinery (the teacher, forms, signatures, movement phases, kings
+// trading only through their merchants, betrayal) is gone, and so are rules the game does not
+// have. Where a figure lives in a constant, it is read from there so the book cannot drift.
+// Change a rule in the code and change it here too.
+function rulesBody(){
+  const row=(k,v)=>`<tr><td class="rb-k">${k}</td><td>${v}</td></tr>`;
+  return `<div class="sg-body rb-body">
+  <p class="sg-lead">The heat of the early morning sun is already intense as the market place stirs into activity. Rumors of war are in the air, and you realize this is a good time to sell your Bronze for a handsome profit. Suddenly, the cry goes up that enemy troops have been spotted approaching the city. The gates are slammed shut, and your city is under siege.</p>
+  <p>Welcome to <b>The Waters of Babylon</b>, a historical simulation of the ancient Near East. It is set in the Fertile Crescent around the year 1750 BC, and you play the part of one of the kings, merchant-kings, or nomad peoples who lived then and shaped the course of history. The point is to feel the problems, headaches, and frustrations of ruling in the ancient world. So have fun!</p>
+
+  <div class="sect">Section One: Introduction</div>
+  <div class="rb-h">Roles and Objectives</div>
+  <p>Eleven powers are recreated here. The six great river cities, <b>Babylon, Assur, Larsa, Eshnunna, Mari, and Aleppo</b>, are hydraulic city-states that live by irrigation, and they dominate the civilized world at the start. Two smaller ports on the Mediterranean coast, <b>Ugarit and Byblos</b>, are ruled by merchant-kings who farm without irrigation. Three nomadic peoples, the <b>Kassites, Hurrians, and Hittites</b>, roam the hills to the north. Every power has one ruler who is both king and merchant: you command the army, govern the land, and trade with every other court yourself.</p>
+  <p>Your goal is to gain <b>Victory Points</b> (VP). The surest roads differ by role. A city-state grows by irrigating new land and by conquest, and it is rewarded richly for a temple. A merchant-king or a nomad does best by stockpiling wealth, though either may also grow its land and raise a temple. The smaller powers are weaker at the start, but their roles are more flexible, and they have as good a chance as the great cities of reaching their goals. There is no last year: the game goes on as long as you like, and the scribes reckon who leads at any moment.</p>
+
+  <div class="rb-h">Victory Points</div>
+  <table class="rb-table rb-kv"><tbody>
+    ${row("Stockpiling wealth","1 Gold, 2 Lapis, or 4 Silver = 1 VP. A city-state's storehouse counts at <b>half</b>, so its riches are meant to flow into land and temple.")}
+    ${row("Land","+1 VP for each plot you hold above your starting number, and −1 VP for each plot lost below it. The plots of a city you hold as a vassal count for you in full, as well as for its own ruler.")}
+    ${row("Temple","+25 VP, once, for raising a temple (city-states, merchant-kings, and settled nomads only).")}
+    ${row("Conquest","−10 VP for being conquered, charged once. Rise and throw off your master, and you win the 10 back.")}
+  </tbody></table>
+  <p>Because a city-state's treasure counts at half, its ruler does best to spend riches on land and a temple rather than hoard them, though what is left still counts.</p>
+
+  <div class="rb-h">Resources</div>
+  <table class="rb-table rb-kv"><tbody>
+    ${row("Gold","Earns VP (1 Gold = 1 VP). Decorates temples.")}
+    ${row("Silver","Earns VP (4 Silver = 1 VP). The common money of the age: it pays for irrigation, for guards, and for temples.")}
+    ${row("Lapis","Lapis lazuli, a semi-precious gem. Earns VP (2 Lapis = 1 VP). Decorates temples.")}
+    ${row("Grain","Feeds a city under siege, temple workers, and guards. Also builds walls, settles nomads, and grows the Population of the smaller powers.")}
+    ${row("Tin and Copper","Smelted together into Bronze: 1 Tin and 5 Copper make 1 Bronze.")}
+    ${row("Bronze","Arms your Population as soldiers: 4 Bronze for each MP.")}
+    ${row("Land","Never spent. Each plot yields 2 Silver and 2 Grain a year, and every 2 plots support one Population.")}
+    ${row("Horse &amp; Chariot","A weapon of war, not a good that scores. It doubles the strength of the soldier who drives it and speeds the march.")}
+  </tbody></table>
+  <p>Only Gold, Silver, and Lapis count toward Victory Points. Tin, Copper, Bronze, and Grain are tools, worth nothing in themselves until they are traded or put to use.</p>
+
+  <div class="rb-h">How the Years Pass</div>
+  <p>Each year has four seasons, and the seasons follow one another without waiting for anyone. You may trade, build, muster, march, and make war whenever you like, and what you order takes effect at once unless it says it is ready next spring. The accounts are settled each New Year, in this order: besieged cities count their losses, irrigation is paid for, new fields and new Population arrive, walls are finished, the herds breed, the harvest and the mines bring in the year's income, vassals render tribute, and guards are paid. You can never spend more than you hold.</p>
+
+  <div class="sect">Section Two: Trade and Commerce</div>
+  <p>No power has every resource it needs, so each must find other courts that do and trade for them. Shrewd business sense is a strong advantage. Prices rise and fall across the whole world with how plentiful each good is, and a court that is desperate for something will pay dearly for it.</p>
+  <div class="rb-h">Making a Trade</div>
+  <p>You may propose a trade to any court that is not at war with you. Your merchants report what each court is looking for and what it is willing to trade, but you may offer and ask for anything. A court weighs a deal by the market value of what it gives and gets, and it asks less of a friend than of a stranger. Merchants from other courts also come to your gates each season with offers of their own, which you may accept, counter, or send away. Once a deal is struck, it is binding: caravans set out both ways at once, and each side's goods arrive when its caravan reaches the other city.</p>
+  <div class="rb-h">Trade Routes</div>
+  <p>Caravans travel the roads of the Fertile Crescent, city by city, for travel through the desert was hard and dangerous. If a hostile power lies on the road between two cities, its men may fall on the caravans that pass, so it is vital to keep the powers astride the main roads friendly or neutral, whether by gifts, threats, or friendship.</p>
+  <p>Two short cuts exist. Babylon and Larsa may each send caravans straight across the desert to Byblos, in one stage and beyond the reach of any raider, at a cost of <b>${DESERT_TOLL} Grain</b> for the guides and pack animals, which nobody receives. And Ugarit and Byblos trade with each other by sea, harbour to harbour, where no raider can touch them.</p>
+  <div class="rb-h">Raiding Trade Caravans</div>
+  <p>A ruler may raid a caravan when the trade is not its own and the caravan passes through a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. The other courts raid by the same odds, and they raid only powers they are at war with or deeply hostile to.</p>
+  <div class="rb-h">Trading While Under Siege</div>
+  <p>A besieged city may still trade, but its caravans must run the siege lines on the way out or in. The besiegers take most of them; only about one in five slips through in the dark. Through-traffic at a besieged city falls to the besiegers too, not to the ruler shut up behind the walls. Byblos and Ugarit may still trade freely with each other by sea, even under siege.</p>
+
+  <div class="sect">Section Three: Irrigation, Land, and Population</div>
+  <p>The ultimate basis for civilization in Mesopotamia was agriculture which, because of the hot dry climate, depended on irrigation, the process that brought water to the crops. The wealth, power, and prosperity of the six river cities depend on it. Each may hold up to <b>30 plots</b>, and each begins with <b>12</b> irrigated. Three rules matter most:</p>
+  <ul class="rb-list">
+    <li>Each irrigated plot yields <b>2 Silver and 2 Grain</b> in taxes every year.</li>
+    <li>Every <b>2 plots</b> support one Population, so a city's Population is always half its plots.</li>
+    <li>Each Population may bear arms as one soldier, called a <b>Military Point</b> or MP.</li>
+  </ul>
+  <p>So at the start each river city has 12 plots and 6 Population, yields 24 Silver and 24 Grain a year, and can field up to 6 MPs.</p>
+  <div class="rb-h">Maintaining Irrigated Plots</div>
+  <p>Irrigated plots must be maintained every year at <b>1 Silver per plot</b>. The bill is paid at the New Year, before the harvest comes in, out of the Silver you hold then. For every 4 plots left unpaid, one falls into disrepair and is lost. Maintenance is a standing order: once set, it is paid each year until you change it.</p>
+  <div class="rb-h">Developing New Irrigated Plots</div>
+  <p>A city-state may dig new fields at <b>4 Silver per plot</b>, paid at once; the new plots bloom next spring. Though not cheap, it pays in the long run: more taxes every year, more Population, and a larger army if you can find the Bronze. You may not dig beyond your 30 plots, and no one digs with an army at the gates. Remember that every new Population is also another mouth to feed in a siege.</p>
+  <p>A city that ends the year under siege can maintain nothing: a quarter of its plots, rounded up, fall to ruin, and any fields still being dug are lost. It is obviously not in a ruler's interest to end the year under siege!</p>
+  <div class="rb-h">Land Without Irrigation</div>
+  <p>Ugarit and Byblos begin with <b>8 plots</b> and settled nomads with <b>6</b>. They farm without irrigation, so their land needs no upkeep and never falls to ruin, and each plot yields the same 2 Silver and 2 Grain. They cannot dig fields. Their land grows with their Population instead, as Section Five explains.</p>
+
+  <div class="sect">Section Four: Warfare and the Military</div>
+  <p>Wars are fought with armies counted in Military Points. Each Population may bear arms as one MP. There are three kinds of soldier, reflecting the different levels of training and discipline that armies have had throughout history, and the difference is called <b>morale</b>:</p>
+  <table class="rb-table rb-kv"><tbody>
+    ${row("Peasant Militia","Poorly trained and unreliable. Morale 2.")}
+    ${row("Nomad Warriors","Naturally tough and warlike. Morale 3.")}
+    ${row("Guards","Highly trained professional soldiers. Morale 4.")}
+  </tbody></table>
+  <p>A temple pleases the gods and gives every one of your soldiers <b>+1 morale</b>, and soldiers defending their own city gain <b>+1 morale</b> more.</p>
+  <div class="rb-h">Mustering New MPs</div>
+  <p>You may have only as many MPs as you have Population, no more. You may arm new MPs at <b>4 Bronze each</b>, at any time, and they stand ready at once in your home city. Every new soldier of a settled power is peasant militia.</p>
+  <div class="rb-h">Training Guards</div>
+  <p>Any settled ruler may raise militia to guards, doubling their morale, by paying <b>2 Silver and 4 Grain</b> for each guard every year. Guards are a standing order, trained from your militia and paid each New Year after the harvest comes in. Whatever cannot be paid for goes back to the fields as militia, so a ruler who wants to keep a corps of guards must pay for every one of them year after year. This can get to be very expensive! Nomads who have not settled keep their warriors at morale 3.</p>
+  <div class="rb-h">Marching</div>
+  <p>Armies march along the roads, city by city, and take time on the road: a long road takes longer than a short one. An army in which every soldier drives a chariot marches nearly twice as fast. You may split an army, send it anywhere along the roads, and bring it home again.</p>
+  <div class="rb-h">Pitched Battles</div>
+  <p>When hostile armies meet, they fight. Each side's strength is its <b>combat factor</b>:</p>
+  <p class="rb-formula">Combat Factor = (Total MPs + Total Morale) ÷ 3, rounded to the nearest whole number</p>
+  <p>Four guards, for example, have a combat factor of (4 + 16) ÷ 3 = 7. An army of 2 militia and 2 guards has (4 + 4 + 8) ÷ 3 = 5. Every soldier who drives a chariot counts <b>double</b>.</p>
+  <p>Both sides strike at the same time, and each side's combat factor decides how hard it strikes. Chance plays its part: the higher the combat factor, the more enemy MPs a side is likely to destroy, but a small army may strike well and a large one poorly. An army with a combat factor of 1 or 2 kills one MP at most, and usually none; one with a factor of 5 destroys up to 2 MPs; one with a factor of 10 destroys between 2 and 4. Every further 10 points of combat factor strike again with the same force, so great hosts inflict great losses. Militia fall first, then nomad warriors, then guards.</p>
+  <div class="rb-h">Victory and Routs</div>
+  <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw: an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
+  <div class="rb-h">Retreating Before a Battle</div>
+  <p>An army away from home that finds itself facing worse than two to one odds will not throw itself away: it turns for home without a battle, losing 1 MP covering the withdrawal. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
+
+  <div class="rb-h">Sieges</div>
+  <p>Since it was next to impossible to take a city by assault at this date, the only way to take a walled city was to starve it out, and a city with plenty of food could hold out for a long time. A city whose army has been beaten at home, or that will not face a larger one, shuts its gates and is besieged. Only a city with walls can be besieged; an open city falls to the first army that beats it in the field or finds it undefended.</p>
+  <p>A besieged city eats <b>10 Grain for every Population</b> each year the siege lasts, a little each day, and when its Grain runs out it surrenders. If the siege still holds at the New Year, its harvest and its mines bring in nothing that year. It may not dig new fields, and its caravans must run the siege lines. Guards may still be trained. The besiegers must keep at least one MP before the walls, and the siege ends the moment they all march away or are destroyed. The besieged may sally out against the siege lines at any time, and their soldiers fight with the home-ground bonus; a friend may come to break the siege, and the city may sue for peace.</p>
+  <div class="rb-h">Burning the Fields</div>
+  <p>An army besieging a city may burn the fields around it. The city then gets no Silver or Grain from its land at the next New Year, even if the siege is lifted before then. Burning does not touch what a city's mines produce. Because a vassal's tribute is a share of its harvest, burning a vassal's fields robs its overlord too.</p>
+  <div class="rb-h">Capturing and Sacking Cities</div>
+  <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. The victor may also tear down the city walls: the city can then never shut out an army again, which makes it easy to take but also hard to hold.</p>
+  <div class="rb-h">Ruling Subject Cities</div>
+  <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal renders its overlord <b>half the Silver and Grain its land yielded</b> and <b>half the Gold and Lapis in its storehouse</b>. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
+  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner while always leaving the vassal one man at home. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free, its walls stand again, and it is at war with its old master. If you are held as a vassal, you may rise whenever you choose, and raise your walls in the same hour if you can pay for them.</p>
+
+  <div class="rb-h">Warfare with Nomads</div>
+  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army. But an army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army turns for home. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
+  <div class="rb-h">The Horse and Chariot</div>
+  <p>About this time in history the nomads to the north of the Fertile Crescent arrived with the horse and chariot. Each nomad people begins with <b>3 teams</b>. Each team carries one soldier, and only <b>guards and nomad warriors</b> can drive one: peasant militia never learned, so teams held by militia stand idle. A soldier driving a chariot gains two special abilities:</p>
+  <ul class="rb-list">
+    <li><b>Double strength.</b> That soldier counts double in the combat factor.</li>
+    <li><b>Double speed.</b> An army whose every soldier drives a chariot marches nearly twice as fast.</li>
+  </ul>
+  <p>Herds breed. On open pasture a nomad's herd grows by about half again each year, slowing as it fills its range of about 3 teams per Population. Settled powers are not horse-breeders: their teams grow by about a quarter a year, up to about 1 team per Population. A people that settles keeps its breeding but gives up the open steppe.</p>
+  <p>Teams are won and lost in battle. Half of the teams whose drivers fall are destroyed, and the rest go to the side that holds the field; in a draw they are lost with their crews. Teams left with nobody to drive them are taken in by whoever holds the ground. Teams may be traded like any good. Anyone trading them should be extremely careful, since they are trading powerful weapons to potential enemies. As Karl Marx put it: <i>"When we come to hang the Capitalists, they will sell us the rope."</i></p>
+
+  <div class="sect">Section Five: Building and Growing</div>
+  <div class="rb-h">Settling the Nomads</div>
+  <p>A nomad people may settle at any time by spending <b>50 Grain</b> to signify learning the skill of agriculture. Settling takes effect at once and cannot be undone.</p>
+  <p><b>Disadvantages:</b> settled nomads can no longer run off into the hills when invaded, their warriors become peasant militia at morale 2 (and militia cannot drive chariots until they are trained as guards), and their new city has no walls.</p>
+  <p><b>Advantages:</b> they receive <b>6 plots</b> of land, which yield taxes at the normal rate and count for VP, since a settled people starts its land count at zero. They may build walls, raise a temple, and above all grow their Population, and with it their army. A nomad people that never settles is stuck at a Population of 3 forever, and if it does not sell its chariots it will soon have many more teams than warriors to drive them.</p>
+  <div class="rb-h">Growing the Population of Non-Irrigating Powers</div>
+  <p>Ugarit, Byblos, and settled nomads grow by feeding a larger Population. Each new Population costs <b>5 Grain for every Population you already have</b> and brings <b>2 new plots</b>, ready next spring. You may add several in one year, each priced at your present size. For example, Byblos with a Population of 4 pays 20 Grain for each new Population; next year, at 5, each costs 25. No power may grow past a Population of <b>${POP_CAP}</b>.</p>
+  <div class="rb-h">Building Walls</div>
+  <p>A city without walls cannot be besieged, so it falls to the first army that beats it. Walls cost <b>5 Grain for every Population</b>, once, and stand by next spring. Settled nomads and cities whose walls were torn down by a conqueror may build them; a vassal may not.</p>
+  <div class="rb-h">Temples</div>
+  <p>Any ruler except a nomad who has not settled may build a temple. It costs <b>${templeCostStr()}</b>, and Gold cannot stand in for Silver. It brings <b>+25 VP</b> and gives each of your soldiers <b>+1 morale</b> at once. A ruler desperately short of riches may sack their own temple for <b>12 Gold and 12 Lapis</b>; the Silver and Grain are not recovered, and the soldiers lose their morale bonus. A temple may be raised again at the full price, but its +25 VP is counted only once.</p>
+  <div class="rb-h">Smelting Bronze</div>
+  <p>Tin and Copper are useful only for making Bronze. <b>1 Tin and 5 Copper</b> smelt into <b>1 Bronze</b>, at once.</p>
+
+  <div class="sect">Section Six: Diplomacy</div>
+  <p>Every court has its own mind, and remembers how you have treated it.</p>
+  <div class="rb-h">Gifts and Friendship</div>
+  <p>A gift of Gold, Silver, or Lapis warms a court's regard for you. A gift means more to a court that barely knows you than to one already fond of you. A court that regards you warmly enough may accept your friendship; if it refuses, you must wait <b>24 months</b> before asking again. Friendly powers will not take up arms against each other and may march to each other's aid. Regard fades slowly over the years unless it is kept up.</p>
+  <div class="rb-h">Tribute</div>
+  <p>You may demand tribute from any court at peace with you. Strength is the whole of the argument, and a smaller demand is easier to swallow. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. Other courts may make the same demand of you, and refusing them means war.</p>
+  <div class="rb-h">War and Peace</div>
+  <p>Declaring war makes a sworn enemy, and the enemy's friends may take up arms beside it. A war on a vassal is a war on its master. To end a war you may sue for peace, and you may send a purse of treasure with your envoys, paid only if they accept. A court far stronger than you may refuse.</p>
+  <div class="rb-h">Calling for Aid</div>
+  <p>At war, you may call on each friend for aid once every <b>12 months</b>. A friend who answers enters the war against your enemy, marching to break a siege if it is strong enough, or carrying the war to the enemy's own country.</p>
+  <div class="rb-h">The League</div>
+  <p>Pull too far ahead, or conquer too often, and your neighbors may put their quarrels aside and form a league against you. Its members will not trade with you, and when one goes to war with you the others are likely to follow. The league holds only while you stay far ahead or keep conquering.</p>
+
+  </div>`;
 }
 // Your score by source, drawn like the guide's "How the Score Is Counted" rows.
 function scoreRowsHTML(){
@@ -7280,8 +7780,126 @@ function scoreRowsHTML(){
 
 // Possessive that reads correctly for the plural peoples (Hittites' rather than Hittites's).
 function possName(n){ return /s$/i.test(n) ? `${n}'` : `${n}'s`; }
-function showStandings(){
-  if(!HAS_DOM)return;
+// How one power stands toward another, for the Alliances grid (Paul, Dec 22). Strongest first:
+// a direct lord/vassal tie, a siege under way, war, then friendship or ill will. Neutral = null.
+function allianceCell(a,b){
+  const ra=S.roles[a], rb=S.roles[b];
+  if(ra.conqueredBy===b) return {t:"Vassal", c:"vas", why:`${TheName(ra.name)} ${plName(ra.name)?"are":"is"} a vassal of ${theName(rb.name)}`};
+  if(rb.conqueredBy===a) return {t:"Lord", c:"vas", why:`${TheName(ra.name)} ${plName(ra.name)?"hold":"holds"} ${theName(rb.name)} as a vassal`};
+  if(S.armies.some(x=>x.owner===a&&x.besieging===b&&!x.moving)) return {t:"Besieging", c:"war", why:`${TheName(ra.name)} ${plName(ra.name)?"are":"is"} besieging ${theName(rb.name)}`};
+  if(S.armies.some(x=>x.owner===b&&x.besieging===a&&!x.moving)) return {t:"Besieged", c:"war", why:`${TheName(ra.name)} ${plName(ra.name)?"are":"is"} besieged by ${theName(rb.name)}`};
+  if(hostile(a,b)) return {t:"At War", c:"war", why:`${TheName(ra.name)} and ${theName(rb.name)} are at war`};
+  // A league against a runaway power (Paul, Dec 22): its members banded against their target.
+  const lg=S.coalition;
+  if(lg && lg.members && ((lg.target===b&&lg.members.includes(a))||(lg.target===a&&lg.members.includes(b)))){
+    const m=lg.target===b?ra:rb, t=lg.target===b?rb:ra;
+    return {t:"League", c:"war", why:`${TheName(m.name)} ${plName(m.name)?"have":"has"} joined the league against ${theName(t.name)}`};
+  }
+  const ea=warSide(a), eb=warSide(b);
+  if(ea===eb) return null;                       // fellow subjects of one master
+  const rel=relOf(ea,eb), friendAt=(isPlayer(ea)||isPlayer(eb))?FRIEND_REL:AI_FRIEND;
+  if(rel>=friendAt) return {t:"Friendly", c:"friend", why:`${TheName(ra.name)} and ${theName(rb.name)} are friendly`};
+  if(rel<HOSTILE_REL) return {t:"Hostile", c:"hostile", why:`${TheName(ra.name)} and ${theName(rb.name)} are hostile`};
+  return null;
+}
+function alliancesBody(){
+  // A staircase like an old mileage chart (Paul, Dec 22): every power named down the left and
+  // along the bottom, each pair once in the lower left, a shaded step where a power meets itself.
+  // Powers stand in the title page's order, you included (Paul, Dec 22). Every square reads from
+  // the power named on the left toward the power named below.
+  const ids=ROLE_DEFS.map(d=>d.id);
+  const n=ids.length, nm=id=>S.roles[id].name;
+  let rows="";
+  for(let r=0;r<n;r++){
+    const a=ids[r];
+    let tr=`<th class="al-row${isPlayer(a)?" me":""}">${nm(a)}</th>`;
+    for(let c=0;c<n;c++){
+      const b=ids[c];
+      if(c<r){ const cell=allianceCell(a,b);
+        tr+=`<td class="al-sq${isPlayer(a)||isPlayer(b)?" me":""}">${cell?`<span class="al-chip ${cell.c}" title="${cell.why}.">${cell.t}</span>`:""}</td>`; }
+      else if(c===r) tr+=`<td class="al-sq al-self"></td>`;
+      else tr+=`<td class="al-none"></td>`;
+    }
+    rows+=`<tr>${tr}</tr>`;
+  }
+  const foot=`<tr><th></th>${ids.map(b=>`<th class="al-foot${isPlayer(b)?" me":""}">${nm(b)}${isPlayer(b)?'<br><span class="you-tag">YOU</span>':""}</th>`).join("")}</tr>`;
+  return `<div class="sg-body">
+    <div class="mini-note dlg-lead">Envoys report on how each court regards each other, with each envoy speaking for the power named first. Friendly powers will not take up arms against each other and may march to each other's aid. Hostile powers hold a grudge, and war may follow. At War means they are fighting now, and Besieging or Besieged means a siege is under way. League marks courts that have banded together against a rival grown too strong. Lord and Vassal mark a city held by another, which fights its master's wars.</div>
+    <div class="al-wrap"><table class="al-table"><tbody>${rows}${foot}</tbody></table></div>
+  </div>`;
+}
+// Strength (Paul, Dec 22): what every city panel shows, gathered in one table. Nothing here
+// comes from a storehouse, so it tells you only what you could learn by visiting each court.
+function strengthBody(){
+  const ids=ROLE_DEFS.map(d=>d.id);
+  const rows=ids.map(id=>{
+    const r=S.roles[id], me=isPlayer(id);
+    const land=(r.type!=="nomad"||r.civilized)?`${r.plots} <small>/ ${r.maxPlots}</small>`:`<span class="st-word">Nomadic</span>`;
+    const temple=r.temple?"Standing":(r.templeBuilt?"Sacked":"None");
+    const walls=r.walls?"Standing":"None";
+    const mp=totalMPs(id), hc=Math.floor(totalHCs(id));
+    const vas=ids.filter(v=>S.roles[v].conqueredBy===id).map(v=>S.roles[v].name);
+    // Kind, temperament and fortunes, as the city panel and Intelligence Dossier give them (Paul, Dec 22).
+    const kind={city:"City-State",mking:"Merchant",nomad:r.civilized?"Settled":"Nomads"}[r.type];   // short forms keep each row on one line (Paul, Dec 22)
+    const temper=me?"–":titleCase(dispositionWord(id)), fortune=({"rising swiftly":"Soaring","in steep decline":"Falling Fast","holding steady":"Steady"})[momentumWord(id)]||titleCase(momentumWord(id));
+    const held=r.conqueredBy?`<span class="st-tag mine">Vassal of ${S.roles[r.conqueredBy].name}</span>`:"";
+    return `<tr class="${me?'me':''}">
+      <td class="st-name">${r.name}${me?' <span class="you-tag">YOU</span>':""}${held?" "+held:""}</td>
+      <td class="st-word st-wrap">${kind}</td>
+      <td class="st-word st-wrap">${temper}</td>
+      <td class="st-word st-wrap">${fortune}</td>
+      <td class="num">${land}</td>
+      <td class="num">${r.pop}</td>
+      <td class="num st-word">${walls}</td>
+      <td class="num st-word">${temple}</td>
+      <td class="num">${mp}</td>
+      <td class="num">${hc||"–"}</td>
+      <td class="st-word st-vas">${vas.length?vas.join(", "):"–"}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="sg-body">
+    <div class="mini-note dlg-lead">Spies report what kind of power each court is, the temper of its ruler, and whether its fortunes rise or fall, along with its fields, its Population, its walls and temple, the warriors it can put in the field, and the cities it holds.</div>
+    <table class="st-table st-strength"><thead><tr>
+      <th class="st-name"></th><th>Kind</th><th>Temperament</th><th>Fortunes</th><th class="num">Land</th><th class="num">Population</th><th class="num">Walls</th><th class="num">Temple</th>
+      <th class="num">MPs</th><th class="num">Horse &amp; Chariot</th><th class="st-vas">Vassals</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+// Market (Paul, Dec 22): one row per good, telling which way its price is moving since the year
+// began, how plentiful it is, and which courts seek it or will part with it (their merchant
+// reports, as in the city panels). No prices and no storehouses.
+function priceInSilver(k){ return k==="silver"?1:marketValue(k)/marketValue("silver"); }
+function marketBody(){
+  const goods=["gold","silver","lapis","tin","copper","bronze","grain","hcs"];
+  const label=k=>k==="hcs"?"Horse &amp; Chariot":RES_LABEL[k];
+  const traders=ROLE_DEFS.map(d=>d.id).filter(id=>!isPlayer(id)&&!atWarWithPlayer(id));
+  const prof={}; for(const id of traders) prof[id]=tradeProfile(S.roles[id]);
+  const names=(k,side)=>{ const l=traders.filter(id=>prof[id][side].includes(k)).map(id=>S.roles[id].name); return l.length?l.join(", "):"–"; };
+  const rows=goods.map(k=>{
+    const now=priceInSilver(k), usual=BASE_VALUE[k];
+    let trend="Steady", tc="";
+    if(k!=="silver"&&S._mktSnap&&S._mktSnap[k]){ const d=now/S._mktSnap[k];
+      if(d>=1.05){trend="Rising";tc="war";} else if(d<=0.95){trend="Falling";tc="friend";} }
+    // Supply is judged against the usual price in Silver, so a good never reads "Normal" at twice it.
+    const ratio=now/usual, sup=k==="silver"?["Normal",""]:ratio>=1.35?["Scarce","war"]:ratio<=0.7?["Plentiful","friend"]:["Normal",""];
+    const tag=(t,c)=>`<span class="st-word${c?" mk-"+c:""}">${t}</span>`;   // plain words, coloured when unusual (Paul, Dec 22)
+    return `<tr>
+      <td class="st-name"><span class="mk-good">${resSymbol(k)}${label(k)}</span></td>
+      <td class="num">${tag(trend,tc)}</td>
+      <td class="num">${tag(sup[0],sup[1])}</td>
+      <td class="st-word">${names(k,"want")}</td>
+      <td class="st-word">${names(k,"give")}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="sg-body">
+    <div class="mini-note dlg-lead">Merchants report which way each good's price has moved since the year began, how plentiful it is across the world, and which courts are looking for it or willing to trade it. Courts at war with you send no caravans and are left out.</div>
+    <table class="st-table st-market"><thead><tr>
+      <th class="st-name"></th><th class="num">Prices</th><th class="num">Supply</th>
+      <th><span class="ts-tag want">Looking For</span></th><th><span class="ts-tag give">Willing to Trade</span></th>
+    </tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+function standingsBody(){
   // Scores only: everything about who a power IS lives in its city panel on the map.
   const rows=ROLE_DEFS.map(d=>({id:d.id, name:S.roles[d.id].name, vp:vpOf(d.id), bk:vpBreakdown(d.id)}))
     .sort((a,b)=>b.vp-a.vp);
@@ -7291,7 +7909,6 @@ function showStandings(){
     const order=ROLE_DEFS.map(d=>d.id).sort((a,b)=>(S._vpSnap[b]??0)-(S._vpSnap[a]??0));
     prevRank={}; order.forEach((id,i)=>prevRank[id]=i+1);
   }
-  const myRank=rows.findIndex(x=>x.id===S.playerId)+1;
   // How each other power stands toward you; ordinary peace gets no tag.
   const stanceTag=id=>{
     const r=S.roles[id];
@@ -7308,6 +7925,7 @@ function showStandings(){
   };
   const body=`
     <div class="sg-body">
+    <div class="mini-note dlg-lead">Scribes reckon each court's Victory Points from its wealth, its land, and its temple.</div>
     <table class="st-table">
       <thead><tr>
         <th class="st-rank"></th><th class="st-name"></th>
@@ -7331,19 +7949,57 @@ function showStandings(){
       }).join("")}
       </tbody>
     </table>
-    ${advisorHTML(myRank===1?"To Keep Your Lead":"To Improve Your Standing")}
-    <div class="sect">How the Score Is Counted</div>
-    <div class="st-count">
-      <div class="sg-choice"><span class="sg-ct">${SG_ICO.coin}Wealth</span><div class="sg-cv">1 Gold, 4 Silver, or 2 Lapis = 1 VP. A city-state's wealth counts at half. Other goods count for nothing.</div></div>
-      <div class="sg-choice"><span class="sg-ct">${SG_ICO.land}Land</span><div class="sg-cv">+1 for each plot above your starting land, plus every plot of your vassals. −1 for each plot below your start.</div></div>
-      <div class="sg-choice"><span class="sg-ct">${SG_ICO.temple}Temple</span><div class="sg-cv">+25, once.</div></div>
-      <div class="sg-choice"><span class="sg-ct">${SG_ICO.loss}Penalty</span><div class="sg-cv">−10 for losing your independence, won back if you rise and break free.</div></div>
-    </div>
     </div>`;
-  showModal("Standings of the Powers", false, body, [{label:"Close",cls:"gold",fn:closeModal}]);
-  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("standings-panel"); }
+  return body;
+}
+/* Dialogs with views, chosen by a switch in the footer beside Close (Paul, Dec 22): the Standings
+   and the Strategy Guide share this one mechanism. Add a view by adding an entry to the dialog's
+   list (STANDINGS_VIEWS, GUIDE_VIEWS): the switch builds itself from it. Each dialog remembers the
+   view it was last left on. */
+const STANDINGS_VIEWS=[
+  {id:"standings", label:"Standings", title:"Standings of the Powers", body:()=>standingsBody()},
+  {id:"strength", label:"Strength", title:"Strength of the Powers", body:()=>strengthBody()},
+  {id:"relations", label:"Relations", title:"Relations Among the Powers", body:()=>alliancesBody()},
+  {id:"market", label:"Market", title:"The Market of Mesopotamia", body:()=>marketBody()},
+];
+const VIEW_DIALOGS={
+  standings:{views:()=>STANDINGS_VIEWS, cur:"standings", cls:"standings-panel"},
+  guide:{views:()=>GUIDE_VIEWS, cur:"guide", cls:"reading-panel", portrait:()=>S.playerId},
+};
+function dialogView(key){ const d=VIEW_DIALOGS[key], vs=d.views(); return vs.find(v=>v.id===d.cur)||vs[0]; }
+function viewTitle(v){ return typeof v.title==="function" ? v.title() : v.title; }
+function viewSwitch(key){
+  const d=VIEW_DIALOGS[key], cur=dialogView(key).id;
+  const sw=document.createElement("div"); sw.className="view-switch";
+  for(const v of d.views()){
+    const b=document.createElement("button"); b.type="button"; b.textContent=v.label;
+    if(v.id===cur) b.className="on";
+    b.onclick=()=>switchView(key,v.id);
+    sw.appendChild(b);
+  }
+  return sw;
+}
+function switchView(key,id){
+  if(!modalOpen()) return;
+  VIEW_DIALOGS[key].cur=id; const v=dialogView(key);
+  $("modalHead").textContent=plTitle(viewTitle(v));
+  $("modalBody").innerHTML=v.body(); plGrammarDOM($("modalBody")); $("modalBody").scrollTop=0;
+  const old=$("modalFoot").querySelector(".view-switch"); if(old) old.replaceWith(viewSwitch(key));
+}
+function openViewDialog(key){
+  if(!HAS_DOM)return;
+  const d=VIEW_DIALOGS[key], v=dialogView(key);
+  showModal(viewTitle(v), false, v.body(), [{label:"Close",cls:"gold",fn:closeModal}]);
+  $("modalFoot").insertBefore(viewSwitch(key), $("modalFoot").firstChild);
+  if(d.portrait) setModalPortrait(d.portrait());
+  { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add(d.cls); }
   $("modal-veil").classList.add("centered");
 }
+// The Standings' own names, kept so older notes and calls still find them.
+function standingsView(){ return dialogView("standings"); }
+function standingsSwitch(){ return viewSwitch("standings"); }
+function switchStandingsView(id){ switchView("standings",id); }
+function showStandings(){ openViewDialog("standings"); }
 
 /* ==================== BOOT ==================== */
 /* ==================== MAP ZOOM: View Entire Map | Zoom to Fit, a zoom slider, and pinch ==================== */
