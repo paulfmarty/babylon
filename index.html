@@ -4618,8 +4618,15 @@ function warsList(id){
 // set against the average gain of all the courts and scaled by how widely the gains spread. Early
 // on every court's wealth grows, so an absolute measure called nearly everyone Rising even while
 // they dropped places. Used by Standings' Fortunes column and the Intelligence Dossier only.
+// The year that Fortunes and the rank arrows measure. For the first season after a New Year they
+// look back to the PREVIOUS New Year, so the New Year report, the heralds, the Standings and the
+// Dossier all judge the year just ended and agree (Paul, Dec 23); after that, since this New Year.
+function fortuneSnap(){
+  if(S._vpSnapPrev && (S.day % DAYS_PER_YEAR) < DAYS_PER_SEASON) return S._vpSnapPrev;
+  return S._vpSnap;
+}
 function momentumWord(id){
-  const snap=S._vpSnap; if(!snap||snap[id]===undefined) return "holding steady";
+  const snap=fortuneSnap(); if(!snap||snap[id]===undefined) return "holding steady";
   const ids=ROLE_DEFS.map(d=>d.id).filter(x=>snap[x]!==undefined);
   const gain=x=>vpOf(x)-snap[x];
   const gains=ids.map(gain), n=gains.length||1;
@@ -4814,10 +4821,12 @@ function heraldBriefing(opening){
   let lead=isPlayer(leader)
     ? `The heralds name <b>${theName(P().name)}</b>, your own realm, foremost among the powers`
     : `The heralds ${log.length?"now ":""}name <b>${N(leader)}</b> the foremost power of the age`;
-  if(!opening && S._vpSnap){
-    const gains=ROLE_DEFS.filter(d=>!isPlayer(d.id)&&d.id!==leader).map(d=>({id:d.id,g:vpOf(d.id)-(S._vpSnap[d.id]??vpOf(d.id))}));
+  const fSnap=fortuneSnap();
+  if(!opening && fSnap){
+    const gains=ROLE_DEFS.filter(d=>!isPlayer(d.id)&&d.id!==leader).map(d=>({id:d.id,g:vpOf(d.id)-(fSnap[d.id]??vpOf(d.id))}));
     gains.sort((x,y)=>y.g-x.g);
-    if(gains[0]&&gains[0].g>0.5) lead+=`, while ${poss(gains[0].id)} star is rising`;
+    // Only a court whose Fortunes read Rising or Soaring, so the heralds match the Standings.
+    if(gains[0]&&gains[0].g>0.5&&/^rising/.test(momentumWord(gains[0].id))) lead+=`, while ${poss(gains[0].id)} star is rising`;
   }
   const now=[lead+"."];
   const newWar=new Set(wars.concat(oWars).map(key));
@@ -5431,7 +5440,9 @@ function showYearReview(prev, now, opening){
       ? `The year is <b>${yr} BC</b>, and you return to ${P().name}. Here is the state of your realm.`
       : `The year is <b>${yr} BC</b>. You ${playerAscension()} as the rivers begin another cycle — here is the state of your realm.`;
   } else {
-    const mood = dvp>0 ? "Your fortunes are rising." : dvp<0 ? "Your standing has slipped this year." : "Your position holds steady.";
+    // The same word as the Fortunes column in Standings (Paul, Dec 23: every place must agree).
+    const mood = ({"rising swiftly":"Your fortunes are soaring.","rising":"Your fortunes are rising.","holding steady":"Your fortunes hold steady.",
+                   "slipping":"Your fortunes are slipping.","in steep decline":"Your fortunes are falling fast."})[momentumWord(S.playerId)]||"";
     intro = `Spring returns to ${P().name}, and a new year begins. ${mood}`;
   }
   const body = `
@@ -5658,6 +5669,7 @@ function advanceDays(days){
     if(newYearIdx>prevYearIdx){
       S.year=newYearIdx;
       logEvent(`The year is ${START_YEAR - S.year} BC — a new year dawns over the land between the rivers.`);
+      S._vpSnapPrev=S._vpSnap||null;   // the New Year before, so Fortunes can judge the year just ended (fortuneSnap)
       S._vpSnap={}; for(const d of ROLE_DEFS) S._vpSnap[d.id]=vpOf(d.id);  // last year's standing, for momentum
       S._mktSnap={}; for(const k in BASE_VALUE) S._mktSnap[k]=priceInSilver(k);  // for Rising/Falling in the Market view
       S._deferDecisions=true;          // hold back trade/diplomacy/battle prompts…
@@ -8214,7 +8226,7 @@ function rulesBody(){
 
   <div class="sect">Section One: Introduction</div>
   <div class="rb-h">Roles and Objectives</div>
-  <p>Eleven powers are recreated here. The six great river cities, <b>Babylon, Assur, Larsa, Eshnunna, Mari, and Aleppo</b>, are hydraulic city-states that live by irrigation, and they dominate the civilized world at the start. Two smaller ports on the Mediterranean coast, <b>Ugarit and Byblos</b>, are ruled by merchant-kings who farm without irrigation. Three nomadic peoples, the <b>Kassites, Hurrians, and Hittites</b>, roam the hills to the north. Every power has one ruler who is both king and merchant: you command the army, govern the land, and trade with every other court yourself.</p>
+  <p>Eleven powers are recreated here. The six great river cities, <b>Babylon, Assur, Larsa, Eshnunna, Mari, and Aleppo</b>, are hydraulic city-states that live by irrigation, and they dominate the civilized world at the start. Two smaller ports on the Mediterranean coast, <b>Ugarit and Byblos</b>, are ruled by merchant-kings who farm without irrigation. Three nomadic peoples, the <b>Kassites, Hurrians, and Hittites</b>, roam the hills to the north. Every power has one ruler: you command the army, govern the land, and trade with every other court yourself.</p>
   <p>Your goal is to gain <b>Victory Points</b> (VP). The surest roads differ by role. A city-state grows by irrigating new land and by conquest, and it is rewarded richly for a temple. A merchant-king or a nomad does best by stockpiling wealth, though either may also grow its land and raise a temple. The smaller powers are weaker at the start, but their roles are more flexible, and they have as good a chance as the great cities of reaching their goals. There is no last year: the game goes on as long as you like, and the scribes reckon who leads at any moment.</p>
 
   <div class="rb-h">Victory Points</div>
@@ -8329,7 +8341,7 @@ function rulesBody(){
   <div class="rb-h">Building Walls</div>
   <p>A city without walls cannot be besieged, so it falls to the first army that beats it. Walls cost <b>5 Grain for every Population</b>, once, and stand by next spring. Settled nomads and cities whose walls were torn down by a conqueror may build them; a vassal may not.</p>
   <div class="rb-h">Temples</div>
-  <p>Any ruler except a nomad who has not settled may build a temple. It costs <b>${templeCostStr()}</b>, and Gold cannot stand in for Silver. It brings <b>+25 VP</b> and gives each of your soldiers <b>+1 morale</b> at once. A ruler desperately short of riches may sack their own temple for <b>12 Gold and 12 Lapis</b>; the Silver and Grain are not recovered, and the soldiers lose their morale bonus. A temple may be raised again at the full price, but its +25 VP is counted only once.</p>
+  <p>Any ruler except a nomad who has not settled may build a temple. It costs <b>${templeCostStr()}</b>. It brings <b>+25 VP</b> and gives each of your soldiers <b>+1 morale</b> at once. A ruler desperately short of riches may sack their own temple for <b>12 Gold and 12 Lapis</b>; the Silver and Grain are not recovered, and the soldiers lose their morale bonus. A temple may be raised again at the full price, but its +25 VP is counted only once.</p>
   <div class="rb-h">Smelting Bronze</div>
   <p>Tin and Copper are useful only for making Bronze. <b>1 Tin and 5 Copper</b> smelt into <b>1 Bronze</b>, at once.</p>
 
@@ -8499,8 +8511,9 @@ function standingsBody(){
     .sort((a,b)=>b.vp-a.vp);
   // Movement in the ranking since the year began (S._vpSnap is taken at each new year).
   let prevRank=null;
-  if(S._vpSnap){
-    const order=ROLE_DEFS.map(d=>d.id).sort((a,b)=>(S._vpSnap[b]??0)-(S._vpSnap[a]??0));
+  const rSnap=fortuneSnap();   // the same year as the Fortunes column
+  if(rSnap){
+    const order=ROLE_DEFS.map(d=>d.id).sort((a,b)=>(rSnap[b]??0)-(rSnap[a]??0));
     prevRank={}; order.forEach((id,i)=>prevRank[id]=i+1);
   }
   // How each other power stands toward you; ordinary peace gets no tag.
