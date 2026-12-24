@@ -370,8 +370,10 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .ts-top label{font-size:14.5px;white-space:nowrap;margin-right:auto}
 .stock{color:var(--ink-soft);font-weight:400}
 .ts-tag{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;border-radius:3px;padding:1px 6px;white-space:nowrap}
-.ts-tag.want{color:var(--gold-deep);background:rgba(198,150,40,.15);border:1px solid rgba(166,120,24,.42)}
-.ts-tag.give{color:var(--field-dark);background:rgba(95,143,62,.14);border:1px solid rgba(95,143,62,.45)}
+/* Solid fills, matching the stance badges (Paul, Dec 23). */
+.ts-tag.want,.ts-tag.give{color:#fff4de;font-weight:600;border:1px solid rgba(0,0,0,.35)}
+.ts-tag.want{background:var(--gold-deep)}
+.ts-tag.give{background:var(--stance-friend)}
 .ts-ctrl{display:flex;align-items:center;gap:6px;margin-top:3px;min-height:24px}
 .ts-row.ts-off{opacity:.6}
 .ts-none{font-size:12.5px;color:var(--ink-soft)}
@@ -457,10 +459,10 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .note2{min-height:2.9em}
 /* work already paid for, named in its section heading */
 .sect .sect-pend{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;
-  color:var(--gold-deep);background:rgba(198,150,40,.15);border:1px solid rgba(166,120,24,.42);border-radius:3px;padding:1px 6px}
+  color:#fff4de;font-weight:600;background:var(--gold-deep);border:1px solid rgba(0,0,0,.35);border-radius:3px;padding:1px 6px}
 /* a slider that repeats every spring and costs nothing to move (no button) */
 .sect .sect-order{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;
-  color:var(--lapis-deep);background:rgba(52,92,150,.12);border:1px solid rgba(52,92,150,.38);border-radius:3px;padding:1px 6px}
+  color:#fff4de;font-weight:600;background:var(--stance-mine);border:1px solid rgba(0,0,0,.35);border-radius:3px;padding:1px 6px}
 .modal-foot{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;margin-left:auto}
 /* Safari before 14.1 ignores `gap` in flexbox, which bunches the footer buttons together.
    The margin does the same job and is harmless where gap already works, because the gap
@@ -505,18 +507,17 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 .al-table td.al-sq{border:1px solid rgba(138,109,66,.35)}
 .al-table td.al-sq.me{background:rgba(217,164,65,.16)}
 .al-table td.al-self{background:rgba(74,58,38,.22)}
-.al-table th.al-row.me{color:var(--gold-deep)}
 .al-table td.al-none{border:0}
 /* Column names run along the bottom, under each column (Paul, Dec 22). */
 .al-table th.al-foot{font-family:'Cinzel',serif;font-size:12.5px;font-weight:700;color:var(--ink);text-align:center;vertical-align:top;
   padding:6px 2px 0;line-height:1.5;white-space:nowrap}
-.al-table th.al-foot.me{color:var(--gold-deep)}
 .al-chip{display:block;font-family:'Spectral SC',serif;font-size:10px;letter-spacing:.2px;text-transform:uppercase;font-weight:600;
-  border-radius:3px;padding:2px 0;border:1px solid;line-height:1.1;cursor:default}
-.al-chip.war{color:var(--war-deep);background:rgba(150,60,45,.13);border-color:rgba(150,60,45,.45)}
-.al-chip.hostile{color:var(--gold-deep);background:rgba(198,150,40,.13);border-color:rgba(166,120,24,.45)}
-.al-chip.friend{color:var(--field-dark);background:rgba(122,150,74,.15);border-color:rgba(90,120,50,.45)}
-.al-chip.vas{color:var(--lapis-deep);background:rgba(52,92,150,.10);border-color:rgba(52,92,150,.5);border-style:dashed}
+  border-radius:3px;padding:2px 0;border:1px solid rgba(0,0,0,.35);line-height:1.1;cursor:default;color:#fff4de}
+/* Solid stance colours, the same as the Intelligence Dossier badge and the map bars (Paul, Dec 23). */
+.al-chip.war{background:var(--stance-war)}
+.al-chip.hostile{background:var(--stance-hostile);color:#2a1c0c}
+.al-chip.friend{background:var(--stance-friend)}
+.al-chip.vas{background:var(--stance-mine);border-color:var(--lapis-deep);border-style:dashed}
 /* New Year and Strategy Guide match the Standings width (Paul, Dec 21). */
 .modal.has-portrait.reading-panel{width:min(720px,100%);max-width:min(720px,100%)}
 /* Desktop, dialogs centered on the map (Paul, Dec 21): when the map is narrower than a dialog
@@ -614,10 +615,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
   color:#2a1c06;padding:1px 6px;border-radius:8px}
 .st-tag{font-family:'Spectral SC',serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;
   border-radius:3px;padding:1px 5px;vertical-align:2px;margin-left:4px;border:1px solid}
-.st-tag.war{color:var(--war-deep);background:rgba(150,60,45,.13);border-color:rgba(150,60,45,.45)}
-.st-tag.hostile{color:var(--gold-deep);background:rgba(198,150,40,.13);border-color:rgba(166,120,24,.45)}
-.st-tag.friend{color:var(--field-dark);background:rgba(122,150,74,.15);border-color:rgba(90,120,50,.45)}
-.st-tag.mine{color:var(--lapis-deep);background:rgba(52,92,150,.12);border-color:rgba(52,92,150,.4)}
+/* Solid stance colours, as on the dossier badge and the Relations chart (Paul, Dec 23). */
+.st-tag{color:#fff4de;border-color:rgba(0,0,0,.35)}
+.st-tag.war{background:var(--stance-war)}
+.st-tag.hostile{background:var(--stance-hostile);color:#2a1c0c}
+.st-tag.friend{background:var(--stance-friend)}
+.st-tag.mine{background:var(--stance-mine)}
 .ny-herald{font-family:'Alegreya',serif;font-size:13.5px;color:var(--ink);line-height:1.6;margin:6px 0 0}
 .intel-dossier{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
 /* stance badge beneath the dossier portrait — same palette as the map bars */
@@ -1047,6 +1050,9 @@ function fullyMounted(u){
 }
 function armiesAt(loc){ return S.armies.filter(a=>a.loc===loc && (mpCount(a)+a.hcs)>0 && !a.moving); }
 function besiegersOf(cid){ return S.armies.filter(a=>a.besieging===cid&&!a.moving&&mpCount(a)>0); }
+// Men within the walls of their own besieged city cannot simply march away (Paul, Dec 24): the
+// only way out is through the siege lines, by Sally Out. AI garrisons were already held in.
+function shutInBySiege(a){ const r=ruler(a.loc); return !!(a&&!a.moving&&a.besieging!==a.loc&&r&&r.id===a.owner&&r.underSiege&&besiegersOf(a.loc).length); }
 // The soldiers actually behind the walls. A sally can only be made with these — armies off in
 // the field are no use to a city that is ringed, however many MPs their ruler owns in total.
 function garrisonOf(cid){ const r=ruler(cid); return armiesAt(cid).filter(a=>a.owner===r.id&&mpCount(a)>0); }
@@ -1434,12 +1440,19 @@ function aiFightsOn(owner, ownMP, foeMP){
 }
 // Called before a battle is resolved. Returns true if the engagement was pre-empted, in which
 // case NO battle is fought.
-function forcedPreBattleRetreat(army, defArmies, cid, defHome){
+function forcedPreBattleRetreat(army, defArmies, cid, defHome, meet){   // meet: the player chose to meet them in the field
   const defR=ruler(cid);
   const attMP=mpCount(army), defMP=defArmies.reduce((n,a)=>n+mpCount(a),0);
   if(attMP<=0||defMP<=0) return false;
   const attAtHome = S.roles[army.owner].city===cid;
   const attName=S.roles[army.owner].name;
+
+  // The player is still choosing whether to meet an earlier column or withdraw behind the walls:
+  // a column arriving now waits with it and shares that choice, whatever its own numbers.
+  if(!meet && defHome && isPlayer(defR.id) && HAS_DOM && S._wallsDue && S._wallsDue.cid===cid){
+    if(!S._wallsDue.owners.includes(army.owner)) S._wallsDue.owners.push(army.owner);
+    return true;
+  }
 
   // (1) THE ATTACKER is overmatched and is away from its own city: it withdraws, losing 1 MP.
   if(!attAtHome && defMP > attMP*RETREAT_ODDS){
@@ -1475,24 +1488,59 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome){
 
   // (2) THE DEFENDER is at home and overmatched: it withdraws behind its walls rather than be
   // destroyed in the open. Without walls there is nowhere to withdraw TO, so it must fight.
-  if(defHome && attMP > defMP*RETREAT_ODDS
+  // When the city is the PLAYER'S, they choose (Paul, Dec 24): withdraw behind the walls, or meet
+  // the attackers in the field at those odds. Computer courts always withdraw.
+  if(!meet && defHome && attMP > defMP*RETREAT_ODDS
      && defR.walls && !(defR.type==="nomad" && !defR.civilized)){
+    if(isPlayer(defR.id) && HAS_DOM){
+      // A second column arriving while the choice is still waiting is counted into the same dialog.
+      if(S._wallsDue && S._wallsDue.cid===cid){ if(!S._wallsDue.owners.includes(army.owner)) S._wallsDue.owners.push(army.owner); }
+      else { S._wallsDue={cid, owners:[army.owner]}; queueDecision(showWallsChoice); }
+      return true;
+    }
     logEvent(`${defR.name} will not meet ${mpN(attMP)} in the open with ${mpN(defMP)}, and falls back behind the walls of ${CITIES[cid].name}.`,"war");
     beginSiege(army,cid);          // announces the siege, and recalls their field armies
     // The player attacked and nothing visible happened except a Chronicle line, which is easy to
-    // miss (and with the old attack loop, the button just came back). Say it plainly.
-    if(isPlayer(army.owner)){
-      queueDecision(()=>{
-        showModal(`${defR.name} Falls Back Behind the Walls`, true,
-          `<div class="mini-note dlg-lead">${defR.name} will not meet your <b>${mpN(attMP)}</b> in the open with only <b>${mpN(defMP)}</b>. They have shut the gates of <b>${CITIES[cid].name}</b> and wait behind the walls.</div>
-           <p class="mini-note">There is no battle to fight. Your army now besieges the city: it must be starved out, or offered terms. Each year it holds out costs them 10 Grain a head.</p>`,
-          [{label:"Let Them Starve",fn:closeModal}]);
-        setModalPortrait(defR.id);
-      });
-    }
+    // miss (and with the old attack loop, the button just came back). Say it plainly, and let
+    // them choose whether to stay (Paul, Dec 24).
+    if(isPlayer(army.owner))
+      offerSiegeChoice(cid, `${defR.name} Falls Back Behind the Walls`,
+        `${defR.name} will not meet your <b>${mpN(attMP)}</b> in the open with only <b>${mpN(defMP)}</b>. They have shut the gates of <b>${CITIES[cid].name}</b> and wait behind the walls.`);
     return true;
   }
   return false;
+}
+// A SIEGE THE PLAYER DID NOT ORDER (Paul, Dec 24). When the gates shut in your army's face (the
+// defenders will not come out, are beaten back inside, or the city stands empty), the camp is
+// pitched at once so the world reads it as a siege, and then you choose: stay and starve them,
+// or lift it and march home. `lead` is the opening sentence of the dialog.
+function playerBesiegersOf(cid){ return S.armies.filter(a=>isPlayer(a.owner)&&a.besieging===cid&&!a.moving&&mpCount(a)>0); }
+function offerSiegeChoice(cid, title, lead){
+  if(!HAS_DOM) return;
+  queueDecision(()=>{
+    const r=ruler(cid), where=CITIES[cid].name;
+    if(!playerBesiegersOf(cid).length || !r.underSiege){ pumpDecisions(); return; }   // already gone
+    showModal(title, true,
+      `<div class="mini-note dlg-lead">${lead}</div>
+       <p class="mini-note">There is no battle to fight. Your army can stay and besiege the city: it must be starved out, or offered terms, and each year it holds out costs them 10 Grain a head. Or it can lift the siege and march home.</p>`,
+      [{label:"Let Them Starve",cls:"war",fn:closeModal},
+       {label:"March Home",fn:()=>closeModalThen(()=>{
+          const mine=playerBesiegersOf(cid); if(!mine.length) return;
+          for(const a of mine){ a.besieging=null; marchArmyHome(a); }
+          clearEmptySieges();
+          logEvent(`Your army lifts the siege of ${where} and marches for home.`);
+          syncMap(); refreshPanels();
+        })}]);
+    setModalPortrait(r.id);
+  });
+}
+// March an army all the way home (not a retreat: it is an order, so it walks the whole road and a
+// blocked road stops it with the usual choice).
+function marchArmyHome(a){
+  const home=S.roles[a.owner].city;
+  if(a.loc===home) return;
+  const p=bfsPath(a.loc,home,false);
+  if(p&&p.length>1){ a.mission=home; startMove(a,p[1],false); }
 }
 function retreatHome(armies,owner){
   const home=S.roles[owner].city;
@@ -1625,6 +1673,10 @@ function aiCallUpLevies(masterId){
 const LEVY_COOLDOWN=180;
 function levyWait(vassalId){ const t=S._levyAt&&S._levyAt[vassalId]; return t==null ? 0 : Math.max(0, LEVY_COOLDOWN-(S.day-t)); }
 function levySpare(vassalId){ return Math.max(0, totalMPs(vassalId)-1); }
+// A besieged subject answers no levy: its men are needed on its own walls, and a levy marching
+// out would simply walk through the siege lines. Computer masters always obeyed this; the player
+// could levy straight out of a ringed city until Dec 24.
+function levyBesiegedMsg(v){ return `${v.name} ${plName(v.name)?"need":"needs"} every man on ${plName(v.name)?"their":"its"} own walls while the siege lasts.`; }
 function maybeRevolt(){
   for(const d of ROLE_DEFS){
     const v=S.roles[d.id];
@@ -1962,16 +2014,58 @@ function onArmyArrive(army,plan){
       const path=bfsPath(cid,army.mission,false);
       if(path&&path.length>1){ startMove(army,path[1],false); mergeArmies(); return; }
     }
+    // An enemy army stands on your road (Paul, Dec 24): your men halt and you choose.
+    if(blocked && isPlayer(army.owner) && HAS_DOM){
+      const to=army.mission; army.mission=null;
+      queueRoadBlocked(army,cid,plan.from,to); syncMap(); return;
+    }
   }
   if(army.owner===defR.id){ army.mission=null; if(reliefOnArrival(army)) return; mergeArmies(); return; } // home/friendly
   if(isPlayer(army.owner)){
-    if(hostile(army.owner,defR.id) || foesAt(army.owner,cid).length) playerEngage(army,cid);
+    if(hostile(army.owner,defR.id)) playerEngage(army,cid);     // you marched on it: the attack goes in
+    // An enemy army stands in a city you did not march on (a friend's, say): you choose (Paul, Dec 24).
+    else if(foesAt(army.owner,cid).length){ if(HAS_DOM) queueRoadBlocked(army,cid,plan.from,null); else playerEngage(army,cid); }
     else logEvent(`Your army reaches ${CITIES[cid].name}.`);
     army.mission=null; mergeArmies(); syncMap(); return;
   }
   // AI army arriving where an enemy stands (hostile city ruler or any hostile army in the field)
   if(hostile(army.owner,defR.id) || foesAt(army.owner,cid).length) aiEngage(army,cid);
   army.mission=null; mergeArmies();
+}
+// YOUR ROAD IS BLOCKED (Paul, Dec 24). A marching army of yours that comes upon an enemy army,
+// at a city on the way or at a destination you did not march on, halts there and you choose:
+// Attack, Hold Here, or Turn Back to the city it came from. `to` is where it was going (null when
+// it had arrived). Holding leaves the two armies face to face, and that choice comes round again.
+function queueRoadBlocked(army,cid,from,to){
+  (S._standoff=S._standoff||{})[cid]=S.day;     // no automatic clash while you decide
+  queueDecision(()=>showRoadBlocked(army,cid,from,to));
+}
+function roadMine(cid){ return armyOf(S.playerId).filter(a=>a.loc===cid&&!a.moving&&mpCount(a)>0); }
+function showRoadBlocked(army,cid,from,to){
+  const where=CITIES[cid].name, foes=fieldFoesAt(S.playerId,cid), mine=roadMine(cid);
+  if(!foes.length||!mine.length){ if(mine.length&&to&&to!==cid){ const p=bfsPath(cid,to,false); const a=mine.includes(army)?army:mine[0]; if(p&&p.length>1){ a.mission=to; startMove(a,p[1],false); syncMap(); } } pumpDecisions(); return; }   // the road cleared before you answered: march on
+  const sum=arr=>arr.reduce((n,a)=>n+mpCount(a),0), hcOf=arr=>arr.reduce((n,a)=>n+Math.floor(a.hcs),0);
+  const myMP=sum(mine), myHC=hcOf(mine), theirMP=sum(foes), theirHC=hcOf(foes);
+  const nameList=[...new Set(foes.map(a=>S.roles[a.owner].name))], names=joinNames(nameList);
+  const force=(n,h)=>`<b>${mpN(n)}</b>${h?` and <b>${goodsStr("hcs",h)}</b>`:""}`;
+  const back=from&&from!==cid?CITIES[from].name:null;
+  const lead = to
+    ? `Your ${force(myMP,myHC)} on the road to <b>${CITIES[to].name}</b> find <b>${names}</b> standing at <b>${where}</b>, ${force(theirMP,theirHC)} strong, across their way.`
+    : `Your ${force(myMP,myHC)} reach <b>${where}</b> and find <b>${names}</b> already there, ${force(theirMP,theirHC)} strong.`;
+  showModal(to ? `Your Road Is Blocked` : `${names} ${nameList.length>1||plName(names)?"Stand":"Stands"} at ${where}`, true,
+    `<div class="mini-note dlg-lead">${lead} Your captains can attack them, hold where they stand, or turn back${back?` to <b>${back}</b>`:""}.</div>`,
+    [{label:"Attack",cls:"war",fn:()=>closeModalThen(()=>{ if(roadMine(cid).length&&fieldFoesAt(S.playerId,cid).length) playerAssault(cid); })},
+     {label:"Hold Here",fn:()=>closeModalThen(()=>{
+        logEvent(`Your army halts at ${where}, face to face with ${names}.`,"war");
+        (S._standoff=S._standoff||{})[cid]=S.day; syncMap();
+      })},
+     {label:back?"Turn Back":"Turn Back · Nowhere to Turn",disabled:!back,fn:()=>closeModalThen(()=>{
+        const m=roadMine(cid); const a=m.includes(army)?army:m[0]; if(!a||!back) return;
+        a.mission=null; startMove(a,from,false);
+        logEvent(`Your army turns back from ${where} toward ${back}.`);
+        syncMap();
+      })}]);
+  setModalPortrait(foes[0].owner);
 }
 function mergeArmies(){
   const seen={};
@@ -2096,7 +2190,82 @@ function confirmSally(cid){
      {label:"Cancel", fn:closeModal}]);
   if(HAS_DOM) setModalPortrait(bs[0].owner);
 }
-function playerSally(cid){
+// An enemy marches on the player's walled city with more than twice the MPs at home (Paul, Dec 24).
+// The game no longer shuts the gates for them: Withdraw Behind the Walls is what used to happen on
+// its own (the siege begins), and Meet Them in the Field fights the battle at those odds, as an
+// ordinary defense at home. Computer courts still always withdraw. Counts are taken when the
+// dialog opens, so a second column that arrived meanwhile is included (S._wallsDue).
+function wallsAttackers(due){
+  return S.armies.filter(a=>!a.moving&&a.loc===due.cid&&mpCount(a)>0&&due.owners.includes(a.owner)
+    &&a.besieging!==due.cid&&hostile(a.owner,S.playerId));
+}
+function showWallsChoice(){
+  // S._wallsDue stays set while the dialog is open, so a column arriving meanwhile is added to it
+  // (and fights or besieges with the rest) instead of opening a second dialog.
+  const due=S._wallsDue;
+  if(!due){ pumpDecisions(); return; }
+  const done=()=>{ if(S._wallsDue===due) S._wallsDue=null; };
+  const me=P(), cid=due.cid, where=CITIES[cid].name;
+  let att=wallsAttackers(due);
+  if(!att.length || me.city!==cid){ done(); pumpDecisions(); return; }      // they moved on before the dialog came up
+  const lead=att[0], rest=()=>att.filter(a=>a!==lead);
+  const sum=arr=>arr.reduce((n,a)=>n+mpCount(a),0), hcOf=arr=>arr.reduce((n,a)=>n+Math.floor(a.hcs),0);
+  const besiegeAll=()=>{ beginSiege(lead,cid);
+    for(const o of rest()){ if(o.besieging===cid) continue;
+      if(o.owner===lead.owner){ o.besieging=cid; o.mission=null; } else joinSiege(o,cid); } };
+  if(me.underSiege){ done(); for(const a of att) if(a.besieging!==cid) joinSiege(a,cid); syncMap(); pumpDecisions(); return; }
+  const defs=foesAt(lead.owner,cid), mine=defs.filter(a=>isPlayer(a.owner));
+  const attMP=sum(att), defMP=sum(defs), myMP=sum(mine), allyMP=defMP-myMP;
+  if(myMP<=0){ done(); besiegeAll(); syncMap(); pumpDecisions(); return; }  // nobody left to choose for: the gates are shut
+  // Men came home meanwhile and the odds are no longer worse than two to one: an ordinary defense.
+  if(attMP<=defMP*RETREAT_ODDS){ done(); aiEngage(lead,cid,true,rest().length?rest():true); pumpDecisions(); return; }
+  const attHC=hcOf(att), myHC=hcOf(mine);
+  const nameList=[...new Set(att.map(a=>S.roles[a.owner].name))], names=joinNames(nameList);
+  const many=nameList.length>1||plName(names);
+  showModal(`${names} ${many?"March":"Marches"} on ${where}`, true,
+    `<div class="mini-note dlg-lead"><b>${names}</b> ${many?"march":"marches"} on <b>${where}</b> with <b>${mpN(attMP)}</b>${attHC?` and <b>${goodsStr("hcs",attHC)}</b>`:""}, more than twice the <b>${mpN(myMP)}</b>${myHC?` and <b>${goodsStr("hcs",myHC)}</b>`:""} you have at home${allyMP>0?`, with your allies' <b>${mpN(allyMP)}</b>`:""}. Your men can meet them in the field at those odds, or withdraw behind the walls and hold the city against a siege. Beaten in the field, they would still go inside the walls, but fewer of them.</div>`,
+    [{label:"Meet Them in the Field", cls:"war", fn:()=>closeModalThen(()=>{
+        done(); att=wallsAttackers(due); if(!att.length) return;
+        const l=att[0], o=att.slice(1);
+        logEvent(`Your men march out of ${where} to meet ${joinNames([...new Set(att.map(a=>S.roles[a.owner].name))])} in the field.`,"war");
+        aiEngage(l,cid,true,o.length?o:true);
+      })},
+     {label:"Withdraw Behind the Walls", fn:()=>closeModalThen(()=>{
+        done(); att=wallsAttackers(due); if(!att.length) return;
+        logEvent(`You will not meet ${mpN(sum(att))} in the open with ${mpN(myMP)}, and withdraw behind the walls of ${where}.`,"war");
+        if(att[0]!==lead){ beginSiege(att[0],cid); for(const o of att.slice(1)) if(o.besieging!==cid){ if(o.owner===att[0].owner){ o.besieging=cid; o.mission=null; } else joinSiege(o,cid); } }
+        else besiegeAll();
+        syncMap(); if(S.selCity) renderDrawer();
+      })}]);
+  setModalPortrait(lead.owner);
+}
+// The player's army comes home to find its city besieged (Paul, Dec 24). Attack the Siege Lines (Paul's name) is the very same
+// battle as the city panel's Sally Out, fought by everyone now within the walls; Withdraw into the
+// City is what used to happen silently. Counts are taken when the dialog opens, so a column that
+// arrived meanwhile is included.
+function showHomecoming(){
+  const due=S._homecomingDue||{n:0,hc:0}, n=due.n, hc=due.hc;
+  S._homecomingDue=null;
+  const home=P(), cid=home.city, bs=besiegersOf(cid);
+  if(!home.underSiege || !bs.length){ pumpDecisions(); return; }   // the siege lifted before the dialog came up
+  const gar=garrisonOf(cid);
+  const myForce=gar.reduce((s,a)=>s+mpCount(a),0);
+  if(myForce<=0){ pumpDecisions(); return; }
+  const theirForce=bs.reduce((s,a)=>s+mpCount(a),0);
+  const theirHC=bs.reduce((s,a)=>s+Math.floor(a.hcs),0);
+  const names=joinNames([...new Set(bs.map(a=>S.roles[a.owner].name))]);
+  const came=Math.min(n,myForce), inside=myForce-came, where=CITIES[cid].name;
+  const odds = theirForce>myForce*RETREAT_ODDS ? " Their lines outnumber your men more than two to one." : "";
+  showModal(`Your Army Comes Home to a Siege`, true,
+    `<div class="mini-note dlg-lead">Your <b>${mpN(came)}</b>${hc?` and <b>${goodsStr("hcs",hc)}</b>`:""} ${came===1&&!hc?"reaches":"reach"} <b>${where}</b> to find <b>${names}</b> camped before the walls, <b>${mpN(theirForce)}</b>${theirHC?` and <b>${goodsStr("hcs",theirHC)}</b>`:""} strong. Your men can fall on the siege lines at once${inside>0?`, joined by the <b>${mpN(inside)}</b> within the walls`:""}, or go inside and hold the city.${odds}</div>`,
+    [{label:"Attack the Siege Lines", cls:"war", fn:()=>closeModalThen(()=>playerSally(cid,true))},
+     {label:"Withdraw into the City", fn:()=>closeModalThen(()=>{
+        logEvent(`Your army reaches ${where} and goes inside the walls.`);
+        syncMap(); if(S.selCity) renderDrawer();
+      })}]);
+  if(HAS_DOM) setModalPortrait(bs[0].owner);
+}
+function playerSally(cid,homecoming){   // homecoming: the army just reached home (Attack the Siege Lines)
   const r=ruler(cid);
   const defenders=armyOf(S.playerId).filter(a=>a.loc===cid&&!a.moving&&mpCount(a)>0);
   const bs=besiegersOf(cid);
@@ -2117,11 +2286,11 @@ function playerSally(cid){
       for(const a of bs){ a.besieging=null; }
       r.underSiege=false;
       for(const pid of powers) retreatHome(bs.filter(a=>a.owner===pid), pid);
-      logEvent(`${P().name} sallies out and breaks the siege! ${joinNames(powers.map(p=>S.roles[p].name))} driven off.`,"good");
+      logEvent(`${P().name} ${homecoming?"falls on the siege lines":"sallies out"} and breaks the siege! ${joinNames(powers.map(p=>S.roles[p].name))} driven off.`,"good");
     } else if(rep.winner===attackerId){
-      logEvent(`${P().name}'s sally is thrown back inside the walls. The siege continues.`,"war");
+      logEvent(`${homecoming?`${P().name}'s attack on the siege lines`:`${P().name}'s sally`} is thrown back inside the walls. The siege continues.`,"war");
     } else {
-      logEvent(`${P().name}'s sally ends in a bloody stalemate. The siege continues.`,"war");
+      logEvent(`${homecoming?`${P().name}'s attack on the siege lines`:`${P().name}'s sally`} ends in a bloody stalemate. The siege continues.`,"war");
     }
     cleanupAfterCombat();
   });
@@ -2193,9 +2362,17 @@ function aiSortie(cid,kind){
 // in the face of hopeless odds), so the arrival handler knows the army has been dealt with.
 function reliefOnArrival(army){
   if(isPlayer(army.owner)){
-    const home=P();
-    if(army.loc===home.city && home.underSiege && besiegersOf(home.city).length)
-      logEvent(`Your army reaches ${CITIES[home.city].name} and joins the men within the walls.`);
+    const home=P(), cid=home.city;
+    if(army.loc===cid && home.underSiege && besiegersOf(cid).length){
+      const n=mpCount(army), hc=Math.floor(army.hcs);
+      // Coming home to a siege is the player's choice, never made for them (Paul, Dec 24): fall on
+      // the siege lines at once, or go inside. A second column arriving while that choice is still
+      // waiting is counted into the same dialog rather than getting one of its own.
+      if(n<=0 || !HAS_DOM)
+        logEvent(`Your army reaches ${CITIES[cid].name} and joins the men within the walls.`);
+      else if(S._homecomingDue){ S._homecomingDue.n+=n; S._homecomingDue.hc+=hc; }
+      else { S._homecomingDue={n,hc}; queueDecision(showHomecoming); }
+    }
     return false;
   }
   const r=S.roles[army.owner], cid=r.city;
@@ -2260,7 +2437,9 @@ function playerEngage(army,cid,noFallBack,pressOn){
       // rather than re-announcing it. Same rule the AI follows in aiEngage.
       if(defR.walls && defR.underSiege && besiegersOf(cid).some(a=>a.owner===army.owner&&a!==army)){
         if(army.besieging!==cid) joinSiege(army,cid); return; }
-      if(defR.walls){ beginSiege(army,cid); return; }
+      if(defR.walls){ beginSiege(army,cid);
+        offerSiegeChoice(cid, `The Gates of ${CITIES[cid].name} Are Shut`, `Your army reaches <b>${CITIES[cid].name}</b> to find no one to fight in the open. ${defR.name} ${plName(defR.name)?"have":"has"} shut the gates and ${plName(defR.name)?"wait":"waits"} behind the walls.`);
+        return; }
       conquerCity(army.owner,cid); return;
     }
     return;
@@ -2292,8 +2471,10 @@ function playerEngage(army,cid,noFallBack,pressOn){
   if(rep.winner===army.owner && defHome && isWildCamp(defR)) rep.scatter=nomadsScatter(defR,army);
   showBattleReport(rep,()=>{
     if(rep.winner===army.owner){
-      if(defHome && defR.walls && totalMPs(defR.id)>0){ logEvent(`The beaten defenders of ${CITIES[cid].name} shut themselves inside the walls.`,"war"); beginSiege(army,cid); }
-      else if(defHome && defR.walls){ beginSiege(army,cid); }
+      if(defHome && defR.walls && totalMPs(defR.id)>0){ logEvent(`The beaten defenders of ${CITIES[cid].name} shut themselves inside the walls.`,"war"); beginSiege(army,cid);
+        offerSiegeChoice(cid, `${defR.name} Shuts ${plName(defR.name)?"Their":"Its"} Gates`, `The beaten defenders of <b>${CITIES[cid].name}</b> have shut themselves inside the walls.`); }
+      else if(defHome && defR.walls){ beginSiege(army,cid);
+        offerSiegeChoice(cid, `The Gates of ${CITIES[cid].name} Are Shut`, `No one is left to meet you in the open, but the gates of <b>${CITIES[cid].name}</b> are shut against you.`); }
       else if(rep.scatter){ /* they are in the hills; your army holds the empty camp */ }
       else if(defHome){ conquerCity(army.owner,cid); }
       else { retreatDefeatedFoes(defArmies); logEvent(`Your army scatters the enemy at ${CITIES[cid].name}.`,"war"); }
@@ -2309,6 +2490,7 @@ function playerEngage(army,cid,noFallBack,pressOn){
       if(defR.walls){
         logEvent(`Neither side could break the other, but your army holds the ground before ${CITIES[cid].name} and settles in to besiege it.`,"war");
         beginSiege(army,cid);
+        offerSiegeChoice(cid, `${defR.name} Shuts ${plName(defR.name)?"Their":"Its"} Gates`, `Neither side could break the other, and the defenders of <b>${CITIES[cid].name}</b> have gone back inside the walls.`);
       } else {
         retreatHome([army],army.owner);
         logEvent(`Neither side could break the other before ${CITIES[cid].name}, and with no walls to invest your army draws off.`,"war");
@@ -2327,7 +2509,8 @@ function playerEngage(army,cid,noFallBack,pressOn){
         logEvent(`The ${defR.name} will not fight on, and withdraw into the hills with their families and all they own.`,"war");
         showHillsWithdrawReport(defR, up);
       }
-      else if(theirMP>0 && defHome){ logEvent(`${defR.name} will not fight on and withdraws behind the walls of ${where}.`,"war"); beginSiege(army,cid); }
+      else if(theirMP>0 && defHome){ logEvent(`${defR.name} will not fight on and withdraws behind the walls of ${where}.`,"war"); beginSiege(army,cid);
+        offerSiegeChoice(cid, `${defR.name} Shuts ${plName(defR.name)?"Their":"Its"} Gates`, `${defR.name} will not fight on, and ${plName(defR.name)?"have":"has"} withdrawn behind the walls of <b>${where}</b>.`); }
       else if(theirMP>0){ retreatDefeatedFoes(defArmies); logEvent(`${S.roles[defOwner].name} will not fight on and withdraws from ${where}.`,"good"); }
       cleanupAfterCombat();
     },
@@ -2359,7 +2542,7 @@ function joinSiege(army,cid){
   }
   syncMap();
 }
-function aiEngage(army,cid,noFallBack){
+function aiEngage(army,cid,noFallBack,meet){   // meet: the player chose to meet them in the field (true, or the other columns to fight beside `army`)
   const defR=ruler(cid);
   // BEFORE gathering defenders: bringing the overlord in is what makes their garrison count as
   // a defender at all, since `foesAt` tests hostility to the attacker.
@@ -2383,7 +2566,7 @@ function aiEngage(army,cid,noFallBack){
   // Hopeless odds are settled without a battle (1998 rules, line 202). Marked as fought-over
   // either way, so the standoff scanner doesn't immediately re-run the same clash.
   (S._standoff=S._standoff||{})[cid]=S.day;
-  if(forcedPreBattleRetreat(army, defArmies, cid, defHome)) return;
+  if(forcedPreBattleRetreat(army, defArmies, cid, defHome, !!meet)) return;
   // Voluntary fall-back for a defender caught away from home by a much larger army (Paul, Dec 22).
   if(!noFallBack){
     const attMP=mpCount(army), defMP=defArmies.reduce((n,a)=>n+mpCount(a),0);
@@ -2414,17 +2597,23 @@ function aiEngage(army,cid,noFallBack){
       }
     }
   }
-  const rep=resolveBattle([army],defArmies,cid,defHome);
+  // The player chose to meet them in the field: every column that marched on the city fights as one host.
+  const others=Array.isArray(meet)?meet.filter(a=>a!==army&&!a.moving&&a.loc===cid&&mpCount(a)>0):[];
+  const attArmies=[army,...others];
+  const besiegeAll=()=>{ beginSiege(army,cid);
+    for(const o of others){ if(o.besieging===cid||mpCount(o)<=0) continue;
+      if(o.owner===army.owner){ o.besieging=cid; o.mission=null; } else joinSiege(o,cid); } };
+  const rep=resolveBattle(attArmies,defArmies,cid,defHome);
   // Beaten in their own camp, an uncivilized people flees into the hills (Paul, Dec 23).
   if(rep.winner===army.owner && defHome && isWildCamp(defR)) rep.scatter=nomadsScatter(defR,army);
   const finish=()=>{
     if(rep.winner===army.owner){
-      if(defHome&&defR.walls&&totalMPs(defR.id)>0){ logEvent(`${S.roles[army.owner].name} drives ${defR.name} inside the walls of ${CITIES[cid].name}.`,"war"); beginSiege(army,cid); }
-      else if(defHome&&defR.walls){ beginSiege(army,cid); }
+      if(defHome&&defR.walls&&totalMPs(defR.id)>0){ logEvent(`${rep.attName} ${others.some(o=>o.owner!==army.owner)?"drive":"drives"} ${isPlayer(defR.id)?"you":defR.name} inside the walls of ${CITIES[cid].name}.`,"war"); besiegeAll(); }
+      else if(defHome&&defR.walls){ besiegeAll(); }
       else if(rep.scatter){ /* in the hills; the victor has already turned for home */ }
       else if(defHome){ conquerCity(army.owner,cid); }
       else retreatDefeatedFoes(defArmies);
-    } else if(rep.winner){ retreatHome([army],army.owner); }
+    } else if(rep.winner){ retreatDefeatedFoes(attArmies); }
     else if(!rep.winner && defHome){
       // Drawn assault on the defender's home: invest rather than stand in the open. See the
       // matching note in playerEngage — a draw used to fall through both branches, leaving both
@@ -2432,8 +2621,8 @@ function aiEngage(army,cid,noFallBack){
       // eventually wandered home. beginSiege announces it and shows the player the siege report.
       // An UNWALLED city cannot be invested at all (Note 5), so there the attacker draws off
       // instead — otherwise razing a city's walls would resurrect that very standoff loop.
-      if(defR.walls) beginSiege(army,cid);
-      else retreatHome([army],army.owner);
+      if(defR.walls) besiegeAll();
+      else retreatDefeatedFoes(attArmies);
     }
     cleanupAfterCombat();
   };
@@ -2444,8 +2633,10 @@ function aiEngage(army,cid,noFallBack){
       canWithdraw: !(playerHome && !defR.walls && !isWildCamp(defR)),
       fightOn:()=>{
         const pMP=defArmies.filter(a=>isPlayer(a.owner)).reduce((n,a)=>n+mpCount(a),0);
-        if(mpCount(army)>0 && pMP>0 && aiFightsOn(army.owner,mpCount(army),pMP)){ cleanupAfterCombat(); aiEngage(army,cid,true); }
-        else { retreatHome([army],army.owner); logEvent(`${foe} will not fight on and draws off from ${where}.`,"good"); cleanupAfterCombat(); }
+        const aMP=attArmies.reduce((n,a)=>n+mpCount(a),0);
+        // Fighting on after the player chose to meet them in the field: no second walls choice.
+        if(mpCount(army)>0 && pMP>0 && aiFightsOn(army.owner,aMP,pMP)){ cleanupAfterCombat(); aiEngage(army,cid,true,meet?(others.length?others:true):undefined); }
+        else { retreatDefeatedFoes(attArmies); logEvent(`${rep.attName} will not fight on and ${rep.attOwners.length>1?"draw":"draws"} off from ${where}.`,"good"); cleanupAfterCombat(); }
       },
       withdraw:()=>{
         if(playerHome && isWildCamp(defR)){
@@ -3099,6 +3290,7 @@ function enforceMPCap(r){
   // Men serving elsewhere as a levy still eat this realm's bread: count them against the people
   // who raised them, and NOT against whoever is commanding them.
   let excess=totalMPs(r.id) - levyHeldBy(r.id) + levySentBy(r.id) - r.pop;
+  if(excess>0 && isPlayer(r.id)) logEvent(`Your Population has fallen to ${r.pop}, too few to keep every soldier under arms: ${mpN(excess)} ${excess===1?"leaves":"leave"} the ranks and ${excess===1?"goes":"go"} back to the fields.`,"war");
   if(excess>0){ for(const a of armyOf(r.id)){
     while(excess>0&&a.militia>0){a.militia--;excess--;}
     while(excess>0&&a.guards>0){a.guards--;excess--;}
@@ -3357,9 +3549,10 @@ function maybeBesiegedSuesForPeace(){
   }
 }
 function maybeOfferTrades(){
-  // candidates: not at war, not besieged, not conquered
-  // (a besieged port may still trade with its sea partner)
-  const cands=ROLE_DEFS.map(d=>S.roles[d.id]).filter(r=>!isPlayer(r.id)&&!atWarWithPlayer(r.id)&&!inCoalitionAgainst(r.id,S.playerId)&&(!r.underSiege||seaLinkBetween(r.city,P().city))&&!r.conqueredBy);
+  // candidates: not at war, not besieged, not conquered — and no offers to a besieged player
+  // either, the same rule computer courts keep among themselves (a besieged port may still
+  // trade with its sea partner)
+  const cands=ROLE_DEFS.map(d=>S.roles[d.id]).filter(r=>!isPlayer(r.id)&&!atWarWithPlayer(r.id)&&!inCoalitionAgainst(r.id,S.playerId)&&(!(r.underSiege||P().underSiege)||seaLinkBetween(r.city,P().city))&&!r.conqueredBy);
   cands.sort(()=>rnd()-0.5);
   for(const r of cands){
     const relBonus=clamp((S.rel[r.id]||0)/150,-.2,.3);
@@ -4045,27 +4238,55 @@ function treasureSliders(prefix,p){
   return { held, html: `<div class="ts-list">${GIFT_KEYS.map(k=>{ const n=Math.floor(p.res[k]||0);
     return tradeSliderRow(`${prefix}-${k}`, k, `${RES_LABEL[k]}${n?holdNote(n):""}`, n, 0, null, "None in your storehouse"); }).join("")}</div>` };
 }
+// The goodwill a gift buys, applied when it reaches the court. Returns the warmth.
+function applyGiftWarmth(cid, bundle){
+  const r=S.roles[cid], before=S.rel[cid]||0;
+  const warmth=giftGoodwill(giftValue(bundle), before);
+  if(warmth>0) S.rel[cid]=clamp(before+warmth,-100,100);
+  r.lastGift={day:S.day, warmth};   // a recent gift softens a friendship offer (see confirmOfferFriendship)
+  bumpGrudge(cid,S.playerId,-8);
+  return warmth;
+}
+function giftWarmthLine(warmth, pName){
+  return warmth>=12?`Their regard for ${pName} warms considerably.`:warmth>=5?`Their regard for ${pName} warms.`:warmth>0?`Their regard for ${pName} warms, if only a little.`:`They accept it politely, but the gift is too small to stir them.`;
+}
 function confirmSendGift(cid){
   const r=S.roles[cid], p=P();
   const ts=treasureSliders("gift",p);
   const rows=ts.held.length ? ts.html : `<div class="mini-note">Your storehouse holds nothing fit to send.</div>`;
+  // A gift into or out of a besieged city must run the siege lines like any caravan (Paul, Dec 24):
+  // before this it arrived at once, so a besieged court could be fed through the lines.
+  const ringed=siegeLinesBetween(p.id,cid);
+  let siegeNote="";
+  if(ringed){
+    const names=[...new Set(besiegersOf(ringed).map(a=>S.roles[a.owner].name))];
+    const who=names.length?joinNames(names):"the besiegers";
+    siegeNote=`<div class="route-note siege"><div class="rn-sub" style="margin-top:0">⚔ <b>${ringed===p.city?"You are under siege.":`${r.name} ${plName(r.name)?"are":"is"} under siege.`}</b> Your gift must run the lines of ${who}, and <b>most do not get through</b>. A gift that is taken wins no goodwill at all.</div></div>`;
+  }
   showModal(`Send a Gift to ${r.name}`, false,
     `<div class="mini-note dlg-lead">You would send treasure to ${r.name}'s court to warm their regard for you, for a well-timed present opens doors that argument cannot. A gift means more to a court that barely knows you than to one already fond of you, and each one moves a warm court less than the last.</div>
-     ${rows}`,
+     ${siegeNote}${rows}`,
     [{label:"Send the Gift",cls:"gold",fn:()=>{
         const bundle={}; let any=false;
         for(const k of GIFT_KEYS){ const n=Math.max(0,parseInt(($(`gift-${k}`)||{}).value||"0",10)||0);
           if(n>0){ if(n>Math.floor(p.res[k]||0)){ setModalMsg(`Your storehouse holds only ${Math.floor(p.res[k]||0)} ${RES_LABEL[k]}.`,"err"); return; } bundle[k]=n; any=true; } }
         if(!any){ setModalMsg("Name something to send.","err"); return; }
-        const before=S.rel[cid]||0;
-        // NB: do not call this `gain` — that shadows the global gain() used just below.
-        const warmth=giftGoodwill(giftValue(bundle), before);
         for(const k in bundle) p.res[k]-=bundle[k];
-        if(warmth>0) S.rel[cid]=clamp(before+warmth,-100,100);
-        r.lastGift={day:S.day, warmth};   // a recent gift softens a friendship offer (see confirmOfferFriendship)
+        const lines=siegeLinesBetween(p.id,cid);
+        if(lines){
+          // By caravan: the goodwill comes when (and if) it arrives (completeCaravan).
+          const car=launchCaravan(p.city, r.city, bundle, cid, cid, true);
+          if(car) car.gift=true;
+          else { const w=applyGiftWarmth(cid,bundle); logEvent(`You send ${r.name} a gift of ${bundleStr(bundle)}. ${giftWarmthLine(w,p.name)}`,"good"); }
+          if(car) logEvent(`You send ${r.name} a gift of ${bundleStr(bundle)}. It must run the siege lines around ${CITIES[lines].name}.`,"good");
+          syncMap(); refreshPanels();
+          flashThenClose(`<b>Your gift is on its way.</b> If it slips through the siege lines, their regard will warm.`,"ok");
+          return;
+        }
+        // NB: do not call this `gain` — that shadows the global gain() used just below.
+        const warmth=applyGiftWarmth(cid,bundle);
         gain(r,bundle);
-        bumpGrudge(cid,S.playerId,-8);
-        logEvent(`You send ${r.name} a gift of ${bundleStr(bundle)}. ${warmth>=12?`Their regard for ${p.name} warms considerably.`:warmth>=5?`Their regard for ${p.name} warms.`:warmth>0?`Their regard for ${p.name} warms, if only a little.`:`They accept it politely, but the gift is too small to stir them.`}`,"good");
+        logEvent(`You send ${r.name} a gift of ${bundleStr(bundle)}. ${giftWarmthLine(warmth,p.name)}`,"good");
         syncMap(); refreshPanels();
         flashThenClose(`<b>Your gift is on its way.</b> ${warmth>=12?"Their regard warms considerably.":warmth>=5?"Their regard warms.":warmth>0?"Their regard warms, if only a little.":"They thank you, but the gift is too small to stir them."}`,"ok");
       }},
@@ -4280,6 +4501,20 @@ function launchCaravan(from,to,goods,partnerId,recipient,involvesPlayer,viaDeser
   // gives it the length of a hop on the road first. Testing at the moment of dispatch meant a
   // trade could be plundered before the drivers had left the yard, which read as absurd.
   S.caravans.push(car);
+  return car;
+}
+// Would goods between these two powers have to run siege lines? Mirrors siegeLinesIntercept:
+// the sea lane is exempt, and nobody's lines stop their own trade. Returns the besieged city, or null.
+function siegeLinesBetween(fromId,toId){
+  const A=S.roles[fromId], B=S.roles[toId];
+  if(!A||!B||seaLinkBetween(A.city,B.city)) return null;
+  for(const R of [A,B]){
+    if(!R.underSiege) continue;
+    const bs=besiegersOf(R.city); if(!bs.length) continue;
+    const raider=bs[0].owner;
+    if(raider!==fromId && raider!==toId) return R.city;
+  }
+  return null;
 }
 // Which power actually holds a city (its conqueror if taken, else its native ruler).
 function controllerOf(cid){ const r=S.roles[cid]; return (r&&r.conqueredBy)?r.conqueredBy:cid; }
@@ -4430,6 +4665,9 @@ function checkCaravanRaid(car){
 // besieger path so both use the same odds and produce the same dispatches.
 function attemptRoadRaid(car, raiderId, cid, sender, recip){
   if(raiderId===sender||raiderId===recip) return false;   // nobody raids their own trade
+  // Your court never raids on its own (Paul, Dec 24): a caravan passing your city or your army is
+  // raided only when you order it (Raid the Caravan). It used to happen about 6 times a game.
+  if(isPlayer(raiderId)) return false;
   if(!(raidHostility(raiderId,sender)||raidHostility(raiderId,recip))) return false;
   if(totalMPs(raiderId)<=0) return false;
   if(rnd()>=0.6) return false;              // no raid materializes at all
@@ -4473,6 +4711,9 @@ function completeCaravan(car){
     if(Object.keys(delivered).length){
       deliverGoods(car.recipient, delivered);
       if(isPlayer(car.recipient)) logEvent(`A caravan reaches ${CITIES[car.dest].name} bearing ${bundleStr(delivered)} for your storehouse.`,"trade");
+      // A gift that had to run the siege lines warms its court only if it actually arrives.
+      if(car.gift){ const r=S.roles[car.recipient], w=applyGiftWarmth(car.recipient, delivered);
+        logEvent(`Your gift of ${bundleStr(delivered)} reaches ${r.name}. ${giftWarmthLine(w,P().name)}`,"good"); }
     }
   }
   S.caravans=S.caravans.filter(c=>c!==car);
@@ -5509,6 +5750,62 @@ const STANDOFF_COOLDOWN=20;
 // hostile army standing at the location, which is right for an assault but wrong here: if you
 // are besieging a city and a rival marches in, your war with the rival must not drag the
 // starving garrison into the field as well.
+// FACE TO FACE (Paul, Dec 24). Your army and an enemy army stand in the same city, because war broke
+// out while they were there (declared by you, by them, or by an alliance) or because you chose to
+// hold. Attack is your assault, with every usual check (turn back at worse than two to one, a
+// computer army may fall back). Hold Your Ground leaves the choice to them: they attack you, draw
+// off for home, or, at their own walled city, shut the gates and let you besiege them. Fall Back
+// takes your men toward home at the cost of 1 MP, as when a larger force falls on you.
+function showFaceToFace(loc,foeOwner){
+  const where=CITIES[loc].name, F=S.roles[foeOwner], me=P();
+  const mine=roadMine(loc), theirs=S.armies.filter(a=>a.owner===foeOwner&&a.loc===loc&&!a.moving&&mpCount(a)>0);
+  if(!mine.length||!theirs.length||!hostile(S.playerId,foeOwner)){ pumpDecisions(); return; }
+  const sum=arr=>arr.reduce((n,a)=>n+mpCount(a),0), hcOf=arr=>arr.reduce((n,a)=>n+Math.floor(a.hcs),0);
+  const force=(n,h)=>`<b>${mpN(n)}</b>${h?` and <b>${goodsStr("hcs",h)}</b>`:""}`;
+  const atHome=me.city===loc, many=plName(F.name);
+  showModal(`Face to Face at ${where}`, true,
+    `<div class="mini-note dlg-lead">You are at war with <b>${F.name}</b>, and ${many?"their":"its"} ${force(sum(theirs),hcOf(theirs))} stand at <b>${where}</b> face to face with your ${force(sum(mine),hcOf(mine))}. Your captains can attack them, hold their ground and see what ${F.name} ${many?"do":"does"}, or fall back toward home, losing <b>1 MP</b> covering the withdrawal.</div>`,
+    [{label:"Attack",cls:"war",fn:()=>closeModalThen(()=>{
+        if(roadMine(loc).length&&fieldFoesAt(S.playerId,loc).length) playerAssault(loc); })},
+     {label:"Hold Your Ground",fn:()=>closeModalThen(()=>faceToFaceHold(loc,foeOwner))},
+     {label:atHome?"Fall Back · You Are Already Home":"Fall Back",disabled:atHome,fn:()=>closeModalThen(()=>{
+        const m=roadMine(loc); if(!m.length) return;
+        fallBackArmies(m,S.playerId); clearEmptySieges();
+        logEvent(`Your army falls back from ${where} before ${possName(F.name)} army, losing 1 MP on the road.`,"war");
+        syncMap(); refreshPanels();
+      })}]);
+  setModalPortrait(foeOwner);
+}
+function faceToFaceHold(loc,foeOwner){
+  const where=CITIES[loc].name, F=S.roles[foeOwner];
+  const theirs=S.armies.filter(a=>a.owner===foeOwner&&a.loc===loc&&!a.moving&&mpCount(a)>0);
+  const mine=roadMine(loc);
+  (S._standoff=S._standoff||{})[loc]=S.day;
+  if(!theirs.length||!mine.length) return;
+  const lead=theirs.slice().sort((x,y)=>mpCount(y)-mpCount(x))[0];
+  const theirMP=theirs.reduce((n,a)=>n+mpCount(a),0), myMP=mine.reduce((n,a)=>n+mpCount(a),0);
+  const fHome=F.city===loc, wild=isWildCamp(F);
+  // Their army is camped before someone else's walls (besieging): it fights you where it stands,
+  // or draws off; going through aiEngage would only have it rejoin the siege (Paul, Dec 24).
+  if(theirs.some(a=>a.besieging===loc) && !fHome){
+    if(aiFightsOn(foeOwner,theirMP,myMP)){ standoffBattle(lead,S.playerId,loc); return; }
+    for(const a of theirs) a.besieging=null;
+    retreatHome(theirs,foeOwner); clearEmptySieges();
+    logEvent(`${F.name} will not attack your army at ${where}, and ${plName(F.name)?"break":"breaks"} camp and ${plName(F.name)?"draw":"draws"} off toward home.`,"good");
+    syncMap(); refreshPanels(); return;
+  }
+  if(aiFightsOn(foeOwner,theirMP,myMP) || (fHome && !F.walls)){ aiEngage(lead,loc,true); return; }
+  if(fHome && wild){ aiEngage(lead,loc,true); return; }          // a people in its own camp fights for it
+  if(fHome){                                                       // their own walled city: they shut the gates
+    logEvent(`${F.name} will not come out against you and ${plName(F.name)?"withdraw":"withdraws"} behind the walls of ${where}.`,"war");
+    beginSiege(mine[0],loc);
+    offerSiegeChoice(loc, `${F.name} Shuts ${plName(F.name)?"Their":"Its"} Gates`, `${F.name} will not come out against you, and ${plName(F.name)?"have":"has"} shut the gates of <b>${where}</b>.`);
+    syncMap(); return;
+  }
+  retreatHome(theirs,foeOwner);
+  logEvent(`${F.name} will not attack your army at ${where}, and ${plName(F.name)?"draw":"draws"} off toward home.`,"good");
+  syncMap();
+}
 function standoffBattle(actor, foeOwner, loc){
   const ourSide=S.armies.filter(a=>a.owner===actor.owner&&a.loc===loc&&!a.moving&&mpCount(a)>0);
   const theirSide=S.armies.filter(a=>a.owner===foeOwner&&a.loc===loc&&!a.moving&&mpCount(a)>0);
@@ -5559,7 +5856,8 @@ function standoffDraw(actor, foeOwner, loc, ourSide, theirSide){
         } else if(fHome && F.walls){
           const lead=pSide.find(a=>!a.moving&&a.loc===loc&&mpCount(a)>0);
           logEvent(`${F.name} will not fight on and withdraws behind the walls of ${where}.`,"war");
-          if(lead) beginSiege(lead,loc);
+          if(lead){ beginSiege(lead,loc);
+            offerSiegeChoice(loc, `${F.name} Shuts ${plName(F.name)?"Their":"Its"} Gates`, `${F.name} will not fight on, and ${plName(F.name)?"have":"has"} withdrawn behind the walls of <b>${where}</b>.`); }
         } else {
           retreatHome(fSide.filter(a=>!a.moving&&a.loc===loc&&mpCount(a)>0),fOwner);
           logEvent(`${F.name} will not fight on and withdraws from ${where}.`,"good");
@@ -5586,6 +5884,26 @@ function standoffDraw(actor, foeOwner, loc, ourSide, theirSide){
     }
   };
 }
+// A computer army left standing in a city it is at war with, with no one there to oppose it, acts as
+// if it had just arrived: it lays siege to a walled city or takes an open one. This happens when
+// war breaks out while the army is already there, above all when a subject rises (Paul, Dec 24: he
+// threw off his master with no MPs at home, and the old garrison just sat in his city). Your own
+// armies are left alone: you order the attack (Attack Where You Stand).
+function occupiersAct(){
+  for(const a of S.armies.slice()){
+    if(a.moving||a.besieging||mpCount(a)<=0||isPlayer(a.owner)) continue;
+    const loc=a.loc, r=ruler(loc);
+    if(!r||r.city!==loc||r.id===a.owner||isWildCamp(r)) continue;
+    if(!hostile(a.owner,r.id)) continue;
+    if((S.day-(S._standoff[loc]||-999))<STANDOFF_COOLDOWN) continue;
+    if(foesAt(a.owner,loc).length) continue;        // someone to fight: the standoff rules take it
+    if(r.underSiege && besiegersOf(loc).length){ joinSiege(a,loc); return true; }
+    S._standoff[loc]=S.day;
+    aiEngage(a,loc);
+    return true;
+  }
+  return false;
+}
 function resolveStandoffs(){
   // NEVER start a fresh clash while the player still owes an answer. A battle report defers
   // its aftermath (retreat / siege / conquest) until Continue is clicked, so until then the
@@ -5596,6 +5914,7 @@ function resolveStandoffs(){
   if(S._deferDecisions) return;
   if(HAS_DOM && (S.pendingDecisions>0 || modalOpen())) return;
   S._standoff=S._standoff||{};
+  if(occupiersAct()) return;
   for(const loc in CITIES){
     if((S.day-(S._standoff[loc]||-999))<STANDOFF_COOLDOWN) continue;
     const here=S.armies.filter(a=>a.loc===loc&&!a.moving&&mpCount(a)>0);
@@ -5622,6 +5941,9 @@ function resolveStandoffs(){
     const actor=pair.find(a=>isPlayer(a.owner))||pair[0];
     const foeOwner=(pair[0]===actor?pair[1]:pair[0]).owner;
     S._standoff[loc]=S.day;
+    // Your army never opens the fight on its own (Paul, Dec 24): you choose to attack, hold your
+    // ground, or fall back. Computer armies facing each other still fight as before.
+    if(isPlayer(actor.owner) && HAS_DOM){ queueDecision(()=>showFaceToFace(loc,foeOwner)); return; }
     standoffBattle(actor,foeOwner,loc);
     return;   // one clash per pass; any remainder is picked up on the next
   }
@@ -5727,7 +6049,7 @@ function advanceDays(days){
   }
   // occasional AI mission dispatch between years for liveliness
   if(rnd()<0.02) aiAdvanceMissions();
-  if(HAS_DOM){ syncClock(); syncMap(); }
+  if(HAS_DOM){ syncClock(); syncMap(); refreshStalePanels(); }
 }
 function setSpeed(mode){ // 'pause','play','fast'
   if(mode==="pause"){ S.running=false; }
@@ -5830,6 +6152,29 @@ function edgeFor(from,to){ return [from,to].sort().join("|"); }
 function lerp(a,b,t){ return a+(b-a)*t; }
 // One canonical UI refresh after any state change: the VP badge, map tokens, and the
 // always-open city panel (plus the army panel if shown). Safe no-op when headless.
+// The city panel is drawn when opened and after each event, but the clock changes things with no
+// event at all: an army reaching its besieged home left Sally Out greyed and the Military box still
+// saying "Marching to" (Paul, Dec 24); a caravan landing left the storehouse and the top bar's
+// Victory Points behind; waits like "Try Again in 8 Months" never counted down. So once each day of
+// game time, build the open panel afresh and redraw it only if anything in it has changed. Never
+// while a button in it is being pressed, so a click can't be lost to a redraw. The army and caravan
+// panels pause the clock while open, so they cannot go stale. Not saved with the game.
+let _drawerKey="", _panelCheckDay=-1, _drawerPressed=false;
+// A redraw between pressing and releasing a button would swallow the click. Set up once, here,
+// rather than in boot(), which runs again for every new game.
+if(HAS_DOM){
+  document.addEventListener("pointerdown",e=>{ const d=document.getElementById("drawer"); _drawerPressed=!!(d&&d.contains(e.target)); });
+  for(const ev of ["pointerup","pointercancel"]) document.addEventListener(ev,()=>{ _drawerPressed=false; });
+}
+function refreshStalePanels(){
+  if(!HAS_DOM) return;
+  if(S.day>=_panelCheckDay && S.day-_panelCheckDay<1) return;
+  _panelCheckDay=S.day;
+  syncTop();
+  if(!S.selCity || _drawerPressed) return;
+  const cid=S.selCity, c=drawerContent(cid);
+  if(cid+"|"+c.name+"|"+c.tag+"|"+c.h!==_drawerKey) renderDrawer();
+}
 function refreshPanels(){ if(!HAS_DOM)return; syncTop(); syncMap(); if(S.selCity)renderDrawer(); if(S.selArmy)renderArmyDrawer(); }
 function syncMap(){
   if(!HAS_DOM)return;
@@ -6235,6 +6580,7 @@ function improvementsHTML(cid){
       h+=`<div class="mini-note">${S.roles[r.conqueredBy].name} will not suffer you to raise walls again. A subject does not fortify itself without its overlord's leave.</div>`;
     }
     else if(r._wallsPending) h+=`<div class="works-row"><button class="btn gold" disabled>Build Walls · Rising by Next Spring</button></div>`;
+    else if(r.underSiege) h+=`<div class="works-row"><button class="btn gold" disabled>Build Walls · Not While Besieged</button></div>`;   // as aiMaybeBuildWalls
     else h+= r.res.grain>=r.pop*5 ? `<div class="works-row"><button class="btn gold" id="doWalls">Build Walls</button></div>` : shortfallNote(r,{grain:r.pop*5},"Build Walls","gold");
   }
   // Same slider pattern as digging and arming: capped at what your tin AND copper allow.
@@ -6330,7 +6676,7 @@ function wireCityPanel(cid,which){
     r.res.grain-=50; r.civilized=true; r.plots=6; r.maxPlots=30; r.startPlots=0;
     for(const a of armyOf(cid)){a.militia+=a.nomads;a.nomads=0;}
     logEvent(`The ${r.name} become civilized.`,"good"); syncMap(); say("Your people settle and become civilized.",true); });
-  on("doWalls",()=>{ const cost=r.pop*5; if(r.res.grain<cost){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and the walls cost ${cost}.`,false);return;}
+  on("doWalls",()=>{ const cost=r.pop*5; if(r.underSiege){say("No masons will work with an army at the gates.",false);return;} if(r.res.grain<cost){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and the walls cost ${cost}.`,false);return;}
     r.res.grain-=cost; r._wallsPending=true; say("Walls will be raised by next spring.",true); });
   on("doSmelt",()=>{ const n=num("smeltN");
     if(n<=0)return; if(r.res.tin<n||r.res.copper<n*5){say(`Your storehouse holds only ${Math.floor(r.res.tin)} Tin and ${Math.floor(r.res.copper)} Copper.`,false);return;}
@@ -6362,6 +6708,9 @@ function confirmDeclareWar(cid, at){
         else { syncMap(); if(S.selCity)renderDrawer();
           // Your men may be standing beside theirs somewhere else entirely — a third party's
           // city, say. That is a battle now, not once somebody marches away and back again.
+          // A war you have just declared is met at once wherever your men stand beside theirs,
+          // even if a sortie or clash there started the usual pause between clashes (Paul, Dec 24).
+          for(const a of armyOf(S.playerId)) if(!a.moving && S._standoff && foesAt(S.playerId,a.loc).some(f=>warSide(f.owner)===warSide(cid))) delete S._standoff[a.loc];
           setTimeout(resolveStandoffs,260); } })},
      {label:"Close", fn:closeModal}]);
   if(HAS_DOM) setModalPortrait(cid);
@@ -6483,11 +6832,10 @@ function confirmAssault(cid){
      {label:"Cancel", fn:closeModal}]);
   if(HAS_DOM) setModalPortrait(cid);
 }
-function renderDrawer(){
-  if(!HAS_DOM)return;
-  const cid=S.selCity; if(!cid)return;
+// The city panel's contents, built without touching the page, so the clock can tell whether an
+// open panel has gone out of date (refreshStalePanels) without redrawing it every frame.
+function drawerContent(cid){
   const r=ruler(cid), mine=isPlayer(cid);
-  $("drawerName").textContent=r.name;
   const typeLabel={city:"City-State",mking:"Merchant-King",nomad:r.civilized?"Civilized People":"Nomadic People"}[r.type];
   let tag=typeLabel;
   if(r.conqueredBy) tag+=r.conqueredBy===S.playerId?" · Your Vassal":` · Vassal of ${S.roles[r.conqueredBy].name}`;
@@ -6496,8 +6844,6 @@ function renderDrawer(){
     tag+=" · Under Siege"+(by.length?" by "+joinNames(by):"");
   }
   if(atWarWithPlayer(cid)) tag+=" · At War with You";
-  $("drawerTag").textContent=tag;
-  const body=$("drawerBody");
   let h="";
   // stats
   h+=`<div class="stat-grid city">`;
@@ -6698,8 +7044,18 @@ function renderDrawer(){
         h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${sideName}</button>`;
     }
   }
-  body.innerHTML=h; plGrammarDOM(body);
+  return {name:r.name, tag, h};
+}
+function renderDrawer(){
+  if(!HAS_DOM)return;
+  const cid=S.selCity; if(!cid)return;
+  const c=drawerContent(cid);
+  $("drawerName").textContent=c.name;
+  $("drawerTag").textContent=c.tag;
+  const body=$("drawerBody");
+  body.innerHTML=c.h; plGrammarDOM(body);
   wireDrawer(cid);
+  _drawerKey=cid+"|"+c.name+"|"+c.tag+"|"+c.h;
 }
 // Turn a list of resource keys into a readable phrase, e.g. ["silver","grain"] -> "silver and grain".
 function merchantGoodsList(list){
@@ -6870,6 +7226,7 @@ function marchReach(loc,mounted){
 function playerMarch(armyId,dest){
   const a=S.armies.find(x=>x.id===armyId); if(!a||!isPlayer(a.owner))return "Not your army.";
   if(a.moving)return "That army is already on the march.";
+  if(shutInBySiege(a))return "Your men are shut in by the siege.";
   const reach=marchReach(a.loc,fullyMounted(a));
   if(!reach.includes(dest))return "That city is out of reach this march.";
   // pathfind first hop
@@ -6928,13 +7285,36 @@ function unitDesc(){ return {
 // board sat at exactly 15 (a power's own population cap) in game after game. Levied men do not
 // count against the COMMANDER's cap (see enforceMPCap), so a levy is the only way any host
 // exceeds its own population.
-function callUpLevy(masterId, vassalId, n){
+function levyDefaultDest(masterId, v){
+  const master=S.roles[masterId];
+  let dest=master.city, best=Infinity;
+  for(const a of armyOf(masterId)){
+    if(a.moving||mpCount(a)<=0) continue;
+    const d=dist(CITIES[v.city],CITIES[a.loc]);
+    if(d<best){ best=d; dest=a.loc; }
+  }
+  return dest;
+}
+// Where the player may send a levy (Paul, Dec 24): stay in the subject's city, your own city, or
+// any place an army of yours stands. The nearest of your armies comes first, as before.
+function levyMusterChoices(vassalId){
+  const v=S.roles[vassalId], out=[], seen=new Set();
+  const add=(cid,note)=>{ if(seen.has(cid)) return; if(cid!==v.city&&!bfsPath(v.city,cid,false)) return; seen.add(cid); out.push({cid,label:`${CITIES[cid].name} · ${note}`}); };
+  const def=levyDefaultDest(S.playerId,v);
+  add(def, def===P().city?"Your City":"Your Army");
+  add(P().city,"Your City");
+  for(const a of armyOf(S.playerId)) if(!a.moving&&mpCount(a)>0) add(a.loc,"Your Army");
+  add(v.city,"Stay There");
+  return out;
+}
+function callUpLevy(masterId, vassalId, n, musterAt){
   const v=S.roles[vassalId], master=S.roles[masterId];
   if(!v||v.conqueredBy!==masterId) return "They are not your vassal.";
   // ⚠️ NEVER levy from a human subject. Stripping the player's men would take away the one thing
   // they still control while paying tribute and unable to fortify — and it would quietly gut
   // their ability to rise later, since `revoltReady` turns on their own men at home.
   if(isPlayer(vassalId) && !isPlayer(masterId)) return "A human realm answers no summons.";
+  if(v.underSiege) return levyBesiegedMsg(v);   // every master, the player included (Paul, Dec 24)
   if(levyWait(vassalId)>0){ const m=Math.max(1,Math.round(levyWait(vassalId)/30)); return `${v.name} answered a levy lately. Ask again in ${m} month${m>1?"s":""}.`; }
   const have=levySpare(vassalId);   // a subject always keeps one man at home
   n=Math.max(0,Math.min(Math.floor(n),have));
@@ -6963,20 +7343,18 @@ function callUpLevy(masterId, vassalId, n){
     const t=Math.min(Math.floor(a.hcs), ridersLeft);
     if(t>0){ a.hcs-=t; hcsTaken+=t; ridersLeft-=t; }
   }
-  // where should they muster? the nearest host of yours, else your own city
-  let dest=master.city, best=Infinity;
-  for(const a of armyOf(masterId)){
-    if(a.moving||mpCount(a)<=0) continue;
-    const d=dist(CITIES[v.city],CITIES[a.loc]);
-    if(d<best){ best=d; dest=a.loc; }
-  }
+  // where should they muster? where the player named (Paul, Dec 24), else the nearest host, else home
+  let dest=levyDefaultDest(masterId, v);
+  if(musterAt && CITIES[musterAt] && (musterAt===v.city || bfsPath(v.city,musterAt,false))) dest=musterAt;
   // `levyFrom` records MEN only — `clampLevies` reconciles it against survivors — so the teams
   // simply belong to the commander once mustered, exactly as captured or traded ones do.
   const levy={id:S.nextArmyId++,owner:masterId,loc:v.city,militia:taken.militia,guards:taken.guards,
     nomads:taken.nomads,hcs:hcsTaken,besieging:null,moving:null,mission:null,levyFrom:{[vassalId]:got}};
   S.armies.push(levy);
   const teamNote=hcsTaken?` with ${goodsStr("hcs",hcsTaken)}`:"";
-  if(isPlayer(masterId)) logEvent(`${v.name} musters ${mpN(got)}${teamNote} at your call and sends them to ${CITIES[dest].name}.`,"good");
+  if(isPlayer(masterId)) logEvent(dest===v.city
+    ? `${v.name} musters ${mpN(got)}${teamNote} at your call, and they wait in ${CITIES[dest].name} for your orders.`
+    : `${v.name} musters ${mpN(got)}${teamNote} at your call and sends them to ${CITIES[dest].name}.`,"good");
   else logEvent(`${master.name} calls up ${mpN(got)}${teamNote} from ${v.name}.`);
   // A levy travels the whole way to the muster point rather than one city at a time: give it a
   // mission and onArmyArrive walks it hop by hop, merging into your host when it gets there.
@@ -6991,18 +7369,21 @@ function callUpLevy(masterId, vassalId, n){
 function confirmLevy(vassalId){
   const v=S.roles[vassalId];
   const have=levySpare(vassalId);
+  if(v.underSiege){ showToast(levyBesiegedMsg(v)); return; }
   if(have<=0){ showToast(`${v.name} has no men to spare.`); return; }
   if(levyWait(vassalId)>0){ const m=Math.max(1,Math.round(levyWait(vassalId)/30)); showToast(`${v.name} answered a levy lately. Ask again in ${m} month${m>1?"s":""}.`); return; }
   showModal(`Call Up a Levy from ${v.name}`, false,
     `<div class="mini-note dlg-lead">
-       ${v.name} can spare <b>${mpN(have)}</b> for the field and keeps one man at home. A subject answers a levy once every 6 months. Those you call up will march to join your nearest host and serve under your banner.
+       ${v.name} can spare <b>${mpN(have)}</b> for the field and keeps one man at home. A subject answers a levy once every 6 months. Those you call up will march wherever you bid them muster and serve under your banner.
        <br><br>They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> Population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.
        <br><br>Their common muster answers first; ${v.name} keeps its trained guards for its own walls as long as it can.
      </div>
-     ${sliderRowHTML("levyN","MPs to Call Up",have,Math.min(have,3),1)}`,
+     ${sliderRowHTML("levyN","MPs to Call Up",have,Math.min(have,3),1)}
+     <div class="field-row"><label>Muster At</label>
+       <select id="levyDest" class="dest-select">${levyMusterChoices(vassalId).map((o,i)=>`<option value="${o.cid}"${i===0?" selected":""}>${o.label}</option>`).join("")}</select></div>`,
     [{label:"Call Up the Levy",cls:"gold",fn:()=>{
         const n=parseInt(($("levyN")||{}).value||"0",10)||0;
-        const err=callUpLevy(S.playerId,vassalId,n);
+        const err=callUpLevy(S.playerId,vassalId,n,($("levyDest")||{}).value||null);
         if(err){ setModalMsg(err,"err"); return; }   // callUpLevy returns the refusal as plain text
         flashThenClose(`<b>${mpN(n)} from ${v.name} ${n===1?"answers":"answer"} your call.</b> The levy takes the field.`,"ok");
       }},
@@ -7088,7 +7469,8 @@ function renderArmyDrawer(){
     // Notes go above the controls, never between buttons.
     const investNote = (!assaultOutcomeAt(a.owner,a.loc) && a.besieging===a.loc)
       ? `This army invests ${ruler(a.loc).name}. With no defenders left in the field, there is nothing to attack, so hold the siege and let hunger do the work. ` : "";
-    h+=`<div class="mini-note">${investNote}All your men march unless you hold some back, and those held back stay here as a separate force.</div>`;
+    const shutNote = shutInBySiege(a) ? `The enemy rings the walls, and no one leaves the city but by sallying out against the siege lines.` : "";
+    h+=`<div class="mini-note">${investNote}${shutNote||"All your men march unless you hold some back, and those held back stay here as a separate force."}</div>`;
     for(const k of ["militia","guards","nomads","hcs"]){
       const max=k==="hcs"?Math.floor(a.hcs):a[k];
       if(max<=0) continue;
@@ -7103,7 +7485,9 @@ function renderArmyDrawer(){
     if(a.besieging && a.besieging!==a.loc && !ruler(a.besieging).cropsBurned){   // where the Burn the Fields section shows, its button does the job (Paul, Dec 21)
       h+=`<label class="field-row" style="margin-top:4px"><input type="checkbox" id="armyBurn"${draft&&draft.burn?" checked":""}> Burn the fields around ${CITIES[a.loc].name} when you leave</label>`;
     }
-    footActs=[{label:"Issue Marching Orders",cls:"war",id:"armyMarch",fn:()=>{}},{label:"Close",fn:closeArmy}];
+    footActs=[shutInBySiege(a)
+      ? {label:"Issue Marching Orders · Shut In by the Siege",disabled:true,fn:()=>{}}
+      : {label:"Issue Marching Orders",cls:"war",id:"armyMarch",fn:()=>{}},{label:"Close",fn:closeArmy}];
     // if standing where there is something to attack, offer a direct assault
     const here=ruler(a.loc);
     const outcome=assaultOutcomeAt(a.owner,a.loc);
@@ -7128,10 +7512,10 @@ function renderArmyDrawer(){
     if(isVassal){
       h+=`<div class="sect">A Vassal's Host</div>`
         +`<div class="mini-note">This army answers to ${owner.name}, who answers to you. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
-      if(!a.moving && levySpare(a.owner)>0 && levyWait(a.owner)<=0)
+      if(!a.moving && !owner.underSiege && levySpare(a.owner)>0 && levyWait(a.owner)<=0)
         footActs=[{label:`Call Up a Levy from ${owner.name}`,cls:"gold",id:"armyLevyBtn",fn:()=>{}},{label:"Close",fn:closeArmy}];
       else
-        footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":levySpare(a.owner)<=0?"Call Up a Levy · No Men to Spare":titleCase(`Call Up a Levy · Ask Again in ${Math.max(1,Math.round(levyWait(a.owner)/30))} Month${Math.round(levyWait(a.owner)/30)>1?"s":""}`),cls:"gold",disabled:true,fn:()=>{}},{label:"Close",fn:closeArmy}];
+        footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":owner.underSiege?"Call Up a Levy · Not While Besieged":levySpare(a.owner)<=0?"Call Up a Levy · No Men to Spare":titleCase(`Call Up a Levy · Ask Again in ${Math.max(1,Math.round(levyWait(a.owner)/30))} Month${Math.round(levyWait(a.owner)/30)>1?"s":""}`),cls:"gold",disabled:true,fn:()=>{}},{label:"Close",fn:closeArmy}];
     } else {
       h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
@@ -7206,6 +7590,7 @@ function splitAndMarch(a,dest,det){
   // reintroduce that name.)
   const reach=marchReach(a.loc,fullyMounted(det));
   if(!reach.includes(dest)) return "That city is out of reach for this detachment.";
+  if(shutInBySiege(a)) return "Your men are shut in by the siege.";
   const path=bfsPath(a.loc,dest,false); if(!path||path.length<2) return "No route there.";
   // if sending everything, just move the army itself
   if(det.militia===a.militia&&det.guards===a.guards&&det.nomads===a.nomads&&det.hcs>=Math.floor(a.hcs)){
@@ -7923,7 +8308,7 @@ function nextMoves(){
         const where=joinNames([...new Set(myField.map(a=>CITIES[a.loc].name))]);
         push(100,`Bring your army home from ${where}`, `${who}${many?"'":"'s"} ${mpN(n)} ${n===1?"is":"are"} marching on ${CITIES[r.city].name}, and only ${mpN(home)} stand${home===1?"s":""} at home.`);
       } else {
-        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your city with ${mpN(n)} against your ${mpN(home)}.${!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, your men will fall back behind the walls.`:` Your men will fight on their own ground.`}`);
+        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your city with ${mpN(n)} against your ${mpN(home)}.${!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, you can withdraw behind the walls or meet them in the field.`:` Your men will fight on their own ground.`}`);
       }
     }
   }
@@ -7963,7 +8348,7 @@ function nextMoves(){
   // --- Vassals and friends ---
   if(c.atWar){
     for(const v of others){
-      if(v.conqueredBy!==me || levyWait(v.id)>0 || levySpare(v.id)<=0) continue;
+      if(v.conqueredBy!==me || v.underSiege || levyWait(v.id)>0 || levySpare(v.id)<=0) continue;
       push(65,`Call up the levy from ${theName(v.name)}`, `${v.name} ${verb(v.id,"is","are")} ready to answer, with ${mpN(levySpare(v.id))} to spare.`);
       break;
     }
@@ -8262,9 +8647,9 @@ function rulesBody(){
   <p>Caravans travel the roads of the Fertile Crescent, city by city, for travel through the desert was hard and dangerous. If a hostile power lies on the road between two cities, its men may fall on the caravans that pass, so it is vital to keep the powers astride the main roads friendly or neutral, whether by gifts, threats, or friendship.</p>
   <p>Two short cuts exist. Babylon and Larsa may each send caravans straight across the desert to Byblos, in one stage and beyond the reach of any raider, at a cost of <b>${DESERT_TOLL} Grain</b> for the guides and pack animals, which nobody receives. And Ugarit and Byblos trade with each other by sea, harbour to harbour, where no raider can touch them.</p>
   <div class="rb-h">Raiding Trade Caravans</div>
-  <p>A ruler may raid a caravan when the trade is not its own and the caravan passes through a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. The other courts raid by the same odds, but only in cities they hold or are besieging, and only the caravans of powers they are at war with or deeply hostile to. Even then they do not fall on every caravan that passes.</p>
+  <p>A ruler may raid a caravan when the trade is not its own and the caravan passes through a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. The other courts raid by the same odds, but only in cities they hold or are besieging, and only the caravans of powers they are at war with or deeply hostile to. Even then they do not fall on every caravan that passes. Your own men raid only when you order it.</p>
   <div class="rb-h">Trading While Under Siege</div>
-  <p>A besieged city may still trade, but its caravans must run the siege lines on the way out or in. The besiegers take most of them; only about one in five slips through in the dark. Through-traffic at a besieged city falls to the besiegers too, not to the ruler shut up behind the walls. Byblos and Ugarit may still trade freely with each other by sea, even under siege.</p>
+  <p>A besieged city may still trade, but its caravans must run the siege lines on the way out or in, and so must any gift sent into or out of it; a gift the besiegers take wins no goodwill. The besiegers take most of them; only about one in five slips through in the dark. Through-traffic at a besieged city falls to the besiegers too, not to the ruler shut up behind the walls. Byblos and Ugarit may still trade freely with each other by sea, even under siege.</p>
 
   <div class="sect">Section Three: Irrigation, Land, and Population</div>
   <p>The ultimate basis for civilization in Mesopotamia was agriculture which, because of the hot dry climate, depended on irrigation, the process that brought water to the crops. The wealth, power, and prosperity of the six river cities depend on it. Each may hold up to <b>30 plots</b>, and each begins with <b>12</b> irrigated. Three rules matter most:</p>
@@ -8295,7 +8680,7 @@ function rulesBody(){
   <div class="rb-h">Training Guards</div>
   <p>Any settled ruler may raise militia to guards, doubling their morale, by paying <b>2 Silver and 4 Grain</b> for each guard every year. Guards are a standing order, trained from your militia and paid each New Year after the harvest comes in. Whatever cannot be paid for goes back to the fields as militia, so a ruler who wants to keep a corps of guards must pay for every one of them year after year. This can get to be very expensive! Nomads who have not settled keep their warriors at morale 3.</p>
   <div class="rb-h">Marching</div>
-  <p>Armies march along the roads, city by city, and take time on the road: a long road takes longer than a short one. An army in which every soldier drives a chariot marches nearly twice as fast. You may split an army, send it anywhere along the roads, and bring it home again.</p>
+  <p>Armies march along the roads, city by city, and take time on the road: a long road takes longer than a short one. An army in which every soldier drives a chariot marches nearly twice as fast. You may split an army, send it anywhere along the roads, and bring it home again. If an enemy army stands at a city on the way, or at a city you did not march against, your army halts there and you decide whether to attack, hold where it stands, or turn back. If war breaks out while your army and an enemy army stand in the same city, you decide whether to attack, hold your ground and let them choose, or fall back toward home at the cost of 1 MP.</p>
   <div class="rb-h">Pitched Battles</div>
   <p>When hostile armies meet, they fight. Each side's strength is its <b>combat factor</b>:</p>
   <p class="rb-formula">Combat Factor = (Total MPs + Total Morale) ÷ 3, rounded to the nearest whole number</p>
@@ -8304,21 +8689,21 @@ function rulesBody(){
   <div class="rb-h">Victory and Routs</div>
   <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw, and each side may fight on or withdraw without further loss. You choose for your own army; if both fight on, the next round is fought at once. A defender who withdraws at home goes behind its walls and is besieged, and one with no walls cannot withdraw. Between two other powers, an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
   <div class="rb-h">Retreating Before a Battle</div>
-  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size must decide before the battle: press on at those odds, or turn for home, losing 1 MP. You decide for your own army; other rulers always turn back. A defender at home facing worse than two to one falls back behind its walls and is besieged rather than meet the enemy in the open. Without walls it must fight.</p>
+  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size must decide before the battle: press on at those odds, or turn for home, losing 1 MP. You decide for your own army; other rulers always turn back. A defender at home facing worse than two to one may withdraw behind its walls and be besieged, or meet the enemy in the field at those odds; beaten there, it goes inside its walls all the same, with fewer men. You decide for your own city; other rulers always withdraw. Without walls a defender must fight. Against anything less than two to one, any defender at home must meet the enemy in the field.</p>
 
   <div class="rb-h">Lines of Communication</div>
   <p>An army far from home must watch the road behind it. If an enemy army takes up position at a city between one of your armies and your home city, riders bring you word, and you decide whether to march home and fight your way through, hold where you stand, or press on. The other powers do not wait: a ruler whose road home is cut calls that army back at once and fights through whatever stands in the way.</p>
 
   <div class="rb-h">Sieges</div>
-  <p>Since it was next to impossible to take a city by assault at this date, the only way to take a walled city was to starve it out, and a city with plenty of food could hold out for a long time. A city whose army has been beaten at home, or that will not face a larger one, shuts its gates and is besieged. Only a city with walls can be besieged; an open city falls to the first army that beats it in the field or finds it undefended.</p>
-  <p>A besieged city eats <b>10 Grain for every Population</b> each year the siege lasts, a little each day, and when its Grain runs out it surrenders. If the siege still holds at the New Year, its harvest and its mines bring in nothing that year. It may not dig new fields, and its caravans must run the siege lines. Guards may still be trained. The besiegers must keep at least one MP before the walls, and the siege ends the moment they all march away or are destroyed. The besieged may sally out against the siege lines at any time, and their soldiers fight with the home-ground bonus; a friend may come to break the siege, and the city may sue for peace.</p>
+  <p>Since it was next to impossible to take a city by assault at this date, the only way to take a walled city was to starve it out, and a city with plenty of food could hold out for a long time. A city whose army has been beaten at home, or that will not face a larger one, shuts its gates and is besieged. When the gates shut in your army's face, you decide whether to stay and starve the city out or march home. Only a city with walls can be besieged; an open city falls to the first army that beats it in the field or finds it undefended.</p>
+  <p>A besieged city eats <b>10 Grain for every Population</b> each year the siege lasts, a little each day, and when its Grain runs out it surrenders. If the siege still holds at the New Year, its harvest and its mines bring in nothing that year. It may not dig new fields, and its caravans must run the siege lines. Guards may still be trained. The besiegers must keep at least one MP before the walls, and the siege ends the moment they all march away or are destroyed. The besieged may sally out against the siege lines at any time, and their soldiers fight with the home-ground bonus. Men shut inside a besieged city cannot march away: their only road out is to sally out against the siege lines. An army that comes home to find its city besieged may fall on the siege lines at once, together with the men within the walls, or go inside and join them; a friend may come to break the siege, and the city may sue for peace.</p>
   <div class="rb-h">Burning the Fields</div>
   <p>An army besieging a city may burn the fields around it. The city then gets no Silver or Grain from its land at the next New Year, even if the siege is lifted before then. Burning does not touch what a city's mines produce. Because a vassal's tribute is a share of its harvest, burning a vassal's fields robs its overlord too.</p>
   <div class="rb-h">Capturing and Sacking Cities</div>
   <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. The victor may also tear down the city walls: the city can then never shut out an army again, which makes it easy to take but also hard to hold.</p>
   <div class="rb-h">Ruling Subject Cities</div>
   <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal renders its overlord <b>half the Silver and Grain its land yielded</b> and <b>half the Gold and Lapis in its storehouse</b>. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
-  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner while always leaving the vassal one man at home. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them.</p>
+  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
   <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
@@ -8516,13 +8901,9 @@ function standingsBody(){
     const order=ROLE_DEFS.map(d=>d.id).sort((a,b)=>(rSnap[b]??0)-(rSnap[a]??0));
     prevRank={}; order.forEach((id,i)=>prevRank[id]=i+1);
   }
-  // How each other power stands toward you; ordinary peace gets no tag.
-  const stanceTag=id=>{
-    const r=S.roles[id];
-    const t = r.conqueredBy===S.playerId ? ["Your Vassal","mine"]
-            : ({war:["At War","war"], hostile:["Hostile","hostile"], friend:["Friendly","friend"]})[stanceOf(id)];
-    return t ? ` <span class="st-tag ${t[1]}">${t[0]}</span>` : "";
-  };
+  // Only your own vassals are tagged here; how each court feels about you is on the Relations view
+  // (Paul, Dec 24: Friendly, Hostile and At War tags taken off Standings; "Keep Your Vassal").
+  const stanceTag=id=>S.roles[id].conqueredBy===S.playerId ? ` <span class="st-tag mine">Your Vassal</span>` : "";
   const move=(id,rank)=>{
     if(!prevRank||prevRank[id]==null) return `<span class="st-mv flat"></span>`;
     const d=prevRank[id]-rank;
@@ -8837,7 +9218,7 @@ function boot(resumed){
 // the browser's data. SAVE_VERSION goes up whenever a change would break older saves.
 const SAVE_KEY="watersOfBabylon.save", SAVE_VERSION=1;
 const SAVE_SKIP=new Set(["decisionQueue","pendingDecisions","selArmy","selCaravan",
-  "_ptr","_armyPos","_carPos","_mkt","_mktDay","_armyMsg","_marchDraft","_deferDecisions","_holdPump","_saveDue"]);
+  "_ptr","_armyPos","_carPos","_mkt","_mktDay","_armyMsg","_marchDraft","_deferDecisions","_holdPump","_saveDue","_homecomingDue","_wallsDue"]);
 function saveGame(){
   if(!HAS_DOM||!S||S.over) return;
   try{
