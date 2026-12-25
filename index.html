@@ -2955,9 +2955,9 @@ function showHillsWithdrawReport(defR, up, before){   // before: they would not 
   if(!HAS_DOM) return;
   queueDecision(()=>{
     showModal(`The ${defR.name} Withdraw into the Hills`, false,
-      `<div class="mini-note dlg-lead">The <b>${defR.name}</b> will not ${before?"meet you in the field":"fight on"}. Their <b>${mpN(up)}</b> draw off into the hills with their families, their herds, and all they own, before your men can close again.</div>
+      `<div class="mini-note dlg-lead">The <b>${defR.name}</b> will not ${before?"meet you in the field":"fight on"}. Their <b>${mpN(up)}</b> ${up===1?"draws":"draw"} off into the hills with their families, their herds, and all they own, before your men can close again.</div>
        <p class="mini-note">Your army holds the empty camp, and there is nothing left to hold here. They will come down again once no enemy stands in the camp.</p>`,
-      [{label:"Hold the Ground",fn:closeModal}]);
+      [{label:"Continue",fn:closeModal}]);
     setModalPortrait(defR.id);
   });
 }
@@ -2967,9 +2967,9 @@ function showOwnHillsWithdrawReport(foeId, up){   // foeId: one power, or a list
   const foe=joinNames(ids.map(id=>S.roles[id].name)), pl=ids.length>1||plName(foe);
   queueDecision(()=>{
     showModal(`Your People Withdraw into the Hills`, false,
-      `<div class="mini-note dlg-lead">Your <b>${mpN(up)}</b> draw off into the hills with your families, your herds, and all you own. <b>${foe}</b> ${pl?"find":"finds"} only an empty camp and ${pl?"turn":"turns"} for home.</div>
+      `<div class="mini-note dlg-lead">Your <b>${mpN(up)}</b> ${up===1?"draws":"draw"} off into the hills with your families, your herds, and all you own. <b>${foe}</b> ${pl?"find":"finds"} only an empty camp and ${pl?"turn":"turns"} for home.</div>
        <p class="mini-note">Your warriors will come down to the camp once no enemy stands there.</p>`,
-      [{label:"Back to the Camp",fn:closeModal}]);
+      [{label:"Continue",fn:closeModal}]);
     setModalPortrait(foeId);
   });
 }
