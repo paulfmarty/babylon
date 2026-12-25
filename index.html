@@ -1468,6 +1468,14 @@ function loseOneMP(a){
 // game never decides for them; a computer army falls back by temperament.
 const FALLBACK_ODDS=1.5;
 function aiChoosesFallBack(owner){ return rnd() < Math.max(0.1, 0.8-effAg(owner)); }
+// An unsettled people outnumbered in its own camp (Paul, Dec 25: "Raise it past 2 to 1"): by
+// temperament as above, but past two to one even a bold people takes to the hills about half the
+// time, and a cautious one nearly always.
+function aiCampTakesToHills(owner, attMP, defMP){
+  const base=Math.max(0.1, 0.8-effAg(owner));
+  const p = attMP>defMP*RETREAT_ODDS ? Math.min(0.95, Math.max(0.5, base+0.4)) : base;
+  return rnd() < p;
+}
 function fallBackArmies(armies,owner){
   const big=armies.slice().sort((x,y)=>mpCount(y)-mpCount(x))[0];
   if(big) loseOneMP(big);
@@ -1530,6 +1538,34 @@ function forcedPreBattleRetreat(army, defArmies, cid, defHome, meet){   // meet:
     return true;
   }
 
+  // (2a) THE PLAYER'S OWN UNSETTLED CAMP (Paul, Dec 25). A people with no walls and no fields is
+  // always asked, at any odds, whether to meet the attackers in the field or withdraw into the
+  // hills with its families and goods (showHillsChoice). Nomad armies are small, so the 2:1 rule
+  // below would leave them almost no choice at all. Computer camps keep the old rule and fight.
+  if(!meet && defHome && isWildCamp(defR) && isPlayer(defR.id) && HAS_DOM
+     && defArmies.some(a=>isPlayer(a.owner))){
+    if(S._wallsDue && S._wallsDue.cid===cid){ if(!S._wallsDue.owners.includes(army.owner)) S._wallsDue.owners.push(army.owner); }
+    else { S._wallsDue={cid, owners:[army.owner], hills:true}; queueDecision(showHillsChoice); }
+    return true;
+  }
+  // (2b) A COMPUTER PEOPLE'S UNSETTLED CAMP (Paul, Dec 25: "Build your suggestion"). Outnumbered,
+  // it chooses by temperament, as a computer army chooses to fall back on the road: the cautious
+  // often take to the hills, the bold seldom. At even odds or better it stands. Gone, it keeps its
+  // goods; the attackers find an empty camp, and a computer host turns for home (the player's stays).
+  if(!meet && defHome && isWildCamp(defR) && !isPlayer(defR.id)
+     && defArmies.every(a=>a.owner===defR.id) && attMP>defMP && aiCampTakesToHills(defR.id,attMP,defMP)){
+    const up=sendToHills(defR), where=CITIES[cid].name;
+    if(isPlayer(army.owner)){
+      for(const a of S.armies) if(isPlayer(a.owner)&&a.loc===cid&&!a.moving) a.huntedAt=cid;
+      logEvent(`${defR.name} will not meet your ${mpN(attMP)} with ${mpN(defMP)}, and ${plName(defR.name)?"withdraw":"withdraws"} into the hills with their families and all they own.`,"war");
+      showHillsWithdrawReport(defR, up, true);
+    } else {
+      logEvent(`${defR.name} will not meet ${possName(attName)} ${mpN(attMP)} with ${mpN(defMP)}, and ${plName(defR.name)?"withdraw":"withdraws"} into the hills.`);
+      retreatHome(S.armies.filter(a=>a.owner===army.owner&&a.loc===cid&&!a.moving&&mpCount(a)>0),army.owner);
+    }
+    syncMap();
+    return true;
+  }
   // (2) THE DEFENDER is at home and overmatched: it withdraws behind its walls rather than be
   // destroyed in the open. Without walls there is nowhere to withdraw TO, so it must fight.
   // When the city is the PLAYER'S, they choose (Paul, Dec 24): withdraw behind the walls, or meet
@@ -1611,8 +1647,12 @@ function fieldFoesAt(owner,cid){
     const rivals=foes.filter(a=>a.besieging===cid);
     if(rivals.length) return rivals;
   }
-  const investing=defR && defR.underSiege && S.armies.some(a=>a.owner===owner&&a.besieging===cid&&!a.moving);
-  return foes.filter(a=>!(investing && a.owner===defR.id));
+  // The ruler's men are shut behind their gates whenever ANYONE invests the city, not only when
+  // `owner` already does (Paul, Dec 25: his Kassites reached Babylon, besieged by Larsa, and fought
+  // Babylon's garrison with its home bonus as if it had come out to meet them). A newcomer at war
+  // with the ruler finds no one in the open and joins the siege; the garrison can still sally.
+  const shut=defR && defR.underSiege && cid===defR.city && besiegersOf(cid).length>0;
+  return foes.filter(a=>!(shut && a.owner===defR.id && a.besieging!==cid));
 }
 // A battle is fought on the defender's home ground only when men who hold the city are in it:
 // besiegers camped outside someone else's walls are not defending that city, so they get no home
@@ -2143,7 +2183,8 @@ function showRoadBlocked(army,cid,from,to){
     : `Your ${force(myMP,myHC)} reach <b>${where}</b> and find <b>${names}</b> already there, ${force(theirMP,theirHC)} strong.`;
   showModal(to ? `Your Road Is Blocked` : `${names} ${nameList.length>1||plName(names)?"Stand":"Stands"} at ${where}`, true,
     `<div class="mini-note dlg-lead">${lead} Your captains can attack them, hold where they stand, or turn back${back?` to <b>${back}</b>`:""}.</div>`,
-    [{label:"Attack",cls:"war",fn:()=>closeModalThen(()=>{ if(roadMine(cid).length&&fieldFoesAt(S.playerId,cid).length) playerAssault(cid); })},
+    // One foe is named on the button, more than one keeps plain "Attack" (Paul, Dec 25: "Name the enemy").
+    [{label:nameList.length===1?titleCase(`Attack ${theName(nameList[0])}`):"Attack",cls:"war",fn:()=>closeModalThen(()=>{ if(roadMine(cid).length&&fieldFoesAt(S.playerId,cid).length) playerAssault(cid); })},
      {label:"Hold Here",fn:()=>closeModalThen(()=>{
         logEvent(`Your army halts at ${where}, face to face with ${names}.`,"war");
         (S._standoff=S._standoff||{})[cid]=S.day; syncMap();
@@ -2339,6 +2380,57 @@ function showWallsChoice(){
         logEvent(`You will not meet ${mpN(sum(att))} in the open with ${mpN(myMP)}, and withdraw behind the walls of ${where}.`,"war");
         if(att[0]!==lead){ beginSiege(att[0],cid); for(const o of att.slice(1)) if(o.besieging!==cid){ if(o.owner===att[0].owner){ o.besieging=cid; o.mission=null; } else joinSiege(o,cid); } }
         else besiegeAll();
+        syncMap(); if(S.selCity) renderDrawer();
+      })}]);
+  setModalPortrait(lead.owner);
+}
+// An enemy marches on the player's own camp while the player rules an unsettled people (Paul, Dec 25).
+// Unlike a walled city, the choice comes at ANY odds: meet them in the field (an ordinary defense at
+// home; beaten, the survivors flee into the hills as before), or withdraw into the hills at once with
+// the families, the herds, and all the goods, as after a drawn battle. The camp shares S._wallsDue
+// with the walls choice, so a column arriving while the dialog waits is counted into it.
+function showHillsChoice(){
+  const due=S._wallsDue;
+  if(!due){ pumpDecisions(); return; }
+  const done=()=>{ if(S._wallsDue===due) S._wallsDue=null; };
+  const me=P(), cid=due.cid, where=CITIES[cid].name;
+  let att=wallsAttackers(due);
+  const others=arr=>arr.length>1?arr.slice(1):true;
+  if(!att.length || me.city!==cid){ done(); pumpDecisions(); return; }      // they moved on before the dialog came up
+  if(!isWildCamp(me)){ done(); aiEngage(att[0],cid,true); pumpDecisions(); return; }
+  const lead=att[0];
+  const sum=arr=>arr.reduce((n,a)=>n+mpCount(a),0), hcOf=arr=>arr.reduce((n,a)=>n+Math.floor(a.hcs),0);
+  const defs=foesAt(lead.owner,cid), mine=defs.filter(a=>isPlayer(a.owner));
+  const attMP=sum(att), defMP=sum(defs), myMP=sum(mine), allyMP=defMP-myMP;
+  // Nobody of yours left in the camp to choose for: whoever stands there meets them, or the camp is empty.
+  if(myMP<=0){ done(); aiEngage(lead,cid,true,others(att)); pumpDecisions(); return; }
+  const attHC=hcOf(att), myHC=hcOf(mine);
+  const nameList=[...new Set(att.map(a=>S.roles[a.owner].name))], names=joinNames(nameList);
+  const many=nameList.length>1||plName(names);
+  const odds = attMP>defMP*RETREAT_ODDS ? `They outnumber you more than two to one.`
+             : attMP>defMP ? `They outnumber you.`
+             : attMP===defMP ? `The two hosts are evenly matched.`
+             : `Your warriors outnumber them.`;
+  showModal(`${names} ${many?"March":"Marches"} on ${where}`, true,
+    dlgParas(`<b>${names}</b> ${many?"march":"marches"} on <b>${where}</b> with <b>${mpN(attMP)}</b>${attHC?` and <b>${goodsStr("hcs",attHC)}</b>`:""}, against the <b>${mpN(myMP)}</b>${myHC?` and <b>${goodsStr("hcs",myHC)}</b>`:""} you have in the camp${allyMP>0?`, with your allies' <b>${mpN(allyMP)}</b>`:""}. ${odds}`,
+      `Your warriors can meet them in the field, or withdraw into the hills with your families, your herds, and all you own, and come down again once no enemy stands in the camp. Beaten in the field, they would still flee into the hills, but fewer of them, and your goods might be lost.`),
+    [{label:"Meet Them in the Field", cls:"war", fn:()=>closeModalThen(()=>{
+        done(); att=wallsAttackers(due); if(!att.length) return;
+        logEvent(`Your warriors ride out of the camp to meet ${joinNames([...new Set(att.map(a=>S.roles[a.owner].name))])} in the field.`,"war");
+        aiEngage(att[0],cid,true,others(att));
+      })},
+     {label:"Withdraw into the Hills", fn:()=>closeModalThen(()=>{
+        done(); att=wallsAttackers(due);
+        if(!att.length){ syncMap(); return; }                      // they have gone already
+        const theirMP=sum(att), up=sendToHills(P());
+        logEvent(`Your warriors will not meet ${mpN(theirMP)} in the field, and withdraw into the hills with your families and all you own.`,"war");
+        if(foesAt(att[0].owner,cid).length){ aiEngage(att[0],cid,true,others(att)); }   // allies left in the camp stand and fight
+        else {
+          // An empty camp, with everyone up in the hills: there is nothing to take, and they turn for home.
+          const owners=[...new Set(att.map(a=>a.owner))];
+          for(const o of owners) retreatHome(att.filter(a=>a.owner===o),o);
+          if(up>0) showOwnHillsWithdrawReport(owners, up);
+        }
         syncMap(); if(S.selCity) renderDrawer();
       })}]);
   setModalPortrait(lead.owner);
@@ -2544,6 +2636,14 @@ function playerEngage(army,cid,noFallBack,pressOn){
       // rather than re-announcing it. Same rule the AI follows in aiEngage.
       if(defR.walls && defR.underSiege && besiegersOf(cid).some(a=>a.owner===army.owner&&a!==army)){
         if(army.besieging!==cid) joinSiege(army,cid); return; }
+      // Someone else already invests it (Paul, Dec 25): the garrison is shut inside, so your army
+      // joins the siege, and you choose whether to stay.
+      if(defR.walls && defR.underSiege && besiegersOf(cid).some(a=>a!==army)){
+        const others=[...new Set(besiegersOf(cid).filter(a=>a.owner!==army.owner).map(a=>S.roles[a.owner].name))];
+        if(army.besieging!==cid) joinSiege(army,cid);
+        offerSiegeChoice(cid, `${CITIES[cid].name} Is Already Under Siege`,
+          `Your army reaches <b>${CITIES[cid].name}</b> to find <b>${joinNames(others)}</b> already camped before the walls, and ${defR.name} shut inside. There is no one to meet in the open, so your men join the siege.`);
+        return; }
       if(defR.walls){ beginSiege(army,cid);
         offerSiegeChoice(cid, `The Gates of ${CITIES[cid].name} Are Shut`, `Your army reaches <b>${CITIES[cid].name}</b> to find no one to fight in the open. ${defR.name} ${plName(defR.name)?"have":"has"} shut the gates and ${plName(defR.name)?"wait":"waits"} behind the walls.`);
         return; }
@@ -2633,15 +2733,15 @@ function playerEngage(army,cid,noFallBack,pressOn){
 function joinSiege(army,cid){
   const defR=ruler(cid);
   army.besieging=cid; army.mission=null;
-  const who=S.roles[army.owner].name;
-  logEvent(`${who} arrives before ${CITIES[cid].name} and joins the siege.`,"war");
+  const who=S.roles[army.owner].name, pl=plName(who);
+  logEvent(`${who} ${pl?"arrive":"arrives"} before ${CITIES[cid].name} and ${pl?"join":"join"+"s"} the siege.`,"war");
   if(isPlayer(defR.id)){
     const all=besiegersOf(cid);
     const names=[...new Set(all.map(a=>S.roles[a.owner].name))];
     const mp=all.reduce((n,a)=>n+mpCount(a),0);
     queueDecision(()=>{
-      showModal(`${who} Joins the Siege`, true,
-        `<div class="mini-note dlg-lead"><b>${who}</b> has come up before ${CITIES[cid].name} and thrown their strength in with the besiegers.</div>
+      showModal(`${who} ${pl?"Join":"Joins"} the Siege`, true,
+        `<div class="mini-note dlg-lead"><b>${who}</b> ${pl?"have":"has"} come up before ${CITIES[cid].name} and thrown their strength in with the besiegers.</div>
          <p class="mini-note">${names.length>1?`${joinNames(names)} now invest the city`:`${names[0]} invests the city`} with <b>${mpN(mp)}</b> in all. Your granary is what stands between you and surrender.</p>`,
         [{label:"Hold Fast",fn:closeModal}]);
       setModalPortrait(army.owner);
@@ -2851,19 +2951,20 @@ function nomadsScatter(defR, victorArmy){
   return {mp, outcome:esc.outcome, loot:esc.loot, line, nomad:defR.id, victor:vid};
 }
 // Reports for a withdrawal into the hills after a drawn battle the player was in (Paul, Dec 23).
-function showHillsWithdrawReport(defR, up){
+function showHillsWithdrawReport(defR, up, before){   // before: they would not give battle at all (Paul, Dec 25)
   if(!HAS_DOM) return;
   queueDecision(()=>{
     showModal(`The ${defR.name} Withdraw into the Hills`, false,
-      `<div class="mini-note dlg-lead">The <b>${defR.name}</b> will not fight on. Their <b>${mpN(up)}</b> draw off into the hills with their families, their herds, and all they own, before your men can close again.</div>
+      `<div class="mini-note dlg-lead">The <b>${defR.name}</b> will not ${before?"meet you in the field":"fight on"}. Their <b>${mpN(up)}</b> draw off into the hills with their families, their herds, and all they own, before your men can close again.</div>
        <p class="mini-note">Your army holds the empty camp, and there is nothing left to hold here. They will come down again once no enemy stands in the camp.</p>`,
       [{label:"Hold the Ground",fn:closeModal}]);
     setModalPortrait(defR.id);
   });
 }
-function showOwnHillsWithdrawReport(foeId, up){
+function showOwnHillsWithdrawReport(foeId, up){   // foeId: one power, or a list of them
   if(!HAS_DOM) return;
-  const foe=S.roles[foeId].name, pl=plName(foe);
+  const ids=[...new Set([].concat(foeId))]; foeId=ids[0];
+  const foe=joinNames(ids.map(id=>S.roles[id].name)), pl=ids.length>1||plName(foe);
   queueDecision(()=>{
     showModal(`Your People Withdraw into the Hills`, false,
       `<div class="mini-note dlg-lead">Your <b>${mpN(up)}</b> draw off into the hills with your families, your herds, and all you own. <b>${foe}</b> ${pl?"find":"finds"} only an empty camp and ${pl?"turn":"turns"} for home.</div>
@@ -6176,7 +6277,7 @@ function showFaceToFace(loc,foeOwner){
   const atHome=me.city===loc, many=plName(F.name);
   showModal(`Face to Face at ${where}`, true,
     `<div class="mini-note dlg-lead">You are at war with <b>${F.name}</b>, and ${many?"their":"its"} ${force(sum(theirs),hcOf(theirs))} stand at <b>${where}</b> face to face with your ${force(sum(mine),hcOf(mine))}. Your captains can attack them, hold their ground and see what ${F.name} ${many?"do":"does"}, or fall back toward home, losing <b>1 MP</b> covering the withdrawal.</div>`,
-    [{label:"Attack",cls:"war",fn:()=>closeModalThen(()=>{
+    [{label:titleCase(`Attack ${theName(F.name)}`),cls:"war",fn:()=>closeModalThen(()=>{
         if(roadMine(loc).length&&fieldFoesAt(S.playerId,loc).length) playerAssault(loc); })},
      {label:"Hold Your Ground",fn:()=>closeModalThen(()=>faceToFaceHold(loc,foeOwner))},
      {label:atHome?"Fall Back · You Are Already Home":"Fall Back",disabled:atHome,fn:()=>closeModalThen(()=>{
@@ -7114,8 +7215,17 @@ function wireCityPanel(cid,which){
 // ---- Diplomacy: full-width buttons that open a confirmation modal with the rival's portrait ----
 // `cid` is the power you make war on. `at` is the city whose panel you asked from: when that is
 // one of their subjects (whose wars are its master's), your men standing there attack there.
+// Why "Declare War" on a vassal's panel names its master (Paul, Dec 25): one sentence, used under
+// the button and at the top of the dialog. A chain of vassals names the master at the top.
+function vassalWarNote(vid){
+  const v=S.roles[vid]; if(!v||!v.conqueredBy) return "";
+  const top=warSide(vid); if(isPlayer(top)||top===vid) return "";
+  const m=S.roles[v.conqueredBy], t=S.roles[top], vp=plName(v.name), tp=plName(t.name);
+  return plGrammar(`${v.name} ${vp?"are":"is"} ${possName(m.name)} vassal${vp?"s":""}${m.id!==top?`, and ${m.name} ${plName(m.name)?"answer":"answers"} to ${t.name}`:""}, so war with ${v.name} is war with ${t.name} and every city ${tp?"they hold":"it holds"}.`);
+}
 function confirmDeclareWar(cid, at){
   const r=S.roles[cid]; at=at||cid;
+  const vNote = (at!==cid && warSide(at)===cid) ? vassalWarNote(at) : "";
   // A vassal shares its master's wars, so say who comes in with them.
   const subs=ROLE_DEFS.map(d=>d.id).filter(id=>id!==cid && warSide(id)===cid);
   const subMP=subs.reduce((n,id)=>n+totalMPs(id),0);
@@ -7123,7 +7233,7 @@ function confirmDeclareWar(cid, at){
     ? ` ${joinNames(subs.map(id=>S.roles[id].name))} ${subs.length>1||plName(S.roles[subs[0]].name)?"answer":"answers"} to ${r.name} and would be at war with you too${subMP?`, with ${mpN(subMP)} more`:""}.`
     : "";
   showModal(`Declare War on ${r.name}`, true,
-    `<div class="mini-note dlg-lead">You would declare war on ${r.name}, and let steel, not words, settle matters between you. They become your sworn enemy from this day, and their court will long remember it.</div><p class="mini-note">You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>.${subLine}</p>`,
+    `<div class="mini-note dlg-lead">${vNote?vNote+" ":""}You would declare war on ${r.name}, and let steel, not words, settle matters between you. They become your sworn enemy from this day, and their court will long remember it.</div><p class="mini-note">You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>.${subLine}</p>`,
     [{label:"Declare War", cls:"war", fn:()=>closeModalThen(()=>{
         declareWarBetween(S.playerId,cid); S.rel[cid]=clamp((S.rel[cid]||0)-60,-100,100); bumpGrudge(cid,S.playerId,20);
         logEvent(`You declare war on ${r.name}!`,"war");
@@ -7182,6 +7292,7 @@ function noteStanceShifts(){
 function markStanceSeen(id){ if(S._stanceSeen && S.roles[id] && !S.roles[id].conqueredBy) S._stanceSeen[id]=stanceOf(id); }
 function confirmOfferFriendship(cid){
   const r=S.roles[cid];
+  if(r.conqueredBy && !isPlayer(warSide(cid))){ showToast(`${r.name} takes ${possName(S.roles[warSide(cid)].name)} part.`); return; }
   showModal(`Offer Friendship to ${r.name}`, false,
     `<div class="mini-note dlg-lead">You would send envoys bearing tokens of friendship and warm words to ${r.name}, seeking closer ties between your peoples. They may embrace your friendship — or, if their court mistrusts you, turn your envoys away.</div>`,
     [{label:"Offer Friendship", cls:"field", fn:()=>{
@@ -7490,6 +7601,10 @@ function drawerContent(cid){
             h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">${aidWaitLabel(cand)}</button>`;
           else h+=`<button class="btn field" id="doCallAidOne" style="width:100%;margin-bottom:8px">Call on ${r.name} for Aid</button>`;
         }
+      } else if(r.conqueredBy && !isPlayer(warSide(cid))){
+        // Another court's vassal takes its master's part toward you (Paul, Dec 25): its tag follows
+        // the master's, so a friendship it accepted changed nothing you could see.
+        h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">Offer Friendship · They Take Their Master's Part</button>`;
       } else if(cdLeft>0){
         const months=Math.max(1,Math.round(cdLeft/30));
         const wait=`${months} Month${months>1?"s":""}`;
@@ -7503,7 +7618,8 @@ function drawerContent(cid){
       if(isPlayer(side))   // a subject of one of your own vassals
         h+=`<button class="btn war" disabled style="width:100%">${titleCase(`Declare War on ${r.name} · They Answer to You`)}</button>`;
       else
-        h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${sideName}</button>`;
+        h+=`<button class="btn war" id="doDeclareWar" style="width:100%">Declare War on ${sideName}</button>`
+          + (side!==cid ? `<div class="mini-note" style="margin-top:6px">${vassalWarNote(cid)}</div>` : "");
     }
   }
   return {name:r.name, tag, h};
@@ -8840,7 +8956,7 @@ function nextMoves(){
         const where=joinNames([...new Set(myField.map(a=>CITIES[a.loc].name))]);
         push(100,`Bring your army home from ${where}`, `${who}${many?"'":"'s"} ${mpN(n)} ${n===1?"is":"are"} marching on ${CITIES[r.city].name}, and only ${mpN(home)} stand${home===1?"s":""} at home.`);
       } else {
-        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your city with ${mpN(n)} against your ${mpN(home)}.${!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, you can withdraw behind the walls or meet them in the field.`:` Your men will fight on their own ground.`}`);
+        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your ${isWildCamp(r)?"camp":"city"} with ${mpN(n)} against your ${mpN(home)}.${isWildCamp(r)?` Your warriors can meet them in the field, or withdraw into the hills with your families and all you own.`:!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, you can withdraw behind the walls or meet them in the field.`:` Your men will fight on their own ground.`}`);
       }
     }
   }
@@ -9228,7 +9344,7 @@ function rulesBody(){
   <div class="rb-h">Victory and Routs</div>
   <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw, and each side may fight on or withdraw without further loss. You choose for your own army; if both fight on, the next round is fought at once. A defender who withdraws at home goes behind its walls and is besieged, and one with no walls cannot withdraw. Between two other powers, an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
   <div class="rb-h">Retreating Before a Battle</div>
-  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size must decide before the battle: press on at those odds, or turn for home, losing 1 MP. You decide for your own army; other rulers always turn back. A defender at home facing worse than two to one may withdraw behind its walls and be besieged, or meet the enemy in the field at those odds; beaten there, it goes inside its walls all the same, with fewer men. You decide for your own city; other rulers always withdraw. Without walls a defender must fight. Against anything less than two to one, any defender at home must meet the enemy in the field.</p>
+  <p>An army away from home that a much larger force falls upon, with half again its numbers or more, may fall back toward home before the battle, losing 1 MP covering the withdrawal. You choose for your own army; other rulers choose by their temperament, the bold seldom and the cautious often. An army that marches on a force more than twice its size must decide before the battle: press on at those odds, or turn for home, losing 1 MP. You decide for your own army; other rulers always turn back. A defender at home facing worse than two to one may withdraw behind its walls and be besieged, or meet the enemy in the field at those odds; beaten there, it goes inside its walls all the same, with fewer men. You decide for your own city; other rulers always withdraw. Without walls a defender must fight. Against anything less than two to one, any defender at home must meet the enemy in the field. If you lead nomads who have not settled, you choose at any odds when an army marches on your camp: meet it in the field, or withdraw into the hills with your families and all you own. Other unsettled peoples choose by their temperament when outnumbered, the bold seldom taking to the hills and the cautious often; outnumbered more than two to one, even the bold go about half the time and the cautious nearly always. At even odds or better they stand and fight.</p>
 
   <div class="rb-h">Lines of Communication</div>
   <p>An army far from home must watch the road behind it. If an enemy army takes up position at a city between one of your armies and your home city, riders bring you word, and you decide whether to march home and fight your way through, hold where you stand, or press on. The other powers do not wait: a ruler whose road home is cut calls that army back at once and fights through whatever stands in the way.</p>
@@ -9245,7 +9361,7 @@ function rulesBody(){
   <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its soldiers to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
-  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
+  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army, unless they withdraw into the hills before the battle with their families and all they own, coming down again once the invader has gone. If you lead them, you may do this whatever the odds; other peoples do it only when outnumbered, the cautious more often than the bold, and far more often against odds worse than two to one. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold.</p>
   <div class="rb-h">The Horse and Chariot</div>
   <p>About this time in history the nomads to the north of the Fertile Crescent arrived with the horse and chariot. Each nomad people begins with <b>3 teams</b>. Each team carries one soldier, and only <b>guards and nomad warriors</b> can drive one: peasant militia never learned, so teams held by militia stand idle. A soldier driving a chariot gains two special abilities:</p>
   <ul class="rb-list">
@@ -9272,7 +9388,7 @@ function rulesBody(){
   <div class="sect">Section Six: Diplomacy</div>
   <p>Every court has its own mind, and remembers how you have treated it.</p>
   <div class="rb-h">Gifts and Friendship</div>
-  <p>A gift of Gold, Silver, or Lapis warms a court's regard for you. A gift means more to a court that barely knows you than to one already fond of you. You may offer friendship to any court at peace with you. The warmer its regard for you, the likelier it is to accept, a recent gift helps, and a grudge works against you; even a court that has no opinion of you yet may say yes. If it refuses, you must wait <b>12 months</b> before asking again. Friendly powers will not take up arms against each other and may march to each other's aid. Regard fades slowly over the years unless it is kept up. Gifts and peace purses go with your envoys and arrive at once. Tribute and ransoms are goods, and travel by caravan.</p>
+  <p>A gift of Gold, Silver, or Lapis warms a court's regard for you. A gift means more to a court that barely knows you than to one already fond of you. You may offer friendship to any court at peace with you, except a city held as another court's vassal, which takes its master's part toward you and counts you a friend only when its master does. The warmer its regard for you, the likelier it is to accept, a recent gift helps, and a grudge works against you; even a court that has no opinion of you yet may say yes. If it refuses, you must wait <b>12 months</b> before asking again. Friendly powers will not take up arms against each other and may march to each other's aid. Regard fades slowly over the years unless it is kept up. Gifts and peace purses go with your envoys and arrive at once. Tribute and ransoms are goods, and travel by caravan.</p>
   <p>Other courts send envoys of their own now and then: to offer friendship, to pass on news, or with a small gift. A friend under siege may beg your help. Answering means war with its besieger and wins you renown, and refusing costs you that friend's regard.</p>
   <div class="rb-h">Tribute</div>
   <p>You may demand tribute from any court at peace with you. Strength is the chief argument, and a smaller demand is easier to swallow. A court that is fond of you is likelier to take offense, and one already besieged by someone else is in no position to argue. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. If they refuse, you must wait <b>12 months</b> before demanding tribute of that court again. No court pays a ruler who is besieged, and tribute from a court besieged by someone else must run the siege lines to reach you. Other courts may demand tribute of you too, asking for one good; if you are short of it, they will take Silver in its place. Refusing them means war.</p>
