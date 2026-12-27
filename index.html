@@ -110,7 +110,7 @@ body{
   fill:#2a1c0c;text-anchor:middle;pointer-events:none}
 .city-bar.s-mine + .city-barname,.city-bar.s-friend + .city-barname,
 .city-bar.s-war + .city-barname{fill:#fff4de}
-.city-hit:hover image{filter:brightness(1.1)}
+/* no icon brightening on hover: the ring alone shows it, as for armies and caravans (Paul, Dec 26) */
 .city-hit:hover .selring{opacity:.6}
 .selring{fill:none;stroke:var(--lapis-lit);stroke-width:3;opacity:0;transition:opacity .2s}
 .selring.hover:not(.on){opacity:.6}
@@ -316,6 +316,7 @@ button{font-family:'Alegreya',serif;cursor:pointer}
   text-transform:uppercase}
 .stat .v{font-family:'Cinzel',serif;font-weight:600;font-size:19px;color:var(--ink);margin-top:1px}
 .stat .v small{font-size:12.5px;font-weight:400;color:var(--ink-soft)}
+.stat .crops-note{font-size:12.5px;line-height:1.1;color:var(--war);margin-top:-1px}
 
 
 .sect{margin:18px 0 8px;font-family:'Cinzel',serif;font-weight:600;font-size:16px;
@@ -719,6 +720,36 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 #roleFlavor .rf-line{color:var(--tan-lit);font-size:16px;line-height:1.5;font-style:italic;margin:0 0 6px}
 #roleFlavor .rf-note{color:var(--river-lit);font-size:13.5px;line-height:1.45;margin:0;opacity:.85}
 .hidden{display:none!important}
+/* Test Game setup screen (?test in the address, Paul Dec 26). A tool for testing, never seen in play. */
+#testSetup{position:absolute;inset:0;z-index:61;overflow-y:auto;padding:24px 16px 40px;
+  background:radial-gradient(ellipse at 50% 20%,var(--lapis-lit),var(--lapis-deep) 70%);user-select:text}
+#testSetup .tg-wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#testSetup h1{font-family:'Cinzel',serif;font-weight:700;font-size:24px;color:var(--gold-lit);margin:0;text-align:center;letter-spacing:2px}
+#testSetup .tg-lead{color:var(--tan-lit);font-size:16px;line-height:1.5;margin:0 0 4px;text-align:center}
+#testSetup .tg-role{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tan-lit);font-size:16px;font-weight:600}
+#testSetup select,#testSetup input[type=number]{font-family:inherit;font-size:14.5px;padding:4px 6px;border:1px solid var(--panel-line);
+  border-radius:5px;background:#f3e9cf;color:var(--ink)}
+#testSetup input[type=number]{width:84px}
+.tg-card{background:var(--panel);border:1.5px solid var(--panel-line);border-radius:8px;padding:8px 12px;color:var(--ink)}
+.tg-card.on{border-color:var(--gold-deep);box-shadow:0 0 0 1px var(--gold) inset}
+.tg-head{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-weight:600;font-size:16px;cursor:pointer}
+.tg-head input{width:18px;height:18px;margin:0;cursor:pointer}
+.tg-body{display:none;padding:4px 0 2px 26px}
+.tg-card.on .tg-body{display:block}
+.tg-note{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;line-height:1.4}
+.tg-rows{display:flex;flex-direction:column;gap:8px}
+.tg-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:6px 0;border-top:1px solid rgba(138,109,66,.35)}
+.tg-row:first-child{border-top:none}
+.tg-f{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink-soft)}
+.tg-remove,.tg-add,.tg-back{font-family:inherit;font-size:14.5px;padding:4px 12px;border:1px solid var(--panel-line);border-radius:5px;
+  background:#efe2c2;color:var(--ink);cursor:pointer}
+.tg-add{margin-top:8px}
+#tgProblems{background:#f6dccd;border:1.5px solid var(--war);border-radius:8px;padding:10px 14px;color:var(--war-deep);font-size:16px}
+#tgProblems ul{margin:6px 0 0;padding-left:22px}
+.tg-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin-top:8px}
+.tg-back{background:transparent;color:var(--tan-lit);border-color:rgba(232,217,184,.5)}
+#splashFoot .ver{cursor:default}
+@media (max-width:1200px){ #testSetup{position:fixed} }
 
 @media (max-width:1200px){  /* phone layout: below this the two sidebars leave the map too narrow (Paul, Dec 20) */
   .modal-footrow{flex-wrap:wrap}
@@ -882,6 +913,8 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
     <button class="big-start" id="beginBtn" disabled>Choose a People</button>
     <div class="splash-foot" id="splashFoot"></div>
   </div>
+  <!-- Test Game setup: shown instead of the title when the address ends in ?test -->
+  <div id="testSetup" class="hidden"></div>
 </div>
 <script>
 "use strict";
@@ -899,7 +932,11 @@ const HAS_DOM = (typeof document !== "undefined");
 function $(id){ return document.getElementById(id); }
 // The game's version, shown at the foot of the title screen. A date (Paul, Dec 25): change this one line.
 const GAME_VERSION="2026.12.25";
-if(HAS_DOM && $("splashFoot")) $("splashFoot").textContent=`© 1998–2026 Chris Butler and Paul Marty · Version ${GAME_VERSION}`;
+if(HAS_DOM && $("splashFoot")){
+  $("splashFoot").innerHTML=`© 1998–2026 Chris Butler and Paul Marty · <span class="ver" id="verLink">Version ${GAME_VERSION}</span>`;
+  // Hidden way in to the Test Game screen (Paul, Dec 26): click the version number.
+  $("verLink").onclick=()=>{ location.search="?test"; };
+}
 function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
 function d6(){ return 1+Math.floor(Math.random()*6); }
 function rnd(){ return Math.random(); }
@@ -6273,7 +6310,9 @@ function coalitionMembersAgainst(tId){
 }
 function updateCoalition(){
   const prev=S.coalition||null;
-  const tId=coalitionThreat();
+  // A test game's alliance is held in place for its first year, then the usual reckoning decides.
+  const tgHold=S.testGame && prev && S.tgAllianceUntil!=null && S.day<S.tgAllianceUntil && !S.roles[prev.target].conqueredBy;
+  const tId=tgHold ? prev.target : coalitionThreat();
   let members = tId ? coalitionMembersAgainst(tId) : [];
   if(members.length<2){ members=[]; }
   checkPlayerAlliance();
@@ -7082,11 +7121,13 @@ function renderCities(){
     // Stance IS in the signature: relations shift as the game runs, and the bar must repaint
     // when they do (leave it out and colours silently freeze at their opening values).
     // skip the DOM write entirely when nothing visible changed (keeps churn ~0 while running)
-    const sig=[cls,r.temple?1:0,r.underSiege?1:0,r.cropsBurned?1:0].join(":");
+    const sig=[cls,r.temple?1:0,r.underSiege?1:0,r.cropsBurned?1:0,r.civilized?1:0].join(":");
     if(g._sig===sig) continue;
     g._sig=sig;
     // type token (city-states / merchant-kings / nomads) + a colour-coded name bar beneath it
-    const img=CITY_IMG[r.type]||CITY_IMG.city;
+    // Settled nomads borrow the merchant kings' icon until they get one of their own (Paul, Dec 26:
+    // a tent made no sense once they had settled; a new icon is on his list).
+    const img=(r.type==="nomad"&&r.civilized)?CITY_IMG.mking:(CITY_IMG[r.type]||CITY_IMG.city);
     const half=CITY_ICON/2, iy=c.y-half-6, by=(iy+CITY_ICON)-3, ty=by+11; // icon top, bar top (tucked), text baseline
     // At war carries a crossed-swords glyph as well as the red, so the state doesn't rely on
     // hue alone (red/green being the common colour-blind collision).
@@ -7094,7 +7135,7 @@ function renderCities(){
     const bw=Math.max(40, barName.length*7.6+16); // name bar sized to the city name
     // A temple shows as a soft gold halo behind the city icon (Paul, Dec 26: replaced the gold dot).
     // Each city gets its own gradient id, since the gradient lives inside the city's own wrapper.
-    const temple=r.temple?`<defs><radialGradient id="tglow-${cid}"><stop offset="0%" stop-color="#f0c869" stop-opacity="0.95"/><stop offset="55%" stop-color="#f0c869" stop-opacity="0.7"/><stop offset="80%" stop-color="#d9a441" stop-opacity="0.3"/><stop offset="100%" stop-color="#d9a441" stop-opacity="0"/></radialGradient></defs><circle class="city-temple" cx="${c.x}" cy="${(iy+half).toFixed(1)}" r="${half+12}" fill="url(#tglow-${cid})"/>`:"";
+    const temple=r.temple?`<defs><radialGradient id="tglow-${cid}"><stop offset="0%" stop-color="#d9a441" stop-opacity="1"/><stop offset="55%" stop-color="#c48a1c" stop-opacity="0.9"/><stop offset="80%" stop-color="#a67818" stop-opacity="0.5"/><stop offset="100%" stop-color="#a67818" stop-opacity="0"/></radialGradient></defs><circle class="city-temple" cx="${c.x}" cy="${(iy+half).toFixed(1)}" r="${half+12}" fill="url(#tglow-${cid})"/>`:"";
     const siege=r.underSiege?`<circle class="siege-ring" cx="${c.x}" cy="${c.y}" r="30"/>`:"";
     // Burned crops: three grey wavy smoke lines rising straight up from the top of the city icon
     // (Paul, Dec 26). Kept above the city because armies park to its right and below.
@@ -7991,7 +8032,7 @@ function drawerContent(cid){
   // stats
   h+=`<div class="stat-grid city">`;
   if(r.type!=="nomad"||r.civilized){
-    h+=`<div class="stat"><div class="k">Land</div><div class="v">${r.plots} <small>/ ${r.maxPlots} plots</small></div></div>`;
+    h+=`<div class="stat"><div class="k">Land</div><div class="v">${r.plots} <small>/ ${r.maxPlots} plots</small></div>${r.cropsBurned?`<div class="crops-note">crops burned</div>`:""}</div>`;   // Paul, Dec 26
   } else {
     h+=`<div class="stat"><div class="k">Encampment</div><div class="v">nomadic</div></div>`;
   }
@@ -10528,6 +10569,7 @@ function boot(resumed){
   $("guideBtn").onclick=strategyGuide;
   $("roleBtn").onclick=()=>openCity(S.playerId);
   $("playingName").textContent=S.roles[S.playerId].name;
+  if(S.testGame){ const cr=document.querySelector(".crest"); if(cr) cr.textContent="The Waters of Babylon · Test Game"; }
   // Keep the edge-fades in sync with any scroll (wheel, trackpad swipe, or drag).
   $("feed").addEventListener("scroll",updateFeedFade,{passive:true});
   // Export Chronicle sits at the foot of the strip, which is redrawn often, so the click is
@@ -10559,7 +10601,7 @@ const SAVE_KEY="watersOfBabylon.save", SAVE_VERSION=1;
 const SAVE_SKIP=new Set(["decisionQueue","pendingDecisions","selArmy","selCaravan",
   "_ptr","_armyPos","_carPos","_mkt","_mktDay","_armyMsg","_marchDraft","_deferDecisions","_holdPump","_saveDue","_homecomingDue","_wallsDue"]);
 function saveGame(){
-  if(!HAS_DOM||!S||S.over) return;
+  if(!HAS_DOM||!S||S.over||S.testGame) return;   // a test game is never saved, so the real save is never touched
   try{
     const data=JSON.stringify(S,(k,v)=>(SAVE_SKIP.has(k)?undefined:v));
     localStorage.setItem(SAVE_KEY, JSON.stringify({v:SAVE_VERSION, savedAt:Date.now(),
@@ -10635,9 +10677,393 @@ function buildRolePicker(){
   }
   selectRole("babylon"); // sensible default so the button is live on load
 }
+/* ==================== TEST GAME SETUP (Paul, Dec 26) ====================
+   Opening the page with ?test in the address (or clicking the version number on the title screen)
+   shows a setup screen instead of the title: choose a people, tick the conditions to have in place,
+   and start a new game from there. Each condition is set with the game's own functions where one
+   exists (beginSiege, declareWarBetween, settlePeople, sendToHills, sendTribute), so the world is
+   consistent, not just flagged. A test game is marked S.testGame: it is never saved, so the real
+   saved game is never touched, and the screen has no Continue. Nothing here runs in a normal game. */
+const TG_WHOLE="all";
+function tgMode(){
+  if(!HAS_DOM||typeof location==="undefined") return false;
+  try{ return new URLSearchParams(location.search).has("test"); }catch(e){ return false; }
+}
+// The kinds of condition, in the order the screen lists them. Field types: court (any court),
+// nomad (the three peoples), other (any court but the player), pick (fixed choices),
+// mps (Whole Army or a count), num (a whole number).
+const TG_GOODS=[["gold","Gold"],["silver","Silver"],["lapis","Lapis"],["tin","Tin"],["copper","Copper"],["bronze","Bronze"],["grain","Grain"],
+  ["hcs","Horse & Chariot Teams"],["militia","Militia"],["guards","Guards"],["nomads","Nomad Warriors"],["pop","Population"],["plots","Plots"]];
+const TG_KINDS=[
+  {id:"year", title:"Start in a Later Year", one:true,
+    note:"Only the calendar moves on. Every court starts as it would in 1750 BC.",
+    fields:[{k:"year",type:"pick",label:"Year",opts:()=>{ const o=[]; for(let y=1;y<=50;y++) o.push([String(y),`${START_YEAR-y} BC`]); return o; },def:()=>"5"}]},
+  {id:"goods", title:"Extra Goods, Soldiers, or Population",
+    note:"Added to what the court starts with. A negative number takes away. A city's Population is half its plots, so each Population added brings 2 plots. Population stops at 15, and rises to match any soldiers added.",
+    fields:[{k:"who",type:"court",label:"Court",def:p=>p},{k:"what",type:"pick",label:"What",opts:()=>TG_GOODS,def:()=>"silver"},{k:"n",type:"num",label:"Amount",def:()=>"20"}]},
+  {id:"settle", title:"Settled Nomads",
+    note:"The people settle as if they had paid the 50 Grain: 6 plots, and their warriors become militia. They have no walls until they build them.",
+    fields:[{k:"who",type:"nomad",label:"People",def:p=>tgFirstNomad(p)}]},
+  {id:"walls", title:"Walls",
+    note:"Standing walls for a settled people, walls that rise next spring, or walls thrown down.",
+    fields:[{k:"who",type:"court",label:"City",def:p=>p},{k:"state",type:"pick",label:"Walls",opts:()=>[["down","Thrown Down"],["up","Standing"],["rising","Rising Next Spring"]],def:()=>"down"}]},
+  {id:"temple", title:"Temples",
+    note:"A sacked temple keeps its 25 VP but gives no morale until it is rebuilt.",
+    fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"},{k:"state",type:"pick",label:"Temple",opts:()=>[["standing","Standing"],["sacked","Sacked"]],def:()=>"standing"}]},
+  {id:"vassal", title:"Vassals",
+    note:"A vassal of yours, a vassal of your vassal, a computer lord with its own vassal, or you as someone's vassal. Each vassal resents its lord as a conquered city would.",
+    fields:[{k:"who",type:"court",label:"Vassal",def:p=>(ADJ[p]||[])[1]||tgNeighbor(p)},{k:"lord",type:"court",label:"Lord",def:p=>p}]},
+  {id:"stance", title:"Your Relations",
+    note:"At war, hostile, neutral, or friendly with a court. A war with a vassal is a war with its lord.",
+    fields:[{k:"who",type:"other",label:"Court",def:p=>tgNeighbor(p)},{k:"state",type:"pick",label:"Standing",opts:()=>[["war","At War"],["hostile","Hostile"],["neutral","Neutral"],["friend","Friendly"]],def:()=>"war"}]},
+  {id:"aiwar", title:"Computer Courts at War",
+    note:"Two computer courts already at war with each other.",
+    fields:[{k:"a",type:"other",label:"Court",def:p=>tgOthers(p)[0]},{k:"b",type:"other",label:"At War with",def:p=>tgOthers(p)[1]}]},
+  {id:"alliance", title:"An Alliance", one:true,
+    note:"The neighbors of the court named here make common cause against it. Against you, you are not asked to join. The alliance is held in place for the first year, then the usual yearly reckoning decides whether it lasts.",
+    fields:[{k:"who",type:"court",label:"Against",def:p=>tgNeighbor(p)},{k:"part",type:"pick",label:"Your Part",opts:()=>[["in","You Have Joined"],["out","You Have Not Joined"]],def:()=>"in"}]},
+  {id:"hills", title:"Nomads in the Hills",
+    note:"An enemy army stands in the people's camp, and every man has gone up into the hills. They come down once no enemy remains.",
+    fields:[{k:"who",type:"nomad",label:"People",def:p=>tgFirstNomad(p)},{k:"by",type:"court",label:"Driven Out by",def:p=>tgNomadFoe(p)},{k:"mps",type:"mps",label:"Army",def:()=>TG_WHOLE}]},
+  {id:"siege", title:"Cities Under Siege",
+    note:"The besieger's army marches out of its home city and lays siege, at war with the city's lord. Two courts may besiege one city together.",
+    fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"},{k:"by",type:"court",label:"Besieged by",def:p=>tgNeighbor(tgLanded(p)?p:"babylon")},{k:"mps",type:"mps",label:"Army",def:()=>TG_WHOLE}]},
+  {id:"burn", title:"Burned Crops",
+    note:"The city loses its Grain and Silver from the land at the next New Year.",
+    fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"}]},
+  {id:"tribute", title:"Tribute Caravans on the Road",
+    note:"A tribute caravan just setting out. The goods come out of the sender's storehouse.",
+    fields:[{k:"from",type:"court",label:"From",def:p=>tgNeighbor(p)},{k:"to",type:"court",label:"To",def:p=>p},{k:"what",type:"pick",label:"Goods",opts:()=>TG_GOODS.slice(0,8),def:()=>"silver"},{k:"n",type:"num",label:"Amount",def:()=>"10"}]}
+];
+function tgDef(id){ return ROLE_DEFS.find(d=>d.id===id); }
+function tgLanded(id){ const d=tgDef(id); return !!d && d.type!=="nomad"; }
+function tgFirstNomad(p){ const d=tgDef(p); return d&&d.type==="nomad"?p:"kassites"; }
+function tgOthers(p){ return ROLE_DEFS.map(d=>d.id).filter(id=>id!==p); }
+function tgNeighbor(p){ return (ADJ[p]||[]).find(n=>n!==p) || tgOthers(p)[0]; }
+function tgNomadFoe(p){ const n=tgFirstNomad(p); return n===p ? tgNeighbor(p) : ((ADJ[n]||[]).includes(p)?p:(ADJ[n]||[])[0]||p); }
+
+/* ---------- the screen ---------- */
+let TG_ROLE="babylon";
+function tgCourtOpts(type){
+  const ids=ROLE_DEFS.filter(d=>type!=="nomad"||d.type==="nomad").map(d=>d.id).filter(id=>type!=="other"||id!==TG_ROLE);
+  return ids.map(id=>[id, tgDef(id).name+(id===TG_ROLE?" (You)":"")]);
+}
+function tgEsc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function tgFieldHTML(f,val){
+  let opts;
+  if(f.type==="num") return `<label class="tg-f"><span>${f.label}</span><input type="number" data-k="${f.k}" value="${tgEsc(val)}" step="1"></label>`;
+  if(f.type==="mps"){ opts=[[TG_WHOLE,"Whole Army"]]; for(let n=1;n<=30;n++) opts.push([String(n),mpN(n)]); }
+  else if(f.type==="pick") opts=f.opts();
+  else opts=tgCourtOpts(f.type);
+  return `<label class="tg-f"><span>${f.label}</span><select data-k="${f.k}" data-type="${f.type}">${opts.map(([v,t])=>`<option value="${v}"${String(v)===String(val)?" selected":""}>${tgEsc(t)}</option>`).join("")}</select></label>`;
+}
+function tgAddRow(kind, vals){
+  const host=document.querySelector(`.tg-card[data-kind="${kind.id}"] .tg-rows`); if(!host) return;
+  const row=document.createElement("div"); row.className="tg-row";
+  row.innerHTML=kind.fields.map(f=>tgFieldHTML(f, vals&&vals[f.k]!=null?vals[f.k]:f.def(TG_ROLE))).join("")
+    + (kind.one?"":`<button type="button" class="tg-remove">Remove</button>`);
+  const rm=row.querySelector(".tg-remove");
+  if(rm) rm.onclick=()=>{ row.remove(); if(!host.children.length){ const cb=document.querySelector(`.tg-card[data-kind="${kind.id}"] input.tg-on`); cb.checked=false; tgToggle(kind,false); } };
+  host.appendChild(row);
+}
+function tgToggle(kind,on){
+  const card=document.querySelector(`.tg-card[data-kind="${kind.id}"]`);
+  card.classList.toggle("on",on);
+  const host=card.querySelector(".tg-rows");
+  if(on && !host.children.length) tgAddRow(kind);
+  if(!on) host.innerHTML="";
+}
+// Court choosers say "(You)" beside the player's own court, so they follow the role chosen.
+function tgRefreshCourtLabels(){
+  document.querySelectorAll("#testSetup select[data-type]").forEach(sel=>{
+    const t=sel.dataset.type; if(t!=="court"&&t!=="nomad"&&t!=="other") return;
+    const v=sel.value;
+    sel.innerHTML=tgCourtOpts(t).map(([id,txt])=>`<option value="${id}"${id===v?" selected":""}>${tgEsc(txt)}</option>`).join("");
+    if(!sel.value) sel.selectedIndex=0;
+  });
+}
+function buildTestSetup(){
+  const host=$("testSetup"); if(!host) return;
+  document.title="The Waters of Babylon · Test Game";
+  const GL={city:"City-States",mking:"Merchant-Kings",nomad:"Nomad Peoples"};
+  const groups=PICKER_GROUPS.map(g=>`<optgroup label="${GL[g.type]}">${ROLE_DEFS.filter(d=>d.type===g.type).map(d=>`<option value="${d.id}">${d.name}</option>`).join("")}</optgroup>`).join("");
+  host.innerHTML=`
+    <div class="tg-wrap">
+      <h1>Test Game</h1>
+      <p class="tg-lead">Choose a people, tick what should already be in place, and start a new game from there. A test game is never saved, so your saved game stays as it is.</p>
+      <label class="tg-role"><span>Your People</span><select id="tgRole">${groups}</select></label>
+      <div id="tgCards">${TG_KINDS.map(k=>`
+        <div class="tg-card" data-kind="${k.id}">
+          <label class="tg-head"><input type="checkbox" class="tg-on"> <span>${k.title}</span></label>
+          <div class="tg-body"><p class="tg-note">${k.note}</p><div class="tg-rows"></div>${k.one?"":`<button type="button" class="tg-add">Add Another</button>`}</div>
+        </div>`).join("")}</div>
+      <div id="tgProblems" class="hidden"></div>
+      <div class="tg-foot">
+        <button type="button" class="tg-back" id="tgBack">Back to the Title Screen</button>
+        <button type="button" class="big-start" id="tgStart">Start Test Game</button>
+      </div>
+    </div>`;
+  $("tgRole").value=TG_ROLE;
+  $("tgRole").onchange=()=>{ TG_ROLE=$("tgRole").value; tgRefreshCourtLabels(); };
+  for(const k of TG_KINDS){
+    const card=host.querySelector(`.tg-card[data-kind="${k.id}"]`);
+    card.querySelector("input.tg-on").onchange=e=>tgToggle(k,e.target.checked);
+    const add=card.querySelector(".tg-add"); if(add) add.onclick=()=>tgAddRow(k);
+  }
+  $("tgBack").onclick=()=>{ location.href=location.pathname; };
+  $("tgStart").onclick=startTestGame;
+  host.classList.remove("hidden");
+}
+// What the screen holds, as plain data: {role, items:[{kind, ...fields}]} in screen order.
+function tgCollect(){
+  const items=[];
+  for(const k of TG_KINDS){
+    const card=document.querySelector(`.tg-card[data-kind="${k.id}"]`);
+    if(!card || !card.querySelector("input.tg-on").checked) continue;
+    card.querySelectorAll(".tg-row").forEach(row=>{
+      const it={kind:k.id};
+      row.querySelectorAll("[data-k]").forEach(el=>{ it[el.dataset.k]=el.value; });
+      items.push(it);
+    });
+  }
+  return {role:TG_ROLE, items};
+}
+function startTestGame(){
+  const cfg=tgCollect();
+  const problems=setupTestGame(cfg);
+  const box=$("tgProblems");
+  if(problems.length){
+    S=null;
+    box.innerHTML=`<b>The game cannot start yet:</b><ul>${problems.map(p=>`<li>${p}</li>`).join("")}</ul>`;
+    box.classList.remove("hidden");
+    if(box.scrollIntoView) box.scrollIntoView({block:"nearest"});
+    return;
+  }
+  box.classList.add("hidden");
+  $("testSetup").classList.add("hidden");
+  $("splash").classList.add("hidden");
+  boot();
+}
+
+/* ---------- building the world ---------- */
+// Move up to n MPs (TG_WHOLE = every man and team) out of a court's home army to `loc`, chariots
+// going with the riders who can drive them. Returns the new army, or null if nobody went.
+function tgSendForce(owner, loc, n){
+  const home=homeArmy(owner);
+  const all=n===TG_WHOLE, want=all?Infinity:Math.max(0,parseInt(n,10)||0);
+  const a=armyAtLoc(owner,loc); let left=want;
+  for(const k of ["guards","nomads","militia"]){ const t=Math.min(home[k],left); home[k]-=t; a[k]+=t; left-=t; }
+  const hc=all?Math.floor(home.hcs):Math.min(Math.floor(home.hcs), a.guards+a.nomads);
+  home.hcs-=hc; a.hcs+=hc;
+  if(mpCount(a)<=0){ home.hcs+=a.hcs; a.hcs=0; return null; }
+  return a;
+}
+function tgHomeMP(id){ const a=garrisonAt(id); return a?mpCount(a):0; }
+// Returns a list of problems in plain words. An empty list means S is a ready test game.
+function setupTestGame(cfg){
+  const probs=[], N=id=>S.roles[id].name, P_=()=>S.playerId;
+  const by=kind=>cfg.items.filter(i=>i.kind===kind);
+  const bad=(m)=>{ m=plGrammar(m); if(!probs.includes(m)) probs.push(m); };   // "the Kassites", as the Chronicle writes it
+  newGame(cfg.role);
+  S.testGame=true;
+  S._deferDecisions=true;   // what happens during setup is told in the Chronicle, not in dialogs
+  // ---- the calendar, then the opening lines of the Chronicle
+  const yr=by("year")[0];
+  if(yr){ const y=clamp(parseInt(yr.year,10)||0,0,200); S.year=y; S.day=y*DAYS_PER_YEAR; }
+  S.feed=[]; S.feedOld=[];
+  logEvent(`The year is ${START_YEAR-S.year} BC. You ${playerAscension()}. Ten rival powers stir around you.`,"good");
+  logEvent(`This is a test game. It is never saved.`);
+  // ---- settled peoples first: walls, temples, goods and sieges depend on it
+  const settled=new Set();
+  for(const it of by("settle")){
+    const r=S.roles[it.who];
+    if(r.type!=="nomad"){ bad(`${TheName(N(it.who))} is not a nomad people.`); continue; }
+    if(settled.has(it.who)) continue;
+    settlePeople(r); settled.add(it.who);
+    logEvent(isPlayer(it.who)?`Your people have settled and become civilized.`:`The ${r.name} have settled and become civilized.`,"good");
+  }
+  const wild=id=>S.roles[id].type==="nomad" && !S.roles[id].civilized;
+  // ---- goods, soldiers, population and plots
+  for(const it of by("goods")){
+    const r=S.roles[it.who], n=parseInt(it.n,10);
+    if(!Number.isFinite(n) || n===0){ bad(`Give an amount for ${r.name}'s ${(TG_GOODS.find(g=>g[0]===it.what)||[,""])[1]}.`); continue; }
+    if(it.what in r.res){ r.res[it.what]=Math.max(0,(r.res[it.what]||0)+n); continue; }
+    const home=homeArmy(r.id);
+    if(it.what==="hcs"){ home.hcs=Math.max(0,Math.floor(home.hcs)+n); continue; }
+    if(it.what==="nomads" && !wild(r.id)){ bad(`Only a people that has not settled has nomad warriors. Give ${r.name} militia instead.`); continue; }
+    if((it.what==="militia"||it.what==="guards") && wild(r.id)){ bad(`An unsettled people fights as nomad warriors. Give ${theName(r.name)} nomad warriors instead.`); continue; }
+    if(it.what==="militia"||it.what==="guards"||it.what==="nomads"){
+      home[it.what]=Math.max(0,home[it.what]+n);
+      if(it.what==="guards" && isPlayer(r.id)) r.guardTarget=armyOf(r.id).reduce((s,a)=>s+a.guards,0);   // keep the new guards trained at New Year
+      continue;
+    }
+    // A landed court's Population is always half its plots (the New Year sets it so), so the two
+    // move together here: each Population brings 2 plots, as when Population grows in play.
+    if(it.what==="pop"){
+      if(wild(r.id)) r.pop=clamp(r.pop+n,1,POP_CAP);
+      else { r.plots=clamp(r.plots+2*n,2,Math.min(r.maxPlots,2*POP_CAP)); r.pop=clamp(Math.floor(r.plots/2),1,POP_CAP); }
+      continue; }
+    if(it.what==="plots"){
+      if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no fields until ${plName(r.name)?"they settle":"it settles"}.`); continue; }
+      r.plots=clamp(r.plots+n,2,r.maxPlots); r.pop=clamp(Math.floor(r.plots/2),1,POP_CAP); continue;
+    }
+  }
+  // Soldiers added past a landed court's Population would be sent back to the fields at the first
+  // New Year, so its Population (and the plots that feed it) rises to match, up to the cap of 15.
+  for(const id of new Set(by("goods").filter(i=>["militia","guards","hcs"].includes(i.what)||i.what==="nomads").map(i=>i.who))){
+    const r=S.roles[id]; if(wild(id)) continue;
+    const need=ownArmed(id);
+    if(need>POP_CAP){ bad(`${TheName(r.name)} can keep at most ${mpN(POP_CAP)} under arms, since Population stops at ${POP_CAP}. ${plName(r.name)?"They have":"It has"} ${mpN(need)}.`); continue; }
+    if(need>r.pop){ r.pop=need; r.plots=Math.min(r.maxPlots,Math.max(r.plots,2*need)); }
+  }
+  // ---- walls
+  for(const it of by("walls")){
+    const r=S.roles[it.who];
+    if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no city to wall until ${plName(r.name)?"they settle":"it settles"}. Tick Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
+    if(it.state==="down"){ r.walls=false; r._wallsPending=false;
+      logEvent(isPlayer(r.id)?`The walls of ${CITIES[r.city].name} lie thrown down.`:`The walls of ${CITIES[r.city].name} lie thrown down.`,"war"); }
+    else if(it.state==="up"){ r.walls=true; r._wallsPending=false; }
+    else { r.walls=false; r._wallsPending=true; }
+  }
+  // ---- temples
+  for(const it of by("temple")){
+    const r=S.roles[it.who];
+    if(wild(r.id)){ bad(`${TheName(r.name)} must settle before ${plName(r.name)?"they":"it"} can have a temple. Tick Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
+    r.templeBuilt=true; r.temple=(it.state!=="sacked");
+    logEvent(r.temple?`A great temple stands in ${CITIES[r.city].name}.`:`The temple of ${CITIES[r.city].name} stands sacked.`,"gold");
+  }
+  // ---- vassals: check the chain first (no court held twice, no circle), then set each one
+  const lordOf={};
+  for(const it of by("vassal")){
+    if(it.who===it.lord){ bad(`${TheName(N(it.who))} cannot be ${plName(N(it.who))?"their":"its"} own vassal.`); continue; }
+    if(lordOf[it.who] && lordOf[it.who]!==it.lord){ bad(`${TheName(N(it.who))} can answer to only one lord.`); continue; }
+    lordOf[it.who]=it.lord;
+  }
+  for(const v in lordOf){ const seen=new Set([v]); let c=lordOf[v];
+    while(c){ if(seen.has(c)){ bad(`The vassals go round in a circle: ${joinNames([...seen].sort().map(N))}.`); break; } seen.add(c); c=lordOf[c]; } }
+  if(!probs.length) for(const v in lordOf) tgMakeVassal(v, lordOf[v]);
+  tidyVassalWars();
+  // ---- your standing with the courts
+  const stanceSeen=new Set();
+  for(const it of by("stance")){
+    if(isPlayer(it.who)) continue;
+    if(stanceSeen.has(it.who)){ bad(`Choose only one standing with ${N(it.who)}.`); continue; }
+    stanceSeen.add(it.who);
+    if(sameSide(P_(),it.who)){ bad(`${TheName(N(it.who))} answers to you, so you cannot set your standing with ${plName(N(it.who))?"them":"it"}.`); continue; }
+    if(it.state==="war"){ declareWarBetween(P_(),it.who); const s=warSide(it.who); S.rel[s]=Math.min(S.rel[s]||0,-40);
+      logEvent(`You are at war with ${theName(N(warSide(it.who)))}.`,"war"); }
+    else { const s=warSide(it.who); S.rel[s]=it.state==="friend"?60:it.state==="hostile"?-40:0; }
+  }
+  // ---- computer courts at war
+  for(const it of by("aiwar")){
+    if(it.a===it.b){ bad(`Choose two different courts to be at war.`); continue; }
+    if(isPlayer(it.a)||isPlayer(it.b)) continue;
+    if(sameSide(it.a,it.b)){ bad(`${TheName(N(it.a))} and ${N(it.b)} answer to the same lord and cannot go to war.`); continue; }
+    if(declareWarBetween(it.a,it.b)){ bumpRel(it.a,it.b,-40);
+      logEvent(`${N(warSide(it.a))} and ${theName(N(warSide(it.b)))} are at war.`,"war"); }
+  }
+  // ---- nomads in the hills
+  for(const it of by("hills")){
+    const r=S.roles[it.who];
+    if(!wild(r.id)){ bad(`${TheName(r.name)} ${settled.has(r.id)?"have settled":"have a city"}, so ${plName(r.name)?"they have":"it has"} no camp to flee into the hills from.`); continue; }
+    if(sameSide(it.by,it.who)){ bad(`${TheName(N(it.by))} cannot drive ${theName(r.name)} into the hills: they are on the same side.`); continue; }
+    if(totalMPs(r.id)<=0){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no men to send into the hills.`); continue; }
+    if(tgHomeMP(it.by)<=0){ bad(`${TheName(N(it.by))} ${plName(N(it.by))?"have":"has"} no army at home to send.`); continue; }
+    if(it.mps!==TG_WHOLE && parseInt(it.mps,10)>tgHomeMP(it.by)){ bad(`${TheName(N(it.by))} ${plName(N(it.by))?"have":"has"} only ${mpN(tgHomeMP(it.by))} at home.`); continue; }
+    if(!hostile(it.by,r.id)){ declareWarBetween(it.by,r.id); if(isPlayer(it.by)) S.rel[r.id]=Math.min(S.rel[r.id]||0,-40); else if(isPlayer(r.id)) S.rel[it.by]=Math.min(S.rel[it.by]||0,-40); else bumpRel(it.by,r.id,-40); }
+    const army=tgSendForce(it.by, r.city, it.mps);
+    if(army) army.huntedAt=r.city;
+    const up=sendToHills(r);
+    logEvent(isPlayer(r.id)?`Your ${mpN(up)} have fled into the hills before ${theName(N(it.by))}.`
+      : isPlayer(it.by)?`${TheName(r.name)} ${plName(r.name)?"have":"has"} fled into the hills before your army.`
+      : `${TheName(r.name)} ${plName(r.name)?"have":"has"} fled into the hills before ${theName(N(it.by))}.`,"war");
+  }
+  // ---- sieges
+  for(const it of by("siege")){
+    const r=S.roles[it.who];
+    if(it.who===it.by){ bad(`${TheName(N(it.who))} cannot besiege ${plName(N(it.who))?"themselves":"itself"}.`); continue; }
+    if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no walls to besiege until ${plName(r.name)?"they settle":"it settles"}.`); continue; }
+    if(!r.walls){ bad(`${CITIES[r.city].name} has no walls standing, so it cannot be besieged. An army that beats it in the field takes it at once.`); continue; }
+    if(sameSide(it.by,it.who)){ bad(`${TheName(N(it.by))} cannot besiege ${CITIES[r.city].name}: they answer to the same lord.`); continue; }
+    if(tgHomeMP(it.by)<=0){ bad(`${TheName(N(it.by))} ${plName(N(it.by))?"have":"has"} no army at home to send.`); continue; }
+    if(it.mps!==TG_WHOLE && parseInt(it.mps,10)>tgHomeMP(it.by)){ bad(`${TheName(N(it.by))} ${plName(N(it.by))?"have":"has"} only ${mpN(tgHomeMP(it.by))} at home.`); continue; }
+    const wasWar=hostile(it.by,r.id);
+    const army=tgSendForce(it.by, r.city, it.mps);
+    if(!army) continue;
+    beginSiege(army, r.city);
+    if(!wasWar){ const a=warSide(it.by), b=warSide(r.id);
+      if(isPlayer(a)) S.rel[b]=Math.min(S.rel[b]||0,-40); else if(isPlayer(b)) S.rel[a]=Math.min(S.rel[a]||0,-40); else bumpRel(a,b,-40); }
+  }
+  // ---- an alliance
+  const al=by("alliance")[0];
+  if(al){
+    const T=al.who, members=S.roles[T].conqueredBy?[]:coalitionMembersAgainst(T);
+    if(S.roles[T].conqueredBy) bad(`${TheName(N(T))} answers to a lord, and no alliance forms against a vassal.`);
+    else if(members.length<2) bad(`Only ${members.length===1?`${theName(N(members[0]))} borders`:"no court borders"} ${isPlayer(T)?"you":theName(N(T))} and would join, and an alliance needs two. Choose another court, or make ${isPlayer(T)?"you":"it"} less friendly with ${isPlayer(T)?"your":"its"} neighbors.`);
+    else {
+      S.coalition={target:T, members:members.slice(), since:S.year};
+      S.tgAllianceUntil=S.day+DAYS_PER_YEAR;   // held for the first year (updateCoalition)
+      const names=joinNames(members.map(id=>theName(N(id))));
+      if(isPlayer(T)){
+        for(const m of members) S.rel[m]=Math.min(S.rel[m]||0,-20);
+        logEvent(`Fearing your rise, ${names} make common cause against you.`,"war");
+      } else if(al.part==="in"){
+        if(S.playerId===T || sameSide(P_(),T)) bad(`You cannot join an alliance against your own lord.`);
+        else if(P().conqueredBy) bad(`A vassal joins no alliance.`);
+        else if(members.some(m=>hostile(P_(),m))){ const f=members.find(m=>hostile(P_(),m)); bad(`You are at war with ${theName(N(f))}, who would stand in the alliance against ${theName(N(T))}, so you cannot be in it. Choose You Have Not Joined, or end that war in the setup.`); }
+        else {
+          S.coalition.playerIn=true; S.coalition.playerSince=S.day;
+          for(const m of members) S.rel[m]=clamp(Math.max(S.rel[m]||0,0)+10,-100,100);
+          if(!hostile(P_(),T)){ declareWarBetween(P_(),T); S.rel[T]=clamp((S.rel[T]||0)-60,-100,100); bumpGrudge(T,P_(),20); }
+          logEvent(`You stand with ${names} in the alliance against ${N(T)}, and you are at war with ${plName(N(T))?"them":"it"}.`,"war");
+        }
+      } else {
+        logEvent(`Fearing the rise of ${theName(N(T))}, ${names} make common cause against ${plName(N(T))?"them":"it"}.`,"war");
+      }
+    }
+  }
+  // ---- burned crops
+  for(const it of by("burn")){
+    const r=S.roles[it.who];
+    if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no fields to burn until ${plName(r.name)?"they settle":"it settles"}.`); continue; }
+    const bs=besiegersOf(r.city);
+    if(bs.length) burnCrops(r.city, bs[0].owner);
+    else if(!r.cropsBurned){ r.cropsBurned=true; logEvent(`The fields around ${CITIES[r.city].name} have been burned.`,"war"); }
+  }
+  // ---- tribute caravans
+  for(const it of by("tribute")){
+    const A=S.roles[it.from], n=parseInt(it.n,10), k=it.what;
+    if(it.from===it.to){ bad(`A tribute caravan needs two different courts.`); continue; }
+    if(!(n>0)){ bad(`Give an amount of tribute from ${A.name}.`); continue; }
+    const held=k==="hcs"?Math.floor(totalHCs(A.id)):Math.floor(A.res[k]||0);
+    if(held<n){ bad(`${TheName(A.name)} ${plName(A.name)?"hold":"holds"} ${held?"only "+goodsStr(k,held):"no "+(k==="hcs"?"Horse & Chariot Teams":RES_LABEL[k])}. Add more under Extra Goods first.`); continue; }
+    const car=sendTribute(it.from, it.to, {[k]:n});
+    if(car) logEvent(`${isPlayer(it.from)?"Your":possName(A.name)} tribute of ${goodsStr(k,n)} sets out for ${isPlayer(it.to)?"you":S.roles[it.to].name}.`,"trade");
+  }
+  mergeArmies(); clearEmptySieges(); tidyVassalWars();
+  S.decisionQueue=[]; S.pendingDecisions=0; S._deferDecisions=false;   // the year review leads, as in any new game
+  return probs;
+}
+// A court made a vassal for a test game: the lasting state conquerCity leaves (lord, the -10 VP
+// of a first fall, wars ended, walls under way abandoned, resentment), without the sack, the
+// battle or the dialogs.
+function tgMakeVassal(vid, lordId){
+  const def=S.roles[vid], lord=S.roles[lordId];
+  if(!def.conqueredBy) def.vpPenalty-=10;
+  def.conqueredBy=lordId; def._wallsPending=false; def.underSiege=false;
+  for(const a of S.armies) if(a.besieging===def.city && sameSide(a.owner,vid)) a.besieging=null;
+  if(isPlayer(vid)){ for(const k in S.wars) S.wars[k]=false; }
+  else { S.wars[vid]=false; S.aiWars=(S.aiWars||[]).filter(w=>w.a!==vid && w.b!==vid); }
+  bumpRel(vid, lordId, -40); bumpGrudge(vid, lordId, CONQUEST_GRUDGE); def._lostYear=S.year;
+  if(isPlayer(lordId)) logEvent(`${TheName(def.name)} ${plName(def.name)?"answer":"answers"} to you as your vassal.`,"good");
+  else if(isPlayer(vid)) logEvent(`You answer to ${theName(lord.name)} as ${plName(lord.name)?"their":"its"} vassal.`,"war");
+  else logEvent(`${TheName(def.name)} ${plName(def.name)?"answer":"answers"} to ${theName(lord.name)}.`);
+}
+
 if(HAS_DOM){
   document.addEventListener("DOMContentLoaded",()=>{
     buildRolePicker();
+    if(tgMode()){ $("splash").classList.add("hidden"); buildTestSetup(); return; }
     $("beginBtn").onclick=()=>{
       if(!S_pickRole) return;
       newGame(S_pickRole);
