@@ -93,7 +93,7 @@ body{
 .route.hot{stroke:var(--war);opacity:.95;stroke-width:4}
 
 .city-hit{cursor:pointer}
-.city-temple{stroke:none;pointer-events:none}
+.city-temple{pointer-events:none;fill:#e3a92e;stroke:#6e6963;stroke-width:1.2;stroke-linejoin:round}
 /* City and army name-bars share one stance palette (see :root) so the same relationship
    always reads the same colour whether you're looking at a city or the army it sent out. */
 .city-bar,.army-bar{stroke:#3a2a12;stroke-width:1.1}
@@ -118,7 +118,7 @@ body{
 .siege-ring{fill:none;stroke:var(--war);stroke-width:2.5;stroke-dasharray:5 4;opacity:.9;
   animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
-.crop-smoke path{fill:none;stroke:#5e5a55;stroke-width:2;stroke-linecap:round;opacity:.85}
+.crop-smoke path{fill:none;stroke:#3a3632;stroke-width:2;stroke-linecap:round;opacity:.95}
 
 .army-icon{cursor:pointer}
 .army-ring{fill:none;stroke:var(--war-lit);stroke-width:2.5;opacity:0;transition:opacity .15s}
@@ -316,7 +316,7 @@ button{font-family:'Alegreya',serif;cursor:pointer}
   text-transform:uppercase}
 .stat .v{font-family:'Cinzel',serif;font-weight:600;font-size:19px;color:var(--ink);margin-top:1px}
 .stat .v small{font-size:12.5px;font-weight:400;color:var(--ink-soft)}
-.stat .crops-note{font-size:12.5px;line-height:1.1;color:var(--war);margin-top:-1px}
+.stat .crops-note{font-family:'Cinzel',serif;font-size:12.5px;font-weight:400;color:var(--war);line-height:1;margin-top:-2px}
 
 
 .sect{margin:18px 0 8px;font-family:'Cinzel',serif;font-weight:600;font-size:16px;
@@ -723,7 +723,10 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 /* Test Game setup screen (?test in the address, Paul Dec 26). A tool for testing, never seen in play. */
 #testSetup{position:absolute;inset:0;z-index:61;overflow-y:auto;padding:24px 16px 40px;
   background:radial-gradient(ellipse at 50% 20%,var(--lapis-lit),var(--lapis-deep) 70%);user-select:text}
-#testSetup .tg-wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#testSetup .tg-wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+/* Test screen options: one list, with roomier spacing (Paul, Dec 26; he tried a grid and preferred the list). */
+#tgCards{display:flex;flex-direction:column;gap:18px;margin:8px 0}
+#tgCards .tg-card{padding:14px 16px}
 #testSetup h1{font-family:'Cinzel',serif;font-weight:700;font-size:24px;color:var(--gold-lit);margin:0;text-align:center;letter-spacing:2px}
 #testSetup .tg-lead{color:var(--tan-lit);font-size:16px;line-height:1.5;margin:0 0 4px;text-align:center}
 #testSetup .tg-role{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tan-lit);font-size:16px;font-weight:600}
@@ -931,7 +934,7 @@ const CITY_ICON=44;  // square city token, px (a bit larger than the 30px army/c
 const HAS_DOM = (typeof document !== "undefined");
 function $(id){ return document.getElementById(id); }
 // The game's version, shown at the foot of the title screen. A date (Paul, Dec 25): change this one line.
-const GAME_VERSION="2026.12.25";
+const GAME_VERSION="2026.12.26";
 if(HAS_DOM && $("splashFoot")){
   $("splashFoot").innerHTML=`© 1998–2026 Chris Butler and Paul Marty · <span class="ver" id="verLink">Version ${GAME_VERSION}</span>`;
   // Hidden way in to the Test Game screen (Paul, Dec 26): click the version number.
@@ -7133,18 +7136,16 @@ function renderCities(){
     // hue alone (red/green being the common colour-blind collision).
     const barName=(st==="war"?"⚔ ":"")+c.name;
     const bw=Math.max(40, barName.length*7.6+16); // name bar sized to the city name
-    // A temple shows as a soft gold halo behind the city icon (Paul, Dec 26: replaced the gold dot).
-    // Each city gets its own gradient id, since the gradient lives inside the city's own wrapper.
-    const temple=r.temple?`<defs><radialGradient id="tglow-${cid}"><stop offset="0%" stop-color="#d9a441" stop-opacity="1"/><stop offset="55%" stop-color="#c48a1c" stop-opacity="0.9"/><stop offset="80%" stop-color="#a67818" stop-opacity="0.5"/><stop offset="100%" stop-color="#a67818" stop-opacity="0"/></radialGradient></defs><circle class="city-temple" cx="${c.x}" cy="${(iy+half).toFixed(1)}" r="${half+12}" fill="url(#tglow-${cid})"/>`:"";
+    // A temple shows as a gold half circle centred just above the city icon, flat side down, with a
+    // light grey edge (Paul, Dec 26). With burned crops too, the smoke rises from above it.
+    const both=r.temple&&r.cropsBurned, hr=9, hb=iy+hr-3.5;   // placed by eye with Paul, Dec 26; its top crosses the siege ring a little
+    const temple=r.temple?`<path class="city-temple" d="M${(c.x-hr).toFixed(1)} ${hb.toFixed(1)} A${hr} ${hr} 0 0 1 ${(c.x+hr).toFixed(1)} ${hb.toFixed(1)} Z"/>`:"";
     const siege=r.underSiege?`<circle class="siege-ring" cx="${c.x}" cy="${c.y}" r="30"/>`:"";
-    // Burned crops: three grey wavy smoke lines rising straight up from the top of the city icon
-    // (Paul, Dec 26). Kept above the city because armies park to its right and below.
-    const smoke=r.cropsBurned?`<g class="crop-smoke">${[-5,0,5].map(dx=>{ const x=c.x+dx, y0=iy+1-(dx===0?2:0); return `<path d="M${x.toFixed(1)} ${y0.toFixed(1)} q3 -3 0 -6 t0 -6 t0 -6"/>`; }).join("")}</g>`:"";
+    const smoke=r.cropsBurned?`<g class="crop-smoke">${[-5,0,5].map(dx=>{ const x=c.x+dx, y0=(both?hb-hr-1:iy+1)-(dx===0?2:0); return `<path d="M${x.toFixed(1)} ${y0.toFixed(1)} q3 -3 0 -6 t0 -6 t0 -6"/>`; }).join("")}</g>`:"";
     g.innerHTML=`
       <circle class="selring" cx="${c.x}" cy="${c.y}" r="34"/>
-      ${temple}
       <image href="${img}" x="${(c.x-half).toFixed(1)}" y="${iy.toFixed(1)}" width="${CITY_ICON}" height="${CITY_ICON}" preserveAspectRatio="xMidYMid meet"/>
-      ${siege}${smoke}
+      ${siege}${smoke}${temple}
       <rect class="city-bar ${cls}" x="${(c.x-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="15" rx="3"/>
       <text class="city-barname" x="${c.x}" y="${ty.toFixed(1)}">${barName}</text>`;
   }
@@ -8037,7 +8038,7 @@ function drawerContent(cid){
     h+=`<div class="stat"><div class="k">Encampment</div><div class="v">nomadic</div></div>`;
   }
   h+=`<div class="stat"><div class="k">Population</div><div class="v">${r.pop}</div></div>`;
-  h+=`<div class="stat"><div class="k">Temple</div><div class="v">${r.temple?"standing":(r.templeBuilt?"sacked":"none")}</div></div>`;
+  h+=`<div class="stat"><div class="k">Temple</div><div class="v">${r.temple?"built":(r.templeBuilt?"sacked":"none")}</div></div>`;
   h+=`<div class="stat"><div class="k">Walls</div><div class="v">${r.walls?"standing":(mine&&r._wallsPending?"rising":"none")}</div></div>`;
   // The realm's army in one box, one entry per place it stands (Paul, Dec 22): home first, always shown,
   // then each field army labelled by what it is doing. Every army is visible on the map anyway,
@@ -10195,7 +10196,7 @@ function strengthBody(){
   const rows=ids.map(id=>{
     const r=S.roles[id], me=isPlayer(id);
     const land=(r.type!=="nomad"||r.civilized)?`${r.plots} <small>/ ${r.maxPlots}</small>`:`<span class="st-word">Nomadic</span>`;
-    const temple=r.temple?"Standing":(r.templeBuilt?"Sacked":"None");
+    const temple=r.temple?"Built":(r.templeBuilt?"Sacked":"None");
     const walls=r.walls?"Standing":"None";
     const forces=forceShorthand(forceTotals(id))||"–";
     const vas=ids.filter(v=>S.roles[v].conqueredBy===id).map(v=>S.roles[v].name);
@@ -10709,7 +10710,7 @@ const TG_KINDS=[
     fields:[{k:"who",type:"court",label:"City",def:p=>p},{k:"state",type:"pick",label:"Walls",opts:()=>[["down","Thrown Down"],["up","Standing"],["rising","Rising Next Spring"]],def:()=>"down"}]},
   {id:"temple", title:"Temples",
     note:"A sacked temple keeps its 25 VP but gives no morale until it is rebuilt.",
-    fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"},{k:"state",type:"pick",label:"Temple",opts:()=>[["standing","Standing"],["sacked","Sacked"]],def:()=>"standing"}]},
+    fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"},{k:"state",type:"pick",label:"Temple",opts:()=>[["standing","Built"],["sacked","Sacked"]],def:()=>"standing"}]},
   {id:"vassal", title:"Vassals",
     note:"A vassal of yours, a vassal of your vassal, a computer lord with its own vassal, or you as someone's vassal. Each vassal resents its lord as a conquered city would.",
     fields:[{k:"who",type:"court",label:"Vassal",def:p=>(ADJ[p]||[])[1]||tgNeighbor(p)},{k:"lord",type:"court",label:"Lord",def:p=>p}]},
@@ -10733,7 +10734,12 @@ const TG_KINDS=[
     fields:[{k:"who",type:"court",label:"City",def:p=>tgLanded(p)?p:"babylon"}]},
   {id:"tribute", title:"Tribute Caravans on the Road",
     note:"A tribute caravan just setting out. The goods come out of the sender's storehouse.",
-    fields:[{k:"from",type:"court",label:"From",def:p=>tgNeighbor(p)},{k:"to",type:"court",label:"To",def:p=>p},{k:"what",type:"pick",label:"Goods",opts:()=>TG_GOODS.slice(0,8),def:()=>"silver"},{k:"n",type:"num",label:"Amount",def:()=>"10"}]}
+    fields:[{k:"from",type:"court",label:"From",def:p=>tgNeighbor(p)},{k:"to",type:"court",label:"To",def:p=>p},{k:"what",type:"pick",label:"Goods",opts:()=>TG_GOODS.slice(0,8),def:()=>"silver"},{k:"n",type:"num",label:"Amount",def:()=>"10"}]},
+  // Trade caravans (Paul, Dec 26): a trade just agreed, one caravan each way, as a real trade sends them.
+  {id:"trade", title:"Trade Caravans on the Road",
+    note:"A trade just agreed: one caravan each way. Each side's goods come out of its own storehouse. Set an amount in return to 0 for a caravan one way only.",
+    fields:[{k:"from",type:"court",label:"From",def:p=>p},{k:"to",type:"court",label:"To",def:p=>tgNeighbor(p)},{k:"what",type:"pick",label:"Goods",opts:()=>TG_GOODS.slice(0,8),def:()=>"copper"},{k:"n",type:"num",label:"Amount",def:()=>"5"},
+      {k:"back",type:"pick",label:"In Return",opts:()=>TG_GOODS.slice(0,8),def:()=>"silver"},{k:"bn",type:"num",label:"Amount",def:()=>"10"}]}
 ];
 function tgDef(id){ return ROLE_DEFS.find(d=>d.id===id); }
 function tgLanded(id){ const d=tgDef(id); return !!d && d.type!=="nomad"; }
@@ -10790,7 +10796,7 @@ function buildTestSetup(){
   host.innerHTML=`
     <div class="tg-wrap">
       <h1>Test Game</h1>
-      <p class="tg-lead">Choose a people, tick what should already be in place, and start a new game from there. A test game is never saved, so your saved game stays as it is.</p>
+      <p class="tg-lead">Choose a people, decide what should already be in place, and start a new game from there. A test game is never saved, so your saved game stays as it is.</p>
       <label class="tg-role"><span>Your People</span><select id="tgRole">${groups}</select></label>
       <div id="tgCards">${TG_KINDS.map(k=>`
         <div class="tg-card" data-kind="${k.id}">
@@ -10919,7 +10925,7 @@ function setupTestGame(cfg){
   // ---- walls
   for(const it of by("walls")){
     const r=S.roles[it.who];
-    if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no city to wall until ${plName(r.name)?"they settle":"it settles"}. Tick Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
+    if(wild(r.id)){ bad(`${TheName(r.name)} ${plName(r.name)?"have":"has"} no city to wall until ${plName(r.name)?"they settle":"it settles"}. Choose Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
     if(it.state==="down"){ r.walls=false; r._wallsPending=false;
       logEvent(isPlayer(r.id)?`The walls of ${CITIES[r.city].name} lie thrown down.`:`The walls of ${CITIES[r.city].name} lie thrown down.`,"war"); }
     else if(it.state==="up"){ r.walls=true; r._wallsPending=false; }
@@ -10928,7 +10934,7 @@ function setupTestGame(cfg){
   // ---- temples
   for(const it of by("temple")){
     const r=S.roles[it.who];
-    if(wild(r.id)){ bad(`${TheName(r.name)} must settle before ${plName(r.name)?"they":"it"} can have a temple. Tick Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
+    if(wild(r.id)){ bad(`${TheName(r.name)} must settle before ${plName(r.name)?"they":"it"} can have a temple. Choose Settled Nomads for ${plName(r.name)?"them":"it"} too.`); continue; }
     r.templeBuilt=true; r.temple=(it.state!=="sacked");
     logEvent(r.temple?`A great temple stands in ${CITIES[r.city].name}.`:`The temple of ${CITIES[r.city].name} stands sacked.`,"gold");
   }
@@ -11039,6 +11045,23 @@ function setupTestGame(cfg){
     if(held<n){ bad(`${TheName(A.name)} ${plName(A.name)?"hold":"holds"} ${held?"only "+goodsStr(k,held):"no "+(k==="hcs"?"Horse & Chariot Teams":RES_LABEL[k])}. Add more under Extra Goods first.`); continue; }
     const car=sendTribute(it.from, it.to, {[k]:n});
     if(car) logEvent(`${isPlayer(it.from)?"Your":possName(A.name)} tribute of ${goodsStr(k,n)} sets out for ${isPlayer(it.to)?"you":S.roles[it.to].name}.`,"trade");
+  }
+  // ---- trade caravans (Paul, Dec 26)
+  for(const it of by("trade")){
+    const A=S.roles[it.from], B=S.roles[it.to], n=parseInt(it.n,10)||0, bn=parseInt(it.bn,10)||0;
+    if(it.from===it.to){ bad(`A trade caravan needs two different courts.`); continue; }
+    if(n<0||bn<0||(n===0&&bn===0)){ bad(`Give an amount for the trade between ${A.name} and ${B.name}.`); continue; }
+    const short=(R,k,m)=>{ const held=k==="hcs"?Math.floor(totalHCs(R.id)):Math.floor(R.res[k]||0);
+      if(held>=m) return false;
+      bad(`${TheName(R.name)} ${plName(R.name)?"hold":"holds"} ${held?"only "+goodsStr(k,held):"no "+(k==="hcs"?"Horse & Chariot Teams":RES_LABEL[k])}. Add more under Extra Goods first.`); return true; };
+    if((n>0&&short(A,it.what,n))||(bn>0&&short(B,it.back,bn))) continue;
+    const withPlayer=isPlayer(it.from)||isPlayer(it.to), partner=isPlayer(it.from)?it.to:it.from;
+    const load=(R,toR,k,m)=>{ if(!(m>0)) return;
+      if(k==="hcs") removeHC(R.id,m); else R.res[k]=(R.res[k]||0)-m;
+      launchCaravan(R.city, toR.city, {[k]:m}, withPlayer?partner:toR.id, toR.id, withPlayer); };
+    load(A,B,it.what,n); load(B,A,it.back,bn);
+    const parts=[]; if(n>0) parts.push(`${goodsStr(it.what,n)} from ${isPlayer(it.from)?"you":A.name}`); if(bn>0) parts.push(`${goodsStr(it.back,bn)} from ${isPlayer(it.to)?"you":B.name}`);
+    logEvent(`${parts.length>1?"Trade caravans set out":"A trade caravan sets out"}: ${joinNames(parts)}.`,"trade");
   }
   mergeArmies(); clearEmptySieges(); tidyVassalWars();
   S.decisionQueue=[]; S.pendingDecisions=0; S._deferDecisions=false;   // the year review leads, as in any new game
