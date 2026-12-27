@@ -93,7 +93,7 @@ body{
 .route.hot{stroke:var(--war);opacity:.95;stroke-width:4}
 
 .city-hit{cursor:pointer}
-.city-temple{fill:var(--gold-lit);stroke:var(--gold-deep);stroke-width:1}
+.city-temple{stroke:none;pointer-events:none}
 /* City and army name-bars share one stance palette (see :root) so the same relationship
    always reads the same colour whether you're looking at a city or the army it sent out. */
 .city-bar,.army-bar{stroke:#3a2a12;stroke-width:1.1}
@@ -118,7 +118,7 @@ body{
 .siege-ring{fill:none;stroke:var(--war);stroke-width:2.5;stroke-dasharray:5 4;opacity:.9;
   animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
-.crop-smoke{opacity:.7}
+.crop-smoke path{fill:none;stroke:#5e5a55;stroke-width:2;stroke-linecap:round;opacity:.85}
 
 .army-icon{cursor:pointer}
 .army-ring{fill:none;stroke:var(--war-lit);stroke-width:2.5;opacity:0;transition:opacity .15s}
@@ -4904,6 +4904,7 @@ function tribChanceFor(cid,frac){ if(S.roles[cid].conqueredBy) return 0; return 
 function confirmDemandTribute(cid){
   const r=S.roles[cid];
   if(heldByAnother(cid)){ showToast(`${r.name} takes ${possName(S.roles[warSide(cid)].name)} part.`); return; }
+  if(r.conqueredBy && isPlayer(warSide(cid))){ showToast(`${r.name} already answers to you.`); return; }
   if(refusalLeft("tribute",cid)>0){ showToast(`${r.name} refused your last demand. Try again in ${refusalMonths("tribute",cid).toLowerCase()}.`,true); return; }
   if(refusalLeft("tribpaid",cid)>0){ showToast(`${r.name} paid you tribute lately. Ask again in ${refusalMonths("tribpaid",cid).toLowerCase()}.`,true); return; }
   const opts=RES_KEYS.concat(["hcs"]);   // Paul: list all eight goods, in the trade dialog's order (the AI's own demands still use demandable())
@@ -7091,13 +7092,18 @@ function renderCities(){
     // hue alone (red/green being the common colour-blind collision).
     const barName=(st==="war"?"⚔ ":"")+c.name;
     const bw=Math.max(40, barName.length*7.6+16); // name bar sized to the city name
-    const temple=r.temple?`<circle class="city-temple" cx="${(c.x+half-4).toFixed(1)}" cy="${(iy+4).toFixed(1)}" r="4"/>`:"";
+    // A temple shows as a soft gold halo behind the city icon (Paul, Dec 26: replaced the gold dot).
+    // Each city gets its own gradient id, since the gradient lives inside the city's own wrapper.
+    const temple=r.temple?`<defs><radialGradient id="tglow-${cid}"><stop offset="0%" stop-color="#f0c869" stop-opacity="0.95"/><stop offset="55%" stop-color="#f0c869" stop-opacity="0.7"/><stop offset="80%" stop-color="#d9a441" stop-opacity="0.3"/><stop offset="100%" stop-color="#d9a441" stop-opacity="0"/></radialGradient></defs><circle class="city-temple" cx="${c.x}" cy="${(iy+half).toFixed(1)}" r="${half+12}" fill="url(#tglow-${cid})"/>`:"";
     const siege=r.underSiege?`<circle class="siege-ring" cx="${c.x}" cy="${c.y}" r="30"/>`:"";
-    const smoke=r.cropsBurned?`<circle class="crop-smoke" cx="${c.x+22}" cy="${c.y+6}" r="5" fill="#666" opacity="0.5"/>`:"";
+    // Burned crops: three grey wavy smoke lines rising straight up from the top of the city icon
+    // (Paul, Dec 26). Kept above the city because armies park to its right and below.
+    const smoke=r.cropsBurned?`<g class="crop-smoke">${[-5,0,5].map(dx=>{ const x=c.x+dx, y0=iy+1-(dx===0?2:0); return `<path d="M${x.toFixed(1)} ${y0.toFixed(1)} q3 -3 0 -6 t0 -6 t0 -6"/>`; }).join("")}</g>`:"";
     g.innerHTML=`
       <circle class="selring" cx="${c.x}" cy="${c.y}" r="34"/>
+      ${temple}
       <image href="${img}" x="${(c.x-half).toFixed(1)}" y="${iy.toFixed(1)}" width="${CITY_ICON}" height="${CITY_ICON}" preserveAspectRatio="xMidYMid meet"/>
-      ${temple}${siege}${smoke}
+      ${siege}${smoke}
       <rect class="city-bar ${cls}" x="${(c.x-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="15" rx="3"/>
       <text class="city-barname" x="${c.x}" y="${ty.toFixed(1)}">${barName}</text>`;
   }
@@ -7866,6 +7872,7 @@ function markStanceSeen(id){ if(S._stanceSeen && S.roles[id] && !S.roles[id].con
 function confirmOfferFriendship(cid){
   const r=S.roles[cid];
   if(r.conqueredBy && !isPlayer(warSide(cid))){ showToast(`${r.name} takes ${possName(S.roles[warSide(cid)].name)} part.`); return; }
+  if(r.conqueredBy && isPlayer(warSide(cid))){ showToast(`${r.name} already answers to you.`); return; }
   showModal(`Offer Friendship to ${r.name}`, false,
     `<div class="mini-note dlg-lead">You would send envoys bearing tokens of friendship and warm words to ${r.name}, seeking closer ties between your peoples. They may embrace your friendship — or, if their court mistrusts you, turn your envoys away.</div>`,
     [{label:"Offer Friendship", cls:"field", fn:()=>{
@@ -8166,8 +8173,11 @@ function drawerContent(cid){
         ? `<button class="btn field" disabled style="width:100%;margin-bottom:8px">Send a Gift · They Take Their Master's Part</button>`
         : `<button class="btn field" id="doSendGift" style="width:100%;margin-bottom:8px">Send a Gift to ${r.name}</button>`;
       const already = stanceOf(cid)==="friend";
+      const yourSub = !!r.conqueredBy && isPlayer(warSide(cid));   // a subject of one of your own vassals (Paul, Dec 26)
       const cdLeft = r.lastFriendOffer ? (DAYS_PER_YEAR - (S.day - r.lastFriendOffer)) : 0;
-      if(already){
+      if(yourSub){
+        h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">Offer Friendship · They Answer to You</button>`;
+      } else if(already){
         // No point courting a court that already counts you a friend.
         h+=`<button class="btn field" disabled style="width:100%;margin-bottom:8px">Offer Friendship · Already Friends</button>`;
         // …unless enemies are at your gates, in which case there is something to ask.
@@ -8188,7 +8198,7 @@ function drawerContent(cid){
       } else {
         h+=`<button class="btn field" id="doOfferFriend" style="width:100%;margin-bottom:8px">Offer Friendship to ${r.name}</button>`;
       }
-      { const tw=another ? "Demand Tribute · They Take Their Master's Part" : tributeWaitLabel(cid);
+      { const tw=another ? "Demand Tribute · They Take Their Master's Part" : yourSub ? "Demand Tribute · They Answer to You" : tributeWaitLabel(cid);
         h+= tw
           ? `<button class="btn war" disabled style="width:100%;margin-bottom:8px">${tw}</button>`
           : `<button class="btn war" id="doDemandTribute" style="width:100%;margin-bottom:8px">Demand Tribute from ${r.name}</button>`; }
