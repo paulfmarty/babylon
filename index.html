@@ -93,7 +93,6 @@ body{
 .route.hot{stroke:var(--war);opacity:.95;stroke-width:4}
 
 .city-hit{cursor:pointer}
-.city-temple{pointer-events:none;fill:#e3a92e;stroke:#6e6963;stroke-width:1.2;stroke-linejoin:round}
 /* City and army name-bars share one stance palette (see :root) so the same relationship
    always reads the same colour whether you're looking at a city or the army it sent out. */
 .city-bar,.army-bar{stroke:#3a2a12;stroke-width:1.1}
@@ -110,6 +109,11 @@ body{
   fill:#2a1c0c;text-anchor:middle;pointer-events:none}
 .city-bar.s-mine + .city-barname,.city-bar.s-friend + .city-barname,
 .city-bar.s-war + .city-barname{fill:#fff4de}
+/* Temple mark in the name bar (Paul, Dec 31): a small three-step temple after the name, in the
+   name's own colour, as the crossed swords are. Replaced the gold half circle above the icon. */
+.city-bartemple{fill:#2a1c0c;pointer-events:none}
+.city-bar.s-mine ~ .city-bartemple,.city-bar.s-friend ~ .city-bartemple,
+.city-bar.s-war ~ .city-bartemple{fill:#fff4de}
 /* no icon brightening on hover: the ring alone shows it, as for armies and caravans (Paul, Dec 26) */
 .city-hit:hover .selring{opacity:.6}
 .selring{fill:none;stroke:var(--lapis-lit);stroke-width:3;opacity:0;transition:opacity .2s}
@@ -929,12 +933,12 @@ input[type=range]{flex:1;accent-color:var(--lapis-lit)}
 const MAP_IMAGE="map.png";
 const CARAVAN_IMG="caravan.png";  // external caravan token, alongside map.png
 const ARMY_IMG="mps.png";  // external army token, alongside map.png
-const CITY_IMG={ city:"city-states.png", mking:"merchant-kings.png", nomad:"nomads.png" }; // by role type
+const CITY_IMG={ city:"city-states.png", mking:"merchant-kings.png", nomad:"nomads.png", settled:"nomads-settled.png" }; // by role type
 const CITY_ICON=44;  // square city token, px (a bit larger than the 30px army/caravan tokens)
 const HAS_DOM = (typeof document !== "undefined");
 function $(id){ return document.getElementById(id); }
 // The game's version, shown at the foot of the title screen. A date (Paul, Dec 25): change this one line.
-const GAME_VERSION="2026.12.26";
+const GAME_VERSION="2026.12.31";
 if(HAS_DOM && $("splashFoot")){
   $("splashFoot").innerHTML=`© 1998–2026 Chris Butler and Paul Marty · <span class="ver" id="verLink">Version ${GAME_VERSION}</span>`;
   // Hidden way in to the Test Game screen (Paul, Dec 26): click the version number.
@@ -1829,9 +1833,9 @@ function aiCallUpLevies(masterId){
     if(levyWait(v.id)>0) continue;
     const have=totalMPs(v.id)-levyHeldBy(v.id);   // its own men, not men it holds on loan
     if(have<2) continue;                                 // leave a subject its last man
-    // Half in peacetime, more when there is a war to fight — but always leaving a garrison of
-    // their own behind, or the city is simply an empty shell inviting a third party in.
-    const take=Math.max(1, Math.floor(have*(atWar?0.6:0.35)));
+    // Half in peacetime; at war, all but one man, as a human lord would (Paul, Dec 31). The one man
+    // left at home keeps the city from being an empty shell.
+    const take=atWar ? have-1 : Math.max(1, Math.floor(have*0.5));
     if(take<1) continue;
     callUpLevy(masterId, v.id, take);
   }
@@ -3608,10 +3612,19 @@ const TRIBUTE_TREASURE_KEYS=["gold","lapis"];    // taxed on the vault
 const TRIBUTE_KEYS=[...TRIBUTE_PRODUCE_KEYS,...TRIBUTE_TREASURE_KEYS];
 // What a subject owes this year: half of the Silver and Grain its land yielded, and half of the
 // Gold and Lapis in its vault. One place, so the vassal panel's estimate and the levy agree.
+// Tribute a subject received from its own vassals counts as income too (Paul, Dec 31), so half of
+// it passes up the chain: a big vassal two steps down feeds the top lord about a quarter of its
+// yield. Received Silver and Grain gather in _tribIn until the next New Year's tribute.
+function tribIncome(v,k){ return ((v._produced&&v._produced[k])||0) + ((v._tribIn&&v._tribIn[k])||0); }
+function noteTributeIn(toId, delivered){
+  const r=S.roles[toId]; if(!r) return;
+  r._tribIn=r._tribIn||{};
+  for(const k of TRIBUTE_PRODUCE_KEYS) if(delivered[k]>0) r._tribIn[k]=(r._tribIn[k]||0)+delivered[k];
+}
 function tributeDue(v){
-  const due={}, prod=v._produced||{silver:0,grain:0};
-  for(const k of TRIBUTE_PRODUCE_KEYS){   // a cut of the year's yield
-    const take=Math.min(Math.floor((prod[k]||0)*TRIBUTE_SHARE), Math.floor(v.res[k]||0));
+  const due={};
+  for(const k of TRIBUTE_PRODUCE_KEYS){   // a cut of the year's yield, and of tribute received
+    const take=Math.min(Math.floor(tribIncome(v,k)*TRIBUTE_SHARE), Math.floor(v.res[k]||0));
     if(take>0) due[k]=take;
   }
   for(const k of TRIBUTE_TREASURE_KEYS){  // a cut of the vault
@@ -3621,6 +3634,10 @@ function tributeDue(v){
   return due;
 }
 function collectTribute(){
+  // Work out every subject's dues before any are reset, then start each court's count of tribute
+  // received afresh for the coming year (a besieged subject's share is lost with its tribute).
+  const dues={}; for(const d of ROLE_DEFS){ const v=S.roles[d.id]; if(v.conqueredBy) dues[d.id]=tributeDue(v); }
+  for(const d of ROLE_DEFS) S.roles[d.id]._tribIn={};
   for(const d of ROLE_DEFS){
     const v=S.roles[d.id];
     if(!v.conqueredBy) continue;
@@ -3632,7 +3649,7 @@ function collectTribute(){
     }
     if(!master || master.id===v.id) continue;
     if(master.conqueredBy===v.id) continue;          // guard against a two-way hold
-    const paid=tributeDue(v);
+    const paid=dues[v.id]||{};
     if(!Object.keys(paid).length) continue;
     // Sent by caravan (Paul, Dec 25): it leaves the vassal now and reaches the overlord days later.
     sendTribute(v.id, master.id, paid);
@@ -4839,7 +4856,7 @@ function sendTribute(fromId,toId,goods){
   if(!Object.keys(carry).length) return null;
   const car=launchCaravan(A.city, B.city, carry, fromId, toId, isPlayer(fromId)||isPlayer(toId));
   if(car){ car.tribute=true; return car; }
-  logTributeArrival(fromId,toId,carry);   // no road: handed over directly by launchCaravan
+  noteTributeIn(toId,carry); logTributeArrival(fromId,toId,carry);   // no road: handed over directly by launchCaravan
   return null;
 }
 // The Chronicle line when tribute arrives. Only tribute you send or receive is noted; tribute
@@ -5564,7 +5581,7 @@ function completeCaravan(car){
     const delivered={}; for(const k in car.goods){ if(car.goods[k]>0) delivered[k]=car.goods[k]; }
     if(Object.keys(delivered).length){
       deliverGoods(car.recipient, delivered);
-      if(car.tribute) logTributeArrival(car.path[0], car.recipient, delivered);
+      if(car.tribute){ noteTributeIn(car.recipient, delivered); logTributeArrival(car.path[0], car.recipient, delivered); }
       else if(isPlayer(car.recipient)) logEvent(`A caravan reaches ${CITIES[car.dest].name} bearing ${bundleStr(delivered)} for your storehouse.`,"trade");
       // A gift that had to run the siege lines warms its court only if it actually arrives.
       if(car.gift){ const r=S.roles[car.recipient], w=applyGiftWarmth(car.recipient, delivered);
@@ -5609,31 +5626,37 @@ function vpOf(id){ return vpBreakdown(id).total; }
 // temple/home-ground bonuses that apply to it, and how many of its men ride chariots
 // (mounted men count double). Mirrors sideStats(); update both together if the model changes.
 function cfExplain(army, atHome){
-  const o=S.roles[army.owner], UD=unitDesc();
+  // Shows the Rules formula outright (Paul, Dec 31): each unit's Morale with its bonuses named,
+  // the riders who count double, then (MPs + Morale) ÷ 3 = Combat Factor. Idle chariots are told
+  // once, in the note under Composition.
+  const o=S.roles[army.owner];
   const tb=o.temple?1:0, hb=atHome?1:0, bonus=tb+hb;
+  const why=[];
+  if(tb) why.push("1 for the temple");
+  if(hb) why.push("1 for home ground");
   const bits=[];
   for(const [k,base] of [["guards",4],["nomads",3],["militia",2]]){
     const n=army[k], noun={guards:["guard","guards"],nomads:["nomad warrior","nomad warriors"],militia:["peasant militia","peasant militia"]}[k][n===1?0:1];
-    if(n>0) bits.push(`<b>${n}</b> ${noun} at Morale ${base}${bonus?`+${bonus}`:""}`);
+    if(n>0) bits.push(`<b>${n}</b> ${noun} at Morale ${base+bonus}${bonus?` (${base}, plus ${joinNames(why)})`:""}`);
   }
   if(!bits.length) return "";
-  const why=[];
-  if(tb) why.push("its temple");
-  if(hb) why.push("defending home ground");
-  let s=`This army's Combat Strength comes from ${joinNames(bits)}`;
-  s += why.length ? ` — the +${bonus} apiece for ${joinNames(why)}. ` : `. `;
-  const hc=mannedHCs(army), teams=Math.floor(army.hcs), idle=Math.max(0,teams-hc);
+  let s=`This army has ${joinNames(bits)}. `;
+  const st=sideStats([army],!!atHome);
+  const riders=army.guards+army.nomads, hc=st.hcsManned;
+  // Mounted men count double: their MPs and their Morale both count twice (sideStats).
+  const pool=[];
+  for(let i=0;i<army.guards;i++)pool.push(4+bonus);
+  for(let i=0;i<army.nomads;i++)pool.push(3+bonus);
+  pool.sort((x,y)=>y-x);
+  const mountedMorale=pool.slice(0,hc).reduce((t,m)=>t+m,0);
   if(hc>0){
-    s+=`<b>${hc}</b> of this army's <b>${goodsStr("hcs",teams)}</b> ${hc>1?"are":"is"} manned — only guards and nomad warriors can drive them — and mounted men count double. `;
+    if(hc===riders && army.militia===0) s+= hc===1 ? `It rides a chariot, so it counts double. ` : `All ${hc} ride chariots, so each counts double. `;
+    else s+= hc===1 ? `<b>1</b> of them rides a chariot and counts double. ` : `<b>${hc}</b> of them ride chariots, and each rider counts double. `;
   }
-  if(idle>0){
-    s+= army.guards+army.nomads>0
-      ? `<b>${idle}</b> stand${idle>1?"":"s"} idle for want of a rider. `
-      : `This army's <b>${goodsStr("hcs",idle)}</b> stand${idle>1?"":"s"} idle — <b>peasant militia cannot ride</b>; only trained guards or nomad warriors may take the reins. `;
-  }
-  const plain=sideStats([army],false).cf, now=atHome?sideStats([army],true).cf:plain;
-  if(hb && now>plain) s+=`Together they give this army a Combat Strength of <b>${now}</b>, of which <b>+${now-plain}</b> comes from standing on home ground.`;
-  else s+=`Together they give this army a Combat Strength of <b>${now}</b>.`;
+  const mp=st.mp+hc, mor=st.morale+mountedMorale, exact=(mp+mor)/3;
+  const ex=Math.round(exact*10)/10;
+  s+=`(${mpN(mp)} + ${mor} Morale) ÷ 3 = `;
+  s+= Number.isInteger(ex) ? `<b>${st.cf}</b> Combat Factor.` : `${ex}, rounded to <b>${st.cf}</b> Combat Factor.`;
   return s;
 }
 // The New Year review states the player's total once, in the line under the score rows (Paul, Dec 21).
@@ -7128,27 +7151,44 @@ function renderCities(){
     if(g._sig===sig) continue;
     g._sig=sig;
     // type token (city-states / merchant-kings / nomads) + a colour-coded name bar beneath it
-    // Settled nomads borrow the merchant kings' icon until they get one of their own (Paul, Dec 26:
-    // a tent made no sense once they had settled; a new icon is on his list).
-    const img=(r.type==="nomad"&&r.civilized)?CITY_IMG.mking:(CITY_IMG[r.type]||CITY_IMG.city);
+    // Settled nomads have their own icon, nomads-settled.png (Paul, Dec 31; it replaced the merchant
+    // kings' icon they borrowed from Dec 26).
+    const img=(r.type==="nomad"&&r.civilized)?CITY_IMG.settled:(CITY_IMG[r.type]||CITY_IMG.city);
     const half=CITY_ICON/2, iy=c.y-half-6, by=(iy+CITY_ICON)-3, ty=by+11; // icon top, bar top (tucked), text baseline
     // At war carries a crossed-swords glyph as well as the red, so the state doesn't rely on
     // hue alone (red/green being the common colour-blind collision).
     const barName=(st==="war"?"⚔ ":"")+c.name;
-    const bw=Math.max(40, barName.length*7.6+16); // name bar sized to the city name
-    // A temple shows as a gold half circle centred just above the city icon, flat side down, with a
-    // light grey edge (Paul, Dec 26). With burned crops too, the smoke rises from above it.
-    const both=r.temple&&r.cropsBurned, hr=9, hb=iy+hr-3.5;   // placed by eye with Paul, Dec 26; its top crosses the siege ring a little
-    const temple=r.temple?`<path class="city-temple" d="M${(c.x-hr).toFixed(1)} ${hb.toFixed(1)} A${hr} ${hr} 0 0 1 ${(c.x+hr).toFixed(1)} ${hb.toFixed(1)} Z"/>`:"";
+    // A temple shows as a small three-step temple after the name in the bar, in the name's colour
+    // (Paul, Dec 31; it replaced the gold half circle above the icon). The bar grows to fit it.
+    const TW=10, TG=4, tAdd=r.temple?TW+TG:0;
+    const bw=Math.max(40, barName.length*7.6+16+tAdd); // name bar sized to the city name
     const siege=r.underSiege?`<circle class="siege-ring" cx="${c.x}" cy="${c.y}" r="30"/>`:"";
-    const smoke=r.cropsBurned?`<g class="crop-smoke">${[-5,0,5].map(dx=>{ const x=c.x+dx, y0=(both?hb-hr-1:iy+1)-(dx===0?2:0); return `<path d="M${x.toFixed(1)} ${y0.toFixed(1)} q3 -3 0 -6 t0 -6 t0 -6"/>`; }).join("")}</g>`:"";
+    const smoke=r.cropsBurned?`<g class="crop-smoke">${[-5,0,5].map(dx=>{ const x=c.x+dx, y0=(iy+1)-(dx===0?2:0); return `<path d="M${x.toFixed(1)} ${y0.toFixed(1)} q3 -3 0 -6 t0 -6 t0 -6"/>`; }).join("")}</g>`:"";
     g.innerHTML=`
       <circle class="selring" cx="${c.x}" cy="${c.y}" r="34"/>
       <image href="${img}" x="${(c.x-half).toFixed(1)}" y="${iy.toFixed(1)}" width="${CITY_ICON}" height="${CITY_ICON}" preserveAspectRatio="xMidYMid meet"/>
-      ${siege}${smoke}${temple}
+      ${siege}${smoke}
       <rect class="city-bar ${cls}" x="${(c.x-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="15" rx="3"/>
-      <text class="city-barname" x="${c.x}" y="${ty.toFixed(1)}">${barName}</text>`;
+      <text class="city-barname" x="${c.x}" y="${ty.toFixed(1)}">${barName}</text>${r.temple?`<path class="city-bartemple" d=""/>`:""}`;
+    if(r.temple) placeBarTemple(g, c.x, ty, barName, TW, TG);
   }
+}
+// Sets the name and the temple mark side by side, centred together in the bar. The name's width
+// is measured once the font is in; until then (and headless) it is estimated.
+function placeBarTemple(g, cx, ty, barName, TW, TG){
+  const t=g.querySelector(".city-barname"), m=g.querySelector(".city-bartemple");
+  if(!t||!m) return;
+  let tl=0; try{ tl=t.getComputedTextLength(); }catch(e){}
+  if(!(tl>0)) tl=barName.length*7;
+  const left=cx-(tl+TG+TW)/2;
+  t.setAttribute("x",(left+tl/2).toFixed(1));
+  const x=left+tl+TG, b=ty, h=2.4;   // three steps, widest at the bottom, sitting on the baseline
+  const step=(w,y)=>`M${(x+(TW-w)/2).toFixed(1)} ${y.toFixed(1)}h${w}v${h}h${-w}z`;
+  m.setAttribute("d", step(TW,b-h)+step(6.6,b-2*h)+step(3.2,b-3*h));
+}
+// Webfonts can arrive after the first draw, so measure the temple names again once they do.
+if(typeof document!=="undefined" && document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ try{ const L=document.querySelector("#layer-cities"); if(L) for(const g of L.querySelectorAll(".city-hit")) g._sig=null; renderCities(); }catch(e){} });
 }
 function edgeFor(from,to){ return [from,to].sort().join("|"); }
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -8521,7 +8561,8 @@ function levyMusterChoices(vassalId){
 }
 function callUpLevy(masterId, vassalId, n, musterAt){
   const v=S.roles[vassalId], master=S.roles[masterId];
-  if(!v||v.conqueredBy!==masterId) return "They are not your vassal.";
+  // The player may also levy a vassal of a vassal (Paul, Dec 31): its men answer to you at the top of the chain.
+  if(!v||!(v.conqueredBy===masterId || (isPlayer(masterId)&&v.conqueredBy&&warSide(vassalId)===masterId))) return "They are not your vassal.";
   // ⚠️ NEVER levy from a human subject. Stripping the player's men would take away the one thing
   // they still control while paying tribute and unable to fortify — and it would quietly gut
   // their ability to rise later, since `revoltReady` turns on their own men at home.
@@ -8621,7 +8662,7 @@ function renderArmyDrawer(){
   // replacing the hardwired "+N Defending Home" label that used to sit inside the strength box.
   h+=`<div class="stat-grid">
     <div class="stat"><div class="k">Fighting men</div><div class="v">${mpCount(a)} <small>${mpCount(a)===1?"MP":"MPs"}</small></div></div>
-    <div class="stat"><div class="k">Combat strength</div><div class="v cf-big" style="font-size:19px">${cf}</div></div>
+    <div class="stat"><div class="k">Combat factor</div><div class="v cf-big" style="font-size:19px">${cf}</div></div>
   </div>`;
   const why=cfExplain(a, atHome);
   if(why) h+=`<div class="cf-why">${why}</div>`;
@@ -8718,10 +8759,11 @@ function renderArmyDrawer(){
   } else if(mine && a.moving){
     h+=`<div class="sect">On the March</div><div class="mini-note">This army is en route to ${CITIES[a.moving.to].name}. You can give new orders once it arrives.</div>`;
   } else if(!mine){
-    const isVassal = owner.conqueredBy===S.playerId;
+    const isVassal = owner.conqueredBy===S.playerId || (!!owner.conqueredBy && isPlayer(warSide(owner.id)));   // a vassal of your vassal too (Paul, Dec 31)
     if(isVassal){
+      const chain = owner.conqueredBy===S.playerId ? "who answers to you" : `who answers to ${S.roles[owner.conqueredBy].name}, and so to you`;
       h+=`<div class="sect">A Vassal's Host</div>`
-        +`<div class="mini-note">This army answers to ${owner.name}, who answers to you. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
+        +`<div class="mini-note">This army answers to ${owner.name}, ${chain}. You cannot march it yourself — a vassal keeps command of its own men and its own walls — but you may <b>call up a levy</b> from their muster to serve in your host.</div>`;
       if(!a.moving && !owner.underSiege && levySpare(a.owner)>0 && levyWait(a.owner)<=0)
         footActs=[{label:`Call Up a Levy from ${owner.name}`,cls:"gold",id:"armyLevyBtn",fn:()=>{}},{label:"Close",fn:closeArmy}];
       else
@@ -9189,7 +9231,7 @@ function battleReportHTML(rep,draw){
              : "Both armies still stand. You may fight on, or withdraw without further loss.";
   const tally=x=>{ const left=Math.max(0,x.mp-x.lost);
     return `<div class="bt-tally">${x.lost>0?`Lost ${x.lost}`:"None lost"} · ${left} Left</div>`; };
-  const col=x=>`<div class="side"><div class="cf"><span class="cf-label">Combat Strength</span><span class="cf-num">${x.cf}</span></div>
+  const col=x=>`<div class="side"><div class="cf"><span class="cf-label">Combat Factor</span><span class="cf-num">${x.cf}</span></div>
     <div class="nm">${x.name} <span class="nw">| ${mpN(x.mp)}${x.mine?' <span class="you-tag">YOU</span>':""}</span></div>${tally(x)}</div>`;
   // The side that attacked stands on the left. In a sally the garrison is the "defender" for the
   // battle itself (it fights on home ground), but it is the side that came out to attack, so it
@@ -9782,7 +9824,7 @@ function advisorTips(){
   // --- trouble first ---
   if(r.conqueredBy){
     const m=S.roles[r.conqueredBy];
-    tips.push({trouble:true, t:`Win back your freedom`, x:`You answer to <b>${m.name}</b>. Build up your men at home until they match the garrison, then raise the standard of revolt against them. Breaking free wins back the <b>10 VP</b> you lost.`});
+    tips.push({trouble:true, t:`Win back your freedom`, x:`You answer to <b>${m.name}</b>, and you may rise against them whenever you choose. It is wise to wait until your men at home match their garrison. The fight in your streets is decided by Combat Factor, and home ground lifts your men's morale, so a slightly smaller force can still win, but a much smaller one will most likely lose. If your walls stand, a defeat leaves you under siege; without walls, it puts you straight back under their rule. Breaking free wins back the <b>10 VP</b> you lost.`});
   }
   if(r.underSiege){
     tips.push({trouble:true, t:`Break the siege`, x:`An enemy camps at your gates${r.type==="city"?`, and every year under siege ruins a quarter of your fields`:``}. Sally out, call on a friend, or sue for peace before it costs you more.`});
@@ -9916,9 +9958,10 @@ function comingYear(){
   // Tribute you owe: half of the year's Silver and Grain, and half of your Gold and Lapis.
   if(r.conqueredBy&&!besieged&&S.roles[r.conqueredBy]&&r.conqueredBy!==me){
     const held={silver, grain, gold:now.gold, lapis:now.lapis};
-    for(const k of TRIBUTE_PRODUCE_KEYS){ const t=Math.min(Math.floor(produced[k]*TRIBUTE_SHARE),Math.floor(held[k])); out[k]+=t; }
+    const tin=k=>produced[k]+((r._tribIn&&r._tribIn[k])||0);   // tribute received counts too (Dec 31)
+    for(const k of TRIBUTE_PRODUCE_KEYS){ const t=Math.min(Math.floor(tin(k)*TRIBUTE_SHARE),Math.floor(held[k])); out[k]+=t; }
     for(const k of TRIBUTE_TREASURE_KEYS){ const t=Math.floor(held[k]*TRIBUTE_SHARE); out[k]+=t; }
-    silver-=Math.min(Math.floor(produced.silver*TRIBUTE_SHARE),silver); grain-=Math.min(Math.floor(produced.grain*TRIBUTE_SHARE),grain);
+    silver-=Math.min(Math.floor(tin("silver")*TRIBUTE_SHARE),silver); grain-=Math.min(Math.floor(tin("grain")*TRIBUTE_SHARE),grain);
   }
   // Tribute from your vassals, judged by their land: half of what their fields and mines yield.
   // It travels by caravan (Paul, Dec 25), so it arrives days after the New Year and cannot pay
@@ -9927,7 +9970,8 @@ function comingYear(){
   if(vassals.length){
     for(const v of vassals){
       const farms=(v.type==="city"||v.type==="mking"||(v.type==="nomad"&&v.civilized))&&!v.cropsBurned;
-      const sv=Math.floor(((farms?landSilver(v)*v.plots:0)+((v.prod&&v.prod.silver)||0))*TRIBUTE_SHARE), gr=Math.floor(((farms?2*v.plots:0)+((v.prod&&v.prod.grain)||0))*TRIBUTE_SHARE);
+      const ti=k=>(v._tribIn&&v._tribIn[k])||0;   // tribute it has received from its own vassals passes on in part (Dec 31)
+      const sv=Math.floor(((farms?landSilver(v)*v.plots:0)+((v.prod&&v.prod.silver)||0)+ti("silver"))*TRIBUTE_SHARE), gr=Math.floor(((farms?2*v.plots:0)+((v.prod&&v.prod.grain)||0)+ti("grain"))*TRIBUTE_SHARE);
       inc.silver+=sv; inc.grain+=gr;
     }
   }
@@ -9946,7 +9990,7 @@ function comingYear(){
       <td class="st-name"><span class="mk-good">${resSymbol(k)}${RES_LABEL[k]}</span></td>
       <td class="num">${now[k]}</td><td class="num">${fmtIn(inc[k])}</td><td class="num">${fmtOut(out[k])}</td><td class="num"><b>${after[k]}</b></td>
     </tr>`).join("");
-  let h=`<p>Your scribes reckon what the next New Year will bring if nothing changes before then.${vassals.length?" Tribute from your vassals is judged by their land, does not count their share of Gold and Lapis, and arrives by caravan in the days after the New Year, too late for your guards' wages.":""}</p>`;
+  let h=`<p>Your scribes reckon what the next New Year will bring if nothing changes before then.${vassals.length?" Tribute from your vassals is judged by their land and the tribute they receive, does not count their share of Gold and Lapis, and arrives by caravan in the days after the New Year, too late for your guards' wages.":""}</p>`;
   h+=rows?`<table class="st-table st-market cy-table"><thead><tr><th class="st-name"></th><th class="num">Now</th><th class="num">Comes In</th><th class="num">Goes Out</th><th class="num">After</th></tr></thead><tbody>${rows}</tbody></table>`
          :`<p>Your storehouses stand empty, and nothing is due to come in.</p>`;
   if(spring.length) h+=`<p>In the spring you will also see ${joinNames(spring)}.</p>`;
@@ -10073,8 +10117,8 @@ function rulesBody(){
   <div class="rb-h">Capturing and Sacking Cities</div>
   <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. Only powers at war with the city share in it: a guest or friend whose army happens to stand there takes nothing. Conquest alarms the fallen city's neighbors, who bear the conqueror a grudge. The victor may also tear down the city walls: the city can then never shut out an army again, which makes it easy to take but also hard to hold.</p>
   <div class="rb-h">Ruling Subject Cities</div>
-  <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal sends its overlord <b>half the Silver and Grain its land and mines brought in that year</b> and <b>half the Gold and Lapis in its storehouse</b>. The tribute travels by caravan and reaches the overlord some days later. Like any caravan it can be raided on the road, and it must run the siege lines if the overlord's own city is besieged. A vassal under siege at the New Year sends nothing that year. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
-  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, taking its own soldiers, never men it holds on loan from a subject of its own, to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose, and rising is the only road to war with your master: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
+  <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal sends its overlord <b>half the Silver and Grain its land and mines brought in that year</b>, along with half the Silver and Grain tribute it received from vassals of its own, and <b>half the Gold and Lapis in its storehouse</b>. The tribute travels by caravan and reaches the overlord some days later. Like any caravan it can be raided on the road, and it must run the siege lines if the overlord's own city is besieged. A vassal under siege at the New Year sends nothing that year. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
+  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, and you may also call one up from a vassal of your vassal, taking its own soldiers, never men it holds on loan from a subject of its own, to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose, and rising is the only road to war with your master: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
   <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army, unless they withdraw into the hills before the battle with their families and all they own, coming down again once the invader has gone. If you lead them, you may do this whatever the odds; other peoples do it only when outnumbered, the cautious more often than the bold, and far more often against odds worse than two to one. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold. A court whose army finds a camp empty, or sees its people take to the hills, waits about a year before marching on that camp again.</p>
