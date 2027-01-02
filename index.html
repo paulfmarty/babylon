@@ -1136,6 +1136,7 @@ function newGame(playerId){
   logEvent(`The year is ${START_YEAR} BC. You ${playerAscension()}. Ten rival powers stir around you.`,"good");
   assignAmbitions();
   seedRelations();
+  seedVpSnap();   // the opening standing, so the first year's Fortunes judge the whole first year
 }
 function P(){ return S.roles[S.playerId]; }
 // How the player's rise reads, by role type ("take the throne of Babylon" vs "lead the Kassites").
@@ -1345,14 +1346,14 @@ function plGrammar(msg){
   for(const n of names){
     msg=msg.replace(new RegExp(n+"'s\\b","g"), n+"'");
     // article: "Hurrians" -> "the Hurrians" (capital at the start of a sentence)
-    msg=msg.replace(new RegExp("(^|[^A-Za-z–])(?<![Tt]he )(?<![Tt]he <b>)"+n+"\\b(?!–)","g"),(m,pre,off)=>{
+    msg=msg.replace(new RegExp("(^|[^A-Za-z–])(?<![Tt]he )(?<![Tt]he <b>)(?<!Great )"+n+"\\b(?!–)","g"),(m,pre,off)=>{
       const before=msg.slice(0,off+pre.length).replace(/<[^>]*>/g,"");
       const start=/(^\s*|[.!?]\s*)$/.test(before);
       return pre+(start?"The ":"the ")+n; });
     // the verb right after the name (allowing a closing tag between)
     // Not after a preposition (Paul, Dec 25): in "the alliance against the Hurrians falls apart" the
     // verb belongs to the alliance, not to the Hurrians.
-    msg=msg.replace(new RegExp("(?<!\\b(?:against|with|of|to|from|by|on|for|upon|over|at|in|into|toward|between) (?:the )?(?:<b>)?)("+n+"(?:</b>)?) ([a-z]+)\\b","g"),(m,nm,w)=>{
+    msg=msg.replace(new RegExp("(?<!\\b(?:against|with|of|to|from|by|on|for|upon|over|at|in|into|toward|between) (?:(?:the )?(?:<b>)?|<b>the ))("+n+"(?:</b>)?) ([a-z]+)\\b","g"),(m,nm,w)=>{
       if(PL_VERB[w]) return nm+" "+PL_VERB[w];
       if(!PL_VERBS.has(w) && !(/[^su]s$/.test(w) && !PL_NOT.has(w))) return m;
       const v=w.endsWith("ies")?w.slice(0,-3)+"y":/(ches|shes|sses|xes|oes)$/.test(w)?w.slice(0,-2):w.slice(0,-1);
@@ -1505,6 +1506,10 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   const a0=sideStats(attArmies,false), d0=sideStats(defArmies,defHome);
   rep.attCF=a0.cf; rep.defCF=d0.cf;
   rep.attMP=a0.mp; rep.defMP=d0.mp;
+  // Each power's own MPs before the fight, so a report for a mixed side (your men beside a
+  // vassal's, Paul Jan 2) can say what YOU lost apart from your partner.
+  const mpByOwner=arms=>{ const m={}; for(const a of arms) m[a.owner]=(m[a.owner]||0)+mpCount(a); return m; };
+  rep.mpBy=Object.assign(mpByOwner(attArmies),mpByOwner(defArmies));
   const cA=rollCasualties(a0.cf), cD=rollCasualties(d0.cf);
   const lD=applyLosses(defArmies,cA), lA=applyLosses(attArmies,cD);
   rep.defHome=!!defHome; rep.attKilled=lD.lost; rep.defKilled=lA.lost;   // MPs each side actually struck down
@@ -1555,6 +1560,8 @@ function resolveBattle(attArmies,defArmies,loc,defHome){
   if(toAtt>0){ attArmies[0].hcs+=toAtt; rep.lines.push(`${rep.attName} take${attOwners.length>1?"":"s"} <b>${goodsStr("hcs",toAtt)}</b> left abandoned on the field.`); }
   if(toDef>0){ defArmies[0].hcs+=toDef; rep.lines.push(`${rep.defName} take${defOwners.length>1?"":"s"} <b>${goodsStr("hcs",toDef)}</b> left abandoned on the field.`); }
   rep.attLost=Math.max(0,rep.attMP-sideStats(attArmies,false).mp); rep.defLost=Math.max(0,rep.defMP-sideStats(defArmies,defHome).mp);   // for the Chronicle line
+  { const after=Object.assign(mpByOwner(attArmies),mpByOwner(defArmies)); rep.lostBy={};
+    for(const o in rep.mpBy) rep.lostBy[o]=Math.max(0,rep.mpBy[o]-(after[o]||0)); }
   return rep;
 }
 // 1998 rules, "Retreating from a Battle" (line 202): an army away from home faced by a much
@@ -1984,6 +1991,7 @@ function confirmPlayerRevolt(masterId){
 }
 function doPlayerRevolt(masterId, buildWalls){
   const me=P(), master=S.roles[masterId];
+  const f=revoltForces(me);   // read before the yoke comes off: who holds your city now
   me.conqueredBy=null; me.vpPenalty=Math.min(0,me.vpPenalty+10);
   if(buildWalls && !me.walls){ me.res.grain-=me.pop*5; me.walls=true; }
   declareWarBetween(S.playerId, masterId);   // with your master, or the power your master answers to
@@ -1991,8 +1999,8 @@ function doPlayerRevolt(masterId, buildWalls){
   bumpGrudge(masterId, S.playerId, 40);
   logEvent(`You raise the standard of revolt against ${master.name}!`,"war");
   showModal(`${me.name} Rises`, false,
-    `<div class="mini-note dlg-lead">The standard is raised. You answer to no one, and you are at war with <b>${master.name}</b> from this hour.</div>${buildWalls?`<p class="mini-note">Your masons work through the night; the walls stand again.</p>`:``}
-     <p class="mini-note">Their men in your city are now your enemies. Whatever they hold, they hold by force.</p>`,
+    `<div class="mini-note dlg-lead">The standard is raised. You answer to no one, and you are at war with <b>${master.name}</b> from this hour.</div>${buildWalls?`<p class="mini-note">Your masons work through the night; the walls stand again.</p>`:``}${f.garMP>0?`
+     <p class="mini-note">${possName(master.name)} men in your city are now your enemies. Whatever they hold, they hold by force.</p>`:""}`,
     [{label:"So Be It",fn:()=>{ closeModal(); refreshPanels(); }}]);
   setModalPortrait(S.playerId);
   syncMap(); refreshPanels();
@@ -2006,9 +2014,9 @@ function announceRevolt(v, master, won, f){
     ? `${mpN(f.ownMP)} rose against the ${mpN(f.garMP)} holding the city.`
     : `There was no garrison to stop them.`;
   const body = won
-    ? `<div class="mini-note dlg-lead"><b>${v.name}</b> has risen against <b>${master.name}</b> and thrown off the yoke. ${fought} Their walls stand again, and they answer to no one.</div>
-       <p class="mini-note">${mine?`They are at war with you once more, and their fields no longer count toward your standing.`:`${master.name} and ${v.name} are at war.`}</p>`
-    : `<div class="mini-note dlg-lead">The people of <b>${v.name}</b> took up arms against <b>${master.name}</b>, and were put down. ${fought} The walls stay as they are, and the city remains a subject.</div>
+    ? `<div class="mini-note dlg-lead"><b>${v.name}</b> has risen against you and thrown off the yoke. ${fought} ${plName(v.name)?"Their walls stand, and they answer":"Its walls stand, and it answers"} to no one.</div>
+       <p class="mini-note">${mine?(plName(v.name)?`They are at war with you once more, and their fields no longer count`:`It is at war with you once more, and its fields no longer count`)+` toward your standing.`:`${master.name} and ${v.name} are at war.`}</p>`
+    : `<div class="mini-note dlg-lead">The people of <b>${v.name}</b> took up arms against you, and were put down. ${fought} The walls stay as they are, and the city remains a subject.</div>
        <p class="mini-note">${mine?`They will remember this — and try again.`:``}</p>`;
   queueDecision(()=>{
     showModal(title, !won&&mine, body, [{label: mine?(won?"This Will Not Stand":"Order Restored"):"Noted", fn:closeModal}]);
@@ -2090,7 +2098,7 @@ function conquerCity(victorId,cid){
   const loot={};
   for(const k of RES_KEYS){ const take=Math.floor(def.res[k]/2); def.res[k]-=take; loot[k]=take; }
   let templeNote="";
-  if(def.temple){ def.temple=false; loot.gold=(loot.gold||0)+12; loot.lapis=(loot.lapis||0)+12; templeNote=" Its temple is stripped of 12 Gold and 12 Lapis."; }
+  if(def.temple){ def.temple=false; loot.gold=(loot.gold||0)+12; loot.lapis=(loot.lapis||0)+12; templeNote=` ${isPlayer(def.id)?"Your":plName(def.name)?"Their":"Its"} temple is stripped of 12 Gold and 12 Lapis.`; }
   // Divide by men present. Floor each share, then hand the remainder to the city's new holder so
   // nothing evaporates in the rounding.
   const partners=Object.keys(share.by);
@@ -2114,7 +2122,7 @@ function conquerCity(victorId,cid){
   const shareNote = allies.length
     ? ` The spoils are divided with ${joinNames(allies.map(id=>S.roles[id].name))} by the men each brought.`
     : "";
-  logEvent(`${CITIES[cid].name} has fallen! ${isPlayer(victorId)?"You sack":vic.name+" sacks"} ${plName(CITIES[cid].name)?"them":"it"} for ${lootStr}.${templeNote}${shareNote}`,"war");
+  logEvent(`${placeName(cid)!==CITIES[cid].name?cap(placeName(cid)):CITIES[cid].name} has fallen! ${isPlayer(victorId)?"You sack":vic.name+" sacks"} ${plName(CITIES[cid].name)&&placeName(cid)===CITIES[cid].name?"them":"it"} for ${lootStr}.${templeNote}${shareNote}`,"war");
   // Rolled after the fall is logged, so the Chronicle reads "has fallen" before "throws down the walls".
   const razedNow = (!isPlayer(victorId) && def.walls && rnd()<RAZE_CHANCE) ? razeWalls(def,victorId) : false;
   if(warWithMeEnds) logEvent(`With ${theName(def.name)} now held by ${theName(vic.name)}, your war with ${theName(def.name)} is over${hostile(S.playerId,victorId)?`, but your war with ${theName(vic.name)} goes on`:""}.`);
@@ -2141,7 +2149,7 @@ function conquerCity(victorId,cid){
     // subject may not refortify, that is permanent. The only hint was a note buried in the
     // Improvements panel explaining why the Build Walls button had vanished.
     const wallLine = razedNow
-      ? `<p class="mini-note"><b>They have thrown down your walls.</b> You can no longer shut an army out — the next host to beat you in the field will take the city on the spot. While you answer to ${vic.name}, you may not raise them again.</p>`
+      ? `<p class="mini-note"><b>They have thrown down your walls.</b> You can no longer shut an army out — the next host to beat you in the field will take the city on the spot. While you answer to ${vic.name}, you may not raise your walls again.</p>`
       : (def.walls ? `<p class="mini-note">Your walls still stand.</p>` : "");
     queueDecision(()=>{ showModal("Your City Has Fallen!",true,
       `<div class="mini-note dlg-lead"><b>${vic.name}</b> has taken your city and carried off half of everything (${lootStr}).${templeNote}${shareNote}</div>${wallLine}${wallsWereOrdered?`<p class="mini-note">The walls you ordered will not be built.</p>`:""}${endedWars.length?`<p class="mini-note">Your war${endedWars.length>1?"s":""} with ${joinNames(endedWars.map(k=>S.roles[k].name))} ${endedWars.length>1?"end":"ends"} with your fall.</p>`:""}
@@ -2288,7 +2296,7 @@ function onArmyArrive(army,plan){
     if(hostile(army.owner,defR.id)) playerEngage(army,cid);     // you marched on it: the attack goes in
     // An enemy army stands in a city you did not march on (a friend's, say): you choose (Paul, Dec 24).
     else if(foesAt(army.owner,cid).length){ if(HAS_DOM) queueRoadBlocked(army,cid,plan.from,null); else playerEngage(army,cid); }
-    else logEvent(`Your army reaches ${CITIES[cid].name}.`);
+    else logEvent(`Your army reaches ${placeName(cid)}.`);
     army.mission=null; mergeArmies(); syncMap(); return;
   }
   // AI army arriving where an enemy stands (hostile city ruler or any hostile army in the field)
@@ -2324,8 +2332,8 @@ function showRoadBlocked(army,cid,from,to){
     return;
   }
   const lead = to
-    ? `Your ${force(myMP,myHC)} on the road to <b>${CITIES[to].name}</b> find <b>${names}</b> standing at <b>${where}</b>, ${force(theirMP,theirHC)} strong, across their way.`
-    : `Your ${force(myMP,myHC)} reach <b>${where}</b> and find <b>${names}</b> already there, ${force(theirMP,theirHC)} strong.`;
+    ? `Your ${force(myMP,myHC)} on the road to <b>${CITIES[to].name}</b> ${myMP===1&&!myHC?"finds":"find"} <b>${names}</b> standing at <b>${where}</b>, ${force(theirMP,theirHC)} strong, across ${myMP===1&&!myHC?"its":"their"} way.`
+    : `Your ${force(myMP,myHC)} ${myMP===1&&!myHC?"reaches":"reach"} <b>${where}</b> and ${myMP===1&&!myHC?"finds":"find"} <b>${names}</b> already there, ${force(theirMP,theirHC)} strong.`;
   showModal(to ? `Your Road Is Blocked` : `${names} ${nameList.length>1||plName(names)?"Stand":"Stands"} at ${where}`, true,
     `<div class="mini-note dlg-lead">${lead} Your captains can attack them, hold where they stand, or turn back${back?` to <b>${back}</b>`:""}.</div>`,
     // One foe is named on the button, more than one keeps plain "Attack" (Paul, Dec 25: "Name the enemy").
@@ -2700,7 +2708,7 @@ function showHomecoming(){
   showModal(`Your Army Comes Home to a Siege`, true,
     `<div class="mini-note dlg-lead">Your <b>${mpN(came)}</b>${hc?` and <b>${goodsStr("hcs",hc)}</b>`:""} ${came===1&&!hc?"reaches":"reach"} <b>${where}</b> to find <b>${names}</b> camped before the walls, <b>${mpN(theirForce)}</b>${theirHC?` and <b>${goodsStr("hcs",theirHC)}</b>`:""} strong. Your men can fall on the siege lines at once${inside>0?`, joined by the <b>${mpN(inside)}</b> within the walls`:""}, or go inside and hold the city.${odds}</div>`,
     [{label:"Attack the Siege Lines", cls:"war", fn:()=>closeModalThen(()=>playerSally(cid,true))},
-     {label:"Withdraw into the City", fn:()=>closeModalThen(()=>{
+     {label:"Go Inside the Walls", fn:()=>closeModalThen(()=>{
         logEvent(`Your army reaches ${where} and goes inside the walls.`);
         syncMap(); if(S.selCity) renderDrawer();
       })}]);
@@ -2722,6 +2730,7 @@ function playerSally(cid,homecoming){   // homecoming: the army just reached hom
   // We are the defender fighting at home (home morale bonus applies to us)
   const rep=resolveBattle(bs,[lead,...subj],cid,true); // bs=attackers on field, we defend home
   rep.sortie=true;   // the report shows the garrison on the left, as the side that came out to attack
+  if(vassal) rep.shutIn=where;   // beaten, your men go back inside the vassal's walls (Paul, Jan 2)
   rep.drawNote="Your men go back inside the walls, and the siege continues.";
   showBattleReport(rep,()=>{
     if(rep.winner===S.playerId){
@@ -2734,11 +2743,13 @@ function playerSally(cid,homecoming){   // homecoming: the army just reached hom
       logEvent(vassal ? `Your men at ${where} fall on the siege lines and break the siege! ${drivenOff(powers.map(p=>S.roles[p].name))}`
         : `${homecoming?"Your army falls on the siege lines and breaks":"You sally out and break"} the siege! ${drivenOff(powers.map(p=>S.roles[p].name))}`,"good");
     } else if(rep.winner===attackerId){
-      logEvent(vassal ? `Your attack on the siege lines at ${where} is thrown back inside the walls. The siege continues.`
-        : `${homecoming?`${P().name}'s attack on the siege lines`:`${P().name}'s sally`} is thrown back inside the walls. The siege continues.`,"war");
+      const mineLeft=S.armies.filter(a=>isPlayer(a.owner)&&a.loc===cid).reduce((t,a)=>t+mpCount(a),0);
+      logEvent(vassal ? (mineLeft>0 ? `Your attack on the siege lines at ${where} is thrown back inside the walls. The siege continues.`
+          : `Your attack on the siege lines at ${where} fails, and your men there are lost. The siege continues.`)
+        : `${homecoming?"Your attack on the siege lines":"Your sally"} is thrown back inside the walls. The siege continues.`,"war");
     } else {
       logEvent(vassal ? `Your attack on the siege lines at ${where} ends in a bloody stalemate. The siege continues.`
-        : `${homecoming?`${P().name}'s attack on the siege lines`:`${P().name}'s sally`} ends in a bloody stalemate. The siege continues.`,"war");
+        : `${homecoming?"Your attack on the siege lines":"Your sally"} ends in a bloody stalemate. The siege continues.`,"war");
     }
     cleanupAfterCombat();
   });
@@ -2973,7 +2984,7 @@ function playerEngage(army,cid,noFallBack,pressOn){
         logEvent(`The ${defR.name} will not fight on, and withdraw into the hills with their families and all they own.`,"war");
         showHillsWithdrawReport(defR, up);
       }
-      else if(theirMP>0 && defHome){ logEvent(`${defR.name} will not fight on and withdraws behind the walls of ${where}.`,"war"); beginSiege(army,cid);
+      else if(theirMP>0 && defHome){ logEvent(`${defR.name} will not fight on and ${plName(defR.name)?"withdraw":"withdraws"} behind the walls of ${where}.`,"war"); beginSiege(army,cid);
         offerSiegeChoice(cid, `${defR.name} Shuts ${plName(defR.name)?"Their":"Its"} Gates`, `${defR.name} will not fight on, and ${plName(defR.name)?"have":"has"} withdrawn behind the walls of <b>${where}</b>.`); }
       else if(theirMP>0){ retreatDefeatedFoes(defArmies); logEvent(`${S.roles[defOwner].name} will not fight on and ${plName(S.roles[defOwner].name)?"withdraw":"withdraws"} from ${where}.`,"good"); }
       cleanupAfterCombat();
@@ -2999,7 +3010,7 @@ function joinSiege(army,cid){
     const mp=all.reduce((n,a)=>n+mpCount(a),0);
     queueDecision(()=>{
       showModal(`${who} ${pl?"Join":"Joins"} the Siege`, true,
-        `<div class="mini-note dlg-lead"><b>${who}</b> ${pl?"have":"has"} come up before ${CITIES[cid].name} and thrown their strength in with the besiegers.</div>
+        `<div class="mini-note dlg-lead"><b>${who}</b> ${pl?"have":"has"} come up before ${CITIES[cid].name} and thrown ${pl?"their":"its"} strength in with the besiegers.</div>
          <p class="mini-note">${names.length>1?`${joinNames(names)} now invest the city`:`${names[0]} invests the city`} with <b>${mpN(mp)}</b> in all. Your granary is what stands between you and surrender.</p>`,
         [{label:"Hold Fast",fn:closeModal}]);
       setModalPortrait(army.owner);
@@ -3112,7 +3123,7 @@ function aiEngage(army,cid,noFallBack,meet){   // meet: the player chose to meet
         const aMP=attArmies.reduce((n,a)=>n+mpCount(a),0);
         // Fighting on after the player chose to meet them in the field: no second walls choice.
         if(mpCount(army)>0 && pMP>0 && aiFightsOn(army.owner,aMP,pMP)){ cleanupAfterCombat(); aiEngage(army,cid,true,meet?(others.length?others:true):undefined); }
-        else { retreatDefeatedFoes(attArmies); logEvent(`${rep.attName} will not fight on and ${rep.attOwners.length>1?"draw":"draws"} off from ${where}.`,"good"); cleanupAfterCombat(); }
+        else { retreatDefeatedFoes(attArmies); logEvent(`${rep.attName} will not fight on and ${(rep.attOwners.length>1||plName(rep.attName))?"draw":"draws"} off from ${where}.`,"good"); cleanupAfterCombat(); }
       },
       withdraw:()=>{
         if(playerHome && isWildCamp(defR)){
@@ -3131,7 +3142,7 @@ function aiEngage(army,cid,noFallBack,meet){   // meet: the player chose to meet
   else {
     // Resolve first, THEN report — the world must not wait on the player to dismiss news.
     finish();
-    yrNote('battle',rep.att,rep.def,cid,rep.winner||null); logEvent(rep.winner ? `Battle at ${CITIES[cid].name}: ${rep.winnerName} ${(rep.winnerOwners&&rep.winnerOwners.length>1)?"prevail":"prevails"}.` : `Battle at ${CITIES[cid].name}: ${rep.attName} and ${rep.defName} fight to a bloody draw.`,"war");
+    yrNote('battle',rep.att,rep.def,cid,rep.winner||null); logEvent(rep.winner ? `Battle at ${CITIES[cid].name}: ${rep.winnerName} ${(rep.winnerOwners&&rep.winnerOwners.length>1)?"prevail":"prevails"}.` : `Battle at ${CITIES[cid].name}: ${rep.attName} ${(rep.attOwners.length>1||plName(rep.attName))?"fight":"fights"} ${rep.defName} to a bloody draw.`,"war");
     // Battles between other powers go to the Chronicle only.
     if(rep.scatter) logEvent(rep.scatter.line);
   }
@@ -3232,7 +3243,7 @@ function showHillsWithdrawReport(defR, up, before){   // before: they would not 
   queueDecision(()=>{
     showModal(`The ${defR.name} Withdraw into the Hills`, false,
       `<div class="mini-note dlg-lead">The <b>${defR.name}</b> will not ${before?"meet you in the field":"fight on"}. Their <b>${mpN(up)}</b> ${up===1?"draws":"draw"} off into the hills with their families, their herds, and all they own, before your men can close again.</div>
-       <p class="mini-note">Your army holds the empty camp, and there is nothing left to hold here. They will come down again once no enemy stands in the camp.</p>`,
+       <p class="mini-note">Your army holds the empty camp, but there is nothing here to take. They will come down again once no enemy stands in the camp.</p>`,
       [{label:"Continue",fn:closeModal}]);
     setModalPortrait(defR.id);
   });
@@ -3265,13 +3276,13 @@ function showNomadRaidReport(attackerId, defR, outcome, need, roll, loot){
   if(outcome==="eluded"){
     title=`The ${defR.name} Slip Away`; cls=false;
     body=[`Your men come upon the camps of the <b>${defR.name}</b> and find cold fires and cart tracks. Having no walls to hold and no fields to lose, the ${defR.name} simply went — herds, tents, families, and all — melting into the hills before your column could close.`, odds,
-      `There is nothing here to take and no one to fight. Your army stands in the empty camp, and there is nothing left to hold here.`];
+      `There is nothing here to take and no one to fight. Your army stands in the empty camp.`];
   } else if(outcome==="seized"){
     title=`You Run Down the ${defR.name}`; cls=true;
     body=[`Your men catch the <b>${defR.name}</b> strung out on the move and fall on their baggage before they can scatter.`, odds,
       `Seized: <b>${bundleStr(loot)||"nothing of value"}</b>.`];
   } else {
-    title=`The ${defR.name} Escape With Their Goods`; cls=false;
+    title=`The ${defR.name} Escape with Their Goods`; cls=false;
     body=[`You bring the <b>${defR.name}</b> to bay, but their families are already away over the ridgelines with everything they own.`, odds,
       `You hold the ground they camped on, which is worth nothing at all.`];
   }
@@ -3288,7 +3299,9 @@ function nomadRaid(army,defR){
   const need=hasHC?5:6, roll=d6();
   // A people already up in the hills cannot be caught at all.
   army.huntedAt=defR.city;
-  if(hillsMP(defR)>0 || roll<need){ noteCampEmpty(army.owner,defR.id); logEvent(`The ${defR.name} melt into the hills — ${S.roles[army.owner].name} cannot bring them to battle.`,"war");
+  if(hillsMP(defR)>0 || roll<need){ noteCampEmpty(army.owner,defR.id); logEvent(isPlayer(defR.id) ? `Your people melt into the hills — ${S.roles[army.owner].name} cannot bring you to battle.`
+    : isPlayer(army.owner) ? `The ${defR.name} melt into the hills — your army cannot bring them to battle.`
+    : `The ${defR.name} melt into the hills — ${S.roles[army.owner].name} cannot bring them to battle.`,"war");
     showNomadRaidReport(army.owner,defR,"eluded",need,roll);
     showCampRaidedReport(army.owner,defR,"eluded");
     // The player's army stands in the empty camp (Paul, Dec 23: the game never moves it).
@@ -3296,10 +3309,12 @@ function nomadRaid(army,defR){
     return; }
   const esc=campEscapeRoll(army,defR);
   if(esc.outcome==="seized"){ const loot=esc.loot;
-    logEvent(`${S.roles[army.owner].name} catches the ${defR.name} and seizes their goods.`,"war");
+    logEvent(isPlayer(defR.id) ? `${S.roles[army.owner].name} ${plName(S.roles[army.owner].name)?"catch":"catches"} your people on the move and ${plName(S.roles[army.owner].name)?"seize":"seizes"} your goods: ${bundleStr(loot)||"little of worth"}.`
+      : isPlayer(army.owner) ? `Your men catch the ${defR.name} and seize their goods: ${bundleStr(loot)||"little of worth"}.`
+      : `${S.roles[army.owner].name} catches the ${defR.name} and seizes their goods.`,"war");
     showNomadRaidReport(army.owner,defR,"seized",need,roll,loot);
     showCampRaidedReport(army.owner,defR,"seized",loot); }
-  else { noteCampEmpty(army.owner,defR.id); logEvent(`${possName(defR.name)} families escape into the hills with all they own.`);
+  else { noteCampEmpty(army.owner,defR.id); logEvent(isPlayer(defR.id) ? `Your families escape into the hills with all they own.` : `${possName(defR.name)} families escape into the hills with all they own.`);
     showNomadRaidReport(army.owner,defR,"escaped",need,roll);
     showCampRaidedReport(army.owner,defR,"escaped"); }
   // An AI host has nothing to hold at an empty camp, so it turns for home (it used to stand there).
@@ -3405,7 +3420,10 @@ function showRoadCutReport(a,b,cid){
   queueDecision(()=>{
     showModal("Your Road Home Is Cut",true,
       `<div class="mini-note dlg-lead">Riders bring word that <b>${foe}</b> has stationed <b>${mpN(mpCount(b))}</b> at <b>${where}</b>, on the road between your army at <b>${at}</b> and home. Your <b>${mpN(mpCount(a))}</b> can march home and fight their way through, hold where they stand, or press on with the campaign. If they stay, they may have to fight their way home later.</div>`,
-      [{label:"Continue",fn:()=>closeModal()}]);
+      [{label:"See to the Army",cls:"war",fn:()=>{
+         const x=S.armies.find(y=>y.id===a.id)||armyOf(S.playerId).find(y=>y.loc===a.loc&&mpCount(y)>0);
+         if(x) closeModalThen(()=>openArmy(x.id)); else closeModal(); }},
+       {label:"Close",fn:()=>closeModal()}]);
     setModalPortrait(b.owner);
   });
 }
@@ -3439,7 +3457,7 @@ function drawInOverlord(attackerId, defR){
   const over=defR.conqueredBy;
   if(!over || over===attackerId) return;
   if(declareWarBetween(attackerId, over)){
-    logEvent(`${S.roles[attackerId].name} strikes at ${defR.name} — ${S.roles[over].name}, who ${plName(S.roles[over].name)?"hold":"holds"} them, ${plName(S.roles[over].name)?"are":"is"} drawn into the war.`,"war");
+    logEvent(`${S.roles[attackerId].name} strikes at ${defR.name} — ${S.roles[over].name}, who ${plName(S.roles[over].name)?"hold":"holds"} ${plName(defR.name)?"them":"it"}, ${plName(S.roles[over].name)?"are":"is"} drawn into the war.`,"war");
   }
 }
 function beginSiege(army,cid){
@@ -3487,7 +3505,7 @@ function claimStrandedHCs(){
     armyAtLoc(holder,a.loc).hcs+=n;
     const who=S.roles[holder].name, from=S.roles[a.owner].name;
     if(isPlayer(holder)) logEvent(`${goodsStr("hcs",n)} that ${from} left without men ${a.loc===S.roles[a.owner].city?`in ${plName(from)?"their":"its"} own city`:`at ${CITIES[a.loc].name}`} ${n>1?"are":"is"} taken into your service.`,"good");
-    else if(isPlayer(a.owner)) logEvent(`${who} seizes ${goodsStr("hcs",n)} of yours left without escort at ${CITIES[a.loc].name}.`,"war");
+    else if(isPlayer(a.owner)) logEvent(`${who} seizes ${goodsStr("hcs",n)} of yours left without escort ${placeName(a.loc)===CITIES[a.loc].name?"at "+CITIES[a.loc].name:"in "+placeName(a.loc)}.`,"war");
   }
 }
 function cleanupAfterCombat(){
@@ -3545,7 +3563,7 @@ function processYear(){
           const want=Math.max(0,Math.min(r.irrigateCount??r.plots, r.plots));
           const pay=Math.max(0,Math.min(want, Math.floor(r.res.silver))); r.res.silver-=pay;
           const unm=r.plots-pay, decay=Math.floor(unm/4); r.plots-=decay;
-          if(isPlayer(r.id)&&decay>0)logEvent(`You fund ${pay} of ${pay+unm} irrigated plots, and ${decay} fall${decay>1?"":"s"} into disrepair.`,"war");
+          if(isPlayer(r.id)&&decay>0)logEvent(`You fund ${pay>0?`${pay} of`:"none of your"} ${pay+unm} irrigated plots, and ${decay} fall${decay>1?"":"s"} into disrepair.`,"war");
         }
         if(r._devPending){ r.plots+=r._devPending; if(isPlayer(r.id))logEvent(`${r._devPending} newly irrigated plot${r._devPending>1?"s come":" comes"} into bloom this spring.`,"good"); r._devPending=0; }
       }
@@ -3721,7 +3739,8 @@ function maintainGuards(){
         ? `Your treasury keeps only ${keep} of ${canTrain} guards under arms. The rest return to the fields.`
         : `Your treasury cannot keep a single guard under arms. They return to the fields.`, "war");
       else logEvent(pool>0
-        ? `You have only ${mpN(pool)} to train, so ${pool} of the ${want} guards you ordered are kept under arms.`
+        ? `You have only ${mpN(pool)} to train, so ${pool} of the ${want} guards you ordered ${pool===1?"is":"are"} kept under arms.`
+        : want===1 ? `You have no MPs to train, so the guard you ordered cannot be kept under arms.`
         : `You have no MPs to train, so none of the ${want} guards you ordered can be kept under arms.`, "war");
     }
   }
@@ -3773,7 +3792,7 @@ function collectTribute(){
     if(!Object.keys(paid).length) continue;
     // Sent by caravan (Paul, Dec 25): it leaves the vassal now and reaches the overlord days later.
     sendTribute(v.id, master.id, paid);
-    if(isPlayer(master.id))   logEvent(`A caravan sets out from ${v.name} with tribute for ${P().name}: ${bundleStr(paid)}.`,"good");
+    if(isPlayer(master.id))   logEvent(`A caravan sets out from ${v.name} with tribute for you: ${bundleStr(paid)}.`,"good");
     else if(isPlayer(v.id))   logEvent(`Your tribute to ${master.name} sets out by caravan: ${bundleStr(paid)}.`,"war");
     else                      logEvent(`${v.name} sends tribute to ${master.name} by caravan.`);
   }
@@ -4114,7 +4133,12 @@ function quarrelDue(r, toPlayer){
 function dipYear(){ if(!S._dipYear||S._dipYear.y!==S.year) S._dipYear={y:S.year,started:0,coal:Math.floor(rnd()*4)}; return S._dipYear; }
 // A pair of courts that made peace will not take up arms against each other again, or join a
 // friend's war on the other, for a full year (Dec 23 rule, now counted in days, not by New Years).
-function recentPeace(a,b){ const t=S.aiPeace&&S.aiPeace[pairKey(a,b)]; return t!=null && S.day-t<DAYS_PER_YEAR; }
+// A peace sworn with the player binds the computer court too (Paul, Jan 2: "Bind them too"): for
+// 12 months it will not declare war on you or a city that answers to you, demand tribute or a ransom
+// of you, or join a friend's or an alliance's war on you. Breaking the peace yourself ends it
+// (breakPeaceOath clears S.truce), so the court is free to answer as it likes.
+function aiSwornToPlayer(id){ return !isPlayer(id) && truceLeft(id)>0; }
+function recentPeace(a,b){ if(isPlayer(a)) return aiSwornToPlayer(b); if(isPlayer(b)) return aiSwornToPlayer(a); const t=S.aiPeace&&S.aiPeace[pairKey(a,b)]; return t!=null && S.day-t<DAYS_PER_YEAR; }
 // An enemy sends an envoy about peace or a ransom at most once a year, as it did when these came
 // only at the New Year.
 function aiSeasonDiplomacy(){
@@ -4132,7 +4156,7 @@ function aiSeasonDiplomacy(){
     }
     // The mirror of Demand a Ransom (Paul, Dec 24): a much stronger enemy, or one camped at
     // your gates, may name its price for peace.
-    else if((powerOf(id)>=powerOf(S.playerId)*2 || besiegersOf(P().city).some(a=>a.owner===id)) && rnd()<seasonChance(0.35)){
+    else if(!aiSwornToPlayer(id) && (powerOf(id)>=powerOf(S.playerId)*2 || besiegersOf(P().city).some(a=>a.owner===id)) && rnd()<seasonChance(0.35)){
       S._talkAt[id]=S.year;
       queueDecision(()=>showRansomDemand(id));
     }
@@ -4161,7 +4185,8 @@ function aiSeasonDiplomacy(){
       // its own master included, demands tribute of it. Its yearly tribute to its master goes on.
       const cands=(ADJ[a.city]||[]).map(c=>ruler(c)).filter(t=>!sameSide(a.id,t.id)&&!hostile(a.id,t.id)&&!recentPeace(warSide(a.id),warSide(t.id))&&!(isPlayer(t.id)&&t.conqueredBy));
       if(!cands.length)continue;
-      let best=null,bestD=0; for(const t of cands){ const d=warDesire(a.id,t.id); if(d>bestD){bestD=d;best=t;} }
+      let best=null,bestD=0; for(const t of cands){ if(isPlayer(warSide(t.id))&&isMasterOf(a.id,S.playerId)) continue;   // a lord never strikes its vassal's own subjects (Jan 2)
+        const d=warDesire(a.id,t.id); if(d>bestD){bestD=d;best=t;} }
       if(!best || bestD<WAR_THRESHOLD) continue;
       const t=best;
       // A demand on you comes in any season alike; a war between courts leans toward spring.
@@ -4175,7 +4200,7 @@ function aiSeasonDiplomacy(){
         bumpRel(a.id,t.id,-40);
         // The line says "marches" only when an army sets out (Paul, Dec 25).
         const sent=aiLaunchAttack(a,t), pl=plName(a.name);
-        const why = (a.ambition&&a.ambition.target===t.id) ? `${a.name} moves at last against ${t.name}, the object of its long ambition`
+        const why = (a.ambition&&a.ambition.target===t.id) ? `${a.name} moves at last against ${t.name}, the object of ${pl?"their":"its"} long ambition`
                   : preG>=25 ? `Old hatred boils over — ${a.name} ${sent?(pl?"march against":"marches against"):(pl?"declare war on":"declares war on")} ${t.name}`
                   : `${a.name}, judging ${t.name} weak, ${sent?(pl?"march":"marches"):(pl?"declare war":"declares war")} to seize ${possName(t.name)} lands and swell ${pl?"their":"its"} own`;
         logEvent(`${why}!`,"war");
@@ -4279,6 +4304,7 @@ function aiTradeBetween(aId, bId){
   load(bId,aId,swap.bGive);
   bumpRel(aId,bId,6);   // fair dealing warms a court
   logEvent(desert ? `${A.name} sends ${bundleStr(swap.aGive)} to ${B.name} for ${bundleStr(swap.bGive)}, and the caravans set out across the desert.`
+                  : seaLinkBetween(A.city,B.city) ? `${A.name} sends ${bundleStr(swap.aGive)} to ${B.name} for ${bundleStr(swap.bGive)} — the ships carry the goods by sea.`
                   : `${A.name} sends ${bundleStr(swap.aGive)} to ${B.name} for ${bundleStr(swap.bGive)} — caravans take to the roads.`,"trade");
   if(HAS_DOM) syncMap();
   return true;
@@ -4389,12 +4415,15 @@ function startDueSieges(){
     beginSiege(foes[0],cid);
   }
 }
+// The player's own nomad home is named as a place, never as the people (Jan 2): "your camp", or
+// "your city" once settled. Every other place keeps its name.
+function placeName(cid){ const p=P(); return (p&&p.type==="nomad"&&cid===p.city) ? (p.civilized?"your city":"your camp") : CITIES[cid].name; }
 function clearEmptySieges(){
   for(const cid in CITIES){ const r=ruler(cid);
     if(r&&r.underSiege&&!besiegersOf(cid).length){
       r.underSiege=false;
       if(isPlayer(r.id)){
-        logEvent(`The siege of ${P().name} is lifted — the enemy camp stands empty.`,"good");
+        logEvent(P().type==="nomad" ? `The siege of ${placeName(P().city)} is lifted — the besiegers have gone.` : `The siege of ${P().name} is lifted — the enemy camp stands empty.`,"good");
       }
     }
   }
@@ -4530,6 +4559,9 @@ function aiEvaluateTrade(id,give,get){
 }
 // One Chronicle line for every trade you strike, whoever proposed it. `youSend` goes out, `youGet` comes back.
 function dealLine(name, youSend, youGet, viaDesert){
+  // Ugarit and Byblos trade harbor to harbor (Jan 2): the goods go by ship, not by caravan.
+  const sea=!viaDesert && ROLE_DEFS.some(d=>S.roles[d.id]&&S.roles[d.id].name===name&&seaLinkBetween(P().city,S.roles[d.id].city));
+  if(sea) return `Deal struck with ${name}: you send ${bundleStr(youSend)||"nothing"} for ${bundleStr(youGet)||"nothing"}. The ships set sail, and the goods arrive when they reach port.`;
   return `Deal struck with ${name}: you send ${bundleStr(youSend)||"nothing"} for ${bundleStr(youGet)||"nothing"}. The caravans set out${viaDesert?" across the desert":""}, and the goods arrive when they reach their cities.`;
 }
 function executeTrade(id,give,get,viaDesert){
@@ -4754,7 +4786,7 @@ function confirmCallForAid(friendId, foeId){
     ? `You would send word out through the siege lines, begging <b>${f.name}</b> to take up arms against <b>${foe.name}</b>.`
     : `You would send envoys to <b>${f.name}</b>, asking them to join your war against <b>${foe.name}</b>.`;
   const howHelp = besieged
-    ? `If they come, they will judge for themselves how best to help: march to your walls if they are strong enough to break the siege, or fall upon ${foe.name}'s own lands to draw them off.`
+    ? `If they come, they will judge for themselves how best to help: march to your walls if they are strong enough to break the siege, or fall upon ${possName(foe.name)} own lands to draw them off.`
     : `If they agree, they declare war on ${foe.name} and carry it to ${possName(foe.name)} own country when the two of you together are a match for them — a second front you do not have to man.`;
   const alreadyNote = cand.already
     ? `${f.name} is already at war with ${foe.name}, so you would only be asking them to press it harder.` : "";
@@ -4771,7 +4803,7 @@ function confirmCallForAid(friendId, foeId){
           : besieged ? `<b>${f.name} answers your call.</b> They march on ${possName(foe.name)} own lands to draw them off.`
                      : `<b>${f.name} answers your call.</b> They declare war on ${foe.name}.`, res.answered?"ok":"err");
       }},
-     {label:"Cancel",fn:closeModal}]);
+     {label:"Close",fn:closeModal}]);
   if(HAS_DOM) setModalPortrait(friendId);
 }
 // One button on the besieged panel opens this rather than sprouting a button per friend.
@@ -4841,13 +4873,13 @@ function friendBesiegedPlea(f){
     [{label:alreadyAtWar?"Press the War":"Take Up Arms",cls:"war",fn:()=>{
         if(!atWarWithPlayer(foeId)){ declareWarBetween(S.playerId,foeId); S.rel[foeId]=clamp((S.rel[foeId]||0)-50,-100,100); bumpGrudge(foeId,S.playerId,20); }
         sealFriendship(f.id,20); bumpGrudge(f.id,foeId,20);
-        logEvent(`You answer ${f.name}'s plea and take up arms against ${foe.name}.`,"war");
+        logEvent(`You answer ${possName(f.name)} plea and take up arms against ${foe.name}.`,"war");
         spreadAidRenown(f.id,foeId,true); refreshPanels();
         closeModal();   // outcome goes to the Chronicle only
       }},
      {label:"Send Regrets",fn:()=>{
         S.rel[f.id]=clamp((S.rel[f.id]||0)-25,-100,100);
-        logEvent(`You send ${f.name}'s envoy home empty-handed while ${foe.name} besieges them.`,"war");
+        logEvent(`You send ${possName(f.name)} envoy home empty-handed while ${foe.name} besieges ${plName(f.name)?"them":"it"}.`,"war");
         spreadAidRenown(f.id,foeId,false); refreshPanels();
         closeModal();
       }}],
@@ -4984,7 +5016,7 @@ function sendTribute(fromId,toId,goods){
 function logTributeArrival(fromId,toId,delivered){
   if(!Object.keys(delivered).length) return;
   const A=S.roles[fromId], B=S.roles[toId];
-  if(isPlayer(toId))        logEvent(`${possName(A.name)} tribute reaches ${B.name}: ${bundleStr(delivered)}.`,"good");
+  if(isPlayer(toId))        logEvent(`${possName(A.name)} tribute reaches you: ${bundleStr(delivered)}.`,"good");
   else if(isPlayer(fromId)) logEvent(`Your tribute reaches ${B.name}: ${bundleStr(delivered)}.`,"trade");
 }
 // Will they pay? Chiefly a question of whether you frighten them.
@@ -5046,7 +5078,7 @@ function applyGiftWarmth(cid, bundle){
   return warmth;
 }
 function giftWarmthLine(warmth, pName){
-  return warmth>=12?`Their regard for ${pName} warms considerably.`:warmth>=5?`Their regard for ${pName} warms.`:warmth>0?`Their regard for ${pName} warms, if only a little.`:`They accept it politely, but the gift is too small to stir them.`;
+  return warmth>=12?`Their regard for you warms considerably.`:warmth>=5?`Their regard for you warms.`:warmth>0?`Their regard for you warms, if only a little.`:`They accept it politely, but the gift is too small to stir them.`;
 }
 function confirmSendGift(cid){
   const r=S.roles[cid], p=P();
@@ -5054,9 +5086,9 @@ function confirmSendGift(cid){
   const ts=treasureSliders("gift",p);
   const rows=ts.held.length ? ts.html : `<div class="mini-note">Your storehouse holds nothing fit to send.</div>`;
   showModal(`Send a Gift to ${r.name}`, false,
-    `<div class="mini-note dlg-lead">You would send envoys bearing treasure to ${r.name}'s court to warm their regard for you, for a well-timed present opens doors that argument cannot. A gift means more to a court that barely knows you than to one already fond of you, and each one moves a warm court less than the last.</div>
+    `<div class="mini-note dlg-lead">You would send envoys bearing treasure to ${possName(r.name)} court to warm their regard for you, for a well-timed present opens doors that argument cannot. A gift means more to a court that barely knows you than to one already fond of you, and each one moves a warm court less than the last.</div>
      ${rows}`,
-    [{label:"Send the Gift",cls:"gold",fn:()=>{
+    [{label:ts.held.length?"Send the Gift":"Send the Gift · Nothing to Send",cls:"gold",disabled:!ts.held.length,fn:()=>{
         const bundle={}; let any=false;
         for(const k of GIFT_KEYS){ const n=Math.max(0,parseInt(($(`gift-${k}`)||{}).value||"0",10)||0);
           if(n>0){ if(n>Math.floor(p.res[k]||0)){ setModalMsg(`Your storehouse holds only ${Math.floor(p.res[k]||0)} ${RES_LABEL[k]}.`,"err"); return; } bundle[k]=n; any=true; } }
@@ -5101,13 +5133,14 @@ function confirmDemandTribute(cid){
     : tribLines
     ? `<div class="route-note siege"><div class="rn-sub" style="margin-top:0">⚔ <b>${r.name} ${plName(r.name)?"are":"is"} under siege.</b> Whatever they pay must run the lines of ${besiegerNames(tribLines)}, and <b>most does not get through</b>. What the besiegers take is lost to you.</div></div>`
     : "";
+  let sent=false;   // once the demand is made, moving a good no longer wakes the button (Jan 2)
   showModal(`Demand Tribute from ${r.name}`, true,
     `<div class="mini-note dlg-lead">You would send envoys to ${r.name} demanding tribute as the price of your forbearance. Strength is the chief argument, and a smaller demand is easier to swallow. A court that is fond of you is likelier to take offense, and one already under siege is in no position to argue. You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>. <b>Either way they will resent it:</b> tribute taken this way is paid for in goodwill, and a court that has been shaken down remembers it. You may ask up to a full tribute in any good, and the more you ask for in all, the less likely they are to pay. <b>It is all or nothing:</b> they pay everything you demand, or none of it. What they pay comes to you by caravan, and raiders on the road may fall on it.</div>
      ${siegeNote}<div class="ts-list">${rows}</div>`,
     [{label:"Demand Tribute",cls:"war",fn:()=>{
         const {ask,frac}=read();
         if(!Object.keys(ask).length) return;
-        const what=askStr(ask);
+        sent=true; const what=askStr(ask);
         const short = Object.entries(ask).some(([k,n])=>heldOf(cid,k)<n);
         const paid = !meBeset && !short && rnd()<tribChanceFor(cid,frac);
         const sting=0.5+0.5*frac;
@@ -5135,7 +5168,7 @@ function confirmDemandTribute(cid){
   const btn=$("modalFoot").querySelector("button");
   const sync=()=>{
     const {ask,frac}=read(), any=Object.keys(ask).length>0;
-    btn.disabled=!any;
+    btn.disabled=sent||!any;
     btn.textContent=any?titleCase(`Demand ${askStr(ask)}`):"Choose What to Demand";};
   wireTradeSliders($("modalBody"));
   for(const k of opts){ const e=$(`trib-${k}`); if(e) e.addEventListener("input",sync); }
@@ -5168,13 +5201,14 @@ function confirmDemandRansom(cid){
   const siegeNote = meBeset
     ? `<div class="route-note siege"><div class="rn-sub" style="margin-top:0">⚔ <b>You are under siege.</b> With an army camped at your gates, no court will take your demand seriously, and <b>${r.name} will refuse it</b>.</div></div>`
     : "";
+  let sent=false;   // as in Demand Tribute (Jan 2)
   showModal(`Demand a Ransom from ${r.name}`, true,
     `<div class="mini-note dlg-lead">You would send envoys to ${r.name} naming your price for peace. If they pay, the war ends${besieging?" and your army lifts the siege":""}, and the ransom comes to you by caravan. Strength is the whole of the argument, though a smaller demand is easier to swallow.${hunger} You can field <b>${mpN(totalMPs(S.playerId))}</b>, and ${r.name} can field <b>${mpN(totalMPs(cid))}</b>. <b>It is all or nothing:</b> they pay everything you demand, or the war goes on.${abandonWarning(cid)?" "+abandonWarning(cid):""}</div>
      ${siegeNote}<div class="ts-list">${rows}</div>`,
     [{label:"Demand a Ransom",cls:"war",fn:()=>{
         const {ask,frac}=read();
         if(!Object.keys(ask).length) return;
-        const what=askStr(ask);
+        sent=true; const what=askStr(ask);
         const short=Object.entries(ask).some(([k,n])=>heldOf(cid,k)<n);
         const paid=!meBeset && !short && rnd()<ransomChance(cid,frac);
         if(paid){
@@ -5199,7 +5233,7 @@ function confirmDemandRansom(cid){
   { const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("tall-panel"); }
   const btn=$("modalFoot").querySelector("button");
   const sync=()=>{ const {ask}=read(), any=Object.keys(ask).length>0;
-    btn.disabled=!any; btn.textContent=any?titleCase(`Demand ${askStr(ask)}`):"Choose What to Demand"; };
+    btn.disabled=sent||!any; btn.textContent=any?titleCase(`Demand ${askStr(ask)}`):"Choose What to Demand"; };
   wireTradeSliders($("modalBody"));
   for(const k of opts){ const e=$(`ran-${k}`); if(e) e.addEventListener("input",sync); }
   sync();
@@ -5332,7 +5366,7 @@ function settleTrade(id, give, get, desert){
   for(const k in get){ const have=k==="hcs"?totalHCs(p.id):(p.res[k]||0); if(have<get[k]){ logEvent(`You no longer have ${bundleStr(get)} to complete the deal with ${r.name}.`,"war"); syncTop(); return false; } }
   // Their side is checked again too: an offer can wait in the queue while their stores change,
   // and a merchant never hands over goods the city no longer holds (Paul, Dec 21).
-  for(const k in give){ if(sellableStock(r,k)<give[k]){ logEvent(`${r.name}'s merchant returns: the goods they offered are no longer theirs to trade, and the deal falls through.`,"trade"); syncTop(); return false; } }
+  for(const k in give){ if(sellableStock(r,k)<give[k]){ logEvent(`${possName(r.name)} merchant returns: the goods they offered are no longer theirs to trade, and the deal falls through.`,"trade"); syncTop(); return false; } }
   S.rel[id]=clamp((S.rel[id]||0)+tradeGoodwill(id,give,get,5),-100,100);
   // A merchant who came across the desert pays its own toll; short of Grain by now, it goes overland.
   if(desert && tradableStock(r,"grain") < DESERT_TOLL+(give.grain||0)) desert=false;
@@ -5484,7 +5518,7 @@ function raidPlacePhrase(raiderId,cityId){
 function raidRepelled(raiderId,senderId,recipId,cityId,atRisk,trib){
   const raider=S.roles[raiderId];
   if(isPlayer(senderId)||isPlayer(recipId)){
-    logEvent(`${raider.name}'s men fall upon ${trib?tributeCaravanPhrase(senderId,recipId):"your caravan"} ${raidPlacePhrase(raiderId,cityId)} — ${trib?"the drivers break away and the tribute is saved":"your drivers break away and the goods are saved"}.`,"war");
+    logEvent(`${possName(raider.name)} men fall upon ${trib?tributeCaravanPhrase(senderId,recipId):"your caravan"} ${raidPlacePhrase(raiderId,cityId)} — ${trib?"the drivers break away and the tribute is saved":"your drivers break away and the goods are saved"}.`,"war");
     S.rel[raiderId]=clamp((S.rel[raiderId]||0)+RAID_REL_MISS,-100,100);
     bumpGrudge(raiderId,S.playerId,RAID_GRUDGE_MISS);
     { const other=isPlayer(senderId)?recipId:senderId;
@@ -5554,7 +5588,7 @@ function siegeLinesIntercept(car, arriving){
   let hit=null;
   if(car.outLines){ hit=car.outLines; car.outLines=null; }
   else if(arriving && !seaLinkBetween(sender, car.dest)){
-    // Byblos and Ugarit trade by sea, harbour to harbour, so a land army camped at the gate
+    // Byblos and Ugarit trade by sea, harbor to harbor, so a land army camped at the gate
     // cannot touch their direct trade (1998 rules: the sea lane stays open even under siege).
     const cid=car.dest, r=ruler(cid);
     if(r && r.underSiege && (r.id===sender || r.id===recip)){
@@ -5703,7 +5737,7 @@ function completeCaravan(car){
     if(Object.keys(delivered).length){
       deliverGoods(car.recipient, delivered);
       if(car.tribute){ noteTributeIn(car.recipient, delivered); logTributeArrival(car.path[0], car.recipient, delivered); }
-      else if(isPlayer(car.recipient)) logEvent(`A caravan reaches ${CITIES[car.dest].name} bearing ${bundleStr(delivered)} for your storehouse.`,"trade");
+      else if(isPlayer(car.recipient)) logEvent(`A caravan reaches ${placeName(car.dest)} bearing ${bundleStr(delivered)} for your storehouse.`,"trade");
       // A gift that had to run the siege lines warms its court only if it actually arrives.
       if(car.gift){ const r=S.roles[car.recipient], w=applyGiftWarmth(car.recipient, delivered);
         logEvent(`Your gift of ${bundleStr(delivered)} reaches ${r.name}. ${giftWarmthLine(w,P().name)}`,"good"); }
@@ -5781,29 +5815,48 @@ function cfExplain(army, atHome){
   return s;
 }
 // The New Year review states the player's total once, in the line under the score rows (Paul, Dec 21).
-function vpHold(vp){ return `You hold <b>${fmt(vp)}</b> Victory Point${fmt(vp)==="1"?"":"s"}`; }
+function vpHold(vp){ return `You hold <b>${vp<0?fmtSigned(vp):fmt(vp)}</b> Victory Point${fmt(vp)==="1"?"":"s"}`; }
+// A number with its sign, and a true minus (−) for a loss: "+12", "−3".
+function fmtSigned(n){ return n<0 ? `−${fmt(-n)}` : `+${fmt(n)}`; }
 // Explain, for the New Year review, what drove the player's victory-point change (or its steadiness).
 function vpExplain(now, prev, opening){
   const cityHalf=P().type==="city";            // the player's type is fixed for the game
   const wOf=s=>vpWealth(s.res, cityHalf);
   if(opening){
-    const w=wOf(now), l=now.plots-P().startPlots, t=now.temple?25:0, bits=[];
+    const w=wOf(now), l=(now.ownPlots??now.plots)-P().startPlots, t=now.temple?25:0, bits=[];
     if(w) bits.push(`<b>${w}</b> from the wealth in your storehouses`);
-    if(l) bits.push(`<b>${l>0?"+":""}${l}</b> from your lands`);
+    if(l) bits.push(`<b>${fmtSigned(l)}</b> from your lands`);
     if(t) bits.push(`<b>25</b> from your temple`);
     if(!bits.length) return `${vpHold(now.vp)}. Your realm begins with a clean slate.`;
     if(bits.length===1) return `${vpHold(now.vp)}, all ${bits[0].replace(/^<b>[^<]*<\/b> /,"")}.`;
     return `${vpHold(now.vp)}: ${joinNames(bits)}.`;
   }
-  const dW=wOf(now)-wOf(prev), dL=now.plots-prev.plots, dT=(now.temple?25:0)-(prev.temple?25:0);
-  const dvp=now.vp-prev.vp, resid=Math.round((dvp-dW-dL-dT)*10)/10, f=[];
+  // Land scores as your own plots above your start plus every plot of your vassals' (vpBreakdown), so
+  // your own new plots, a vassal gained or lost, and your vassals' own plots are told apart.
+  const ownP=s=>s.ownPlots??s.plots, pV=prev.vassals||{}, nV=now.vassals||{}, nm=id=>theName(S.roles[id].name);
+  const dOwn=ownP(now)-ownP(prev);
+  const gainedV=Object.keys(nV).filter(id=>!(id in pV)), lostV=Object.keys(pV).filter(id=>!(id in nV));
+  const dKept=Object.keys(nV).filter(id=>id in pV).reduce((t,id)=>t+nV[id]-pV[id],0);
+  const dL=dOwn+dKept+gainedV.reduce((t,id)=>t+nV[id],0)-lostV.reduce((t,id)=>t+pV[id],0);
+  const dT=(now.temple?25:0)-(prev.temple?25:0);
+  // The -10 for being conquered, and the 10 won back by breaking free, are named (vpPenalty).
+  const dP=(now.penalty??0)-(prev.penalty??0);
+  const dW=wOf(now)-wOf(prev);
+  const dvp=now.vp-prev.vp, resid=Math.round((dvp-dW-dL-dT-dP)*10)/10, f=[];
   if(dT>0) f.push(`<b>+25</b> for raising your great temple`);
   if(dT<0) f.push(`<b>−25</b> for the loss of your temple`);
-  if(dL>0) f.push(`<b>+${dL}</b> from ${dL} new plot${dL>1?"s":""} of irrigated land`);
-  if(dL<0) f.push(`<b>${dL}</b> from ${-dL} plot${dL<-1?"s":""} lost to ruin or war`);
+  if(dP<0) f.push(`<b>${fmtSigned(dP)}</b> for losing your independence${now.master&&S.roles[now.master]?` to ${nm(now.master)}`:""}`);
+  if(dP>0) f.push(`<b>${fmtSigned(dP)}</b> for winning back your freedom`);
+  const landWord=P().type==="city"?"irrigated land":"land";   // only city-states irrigate
+  if(dOwn>0) f.push(`<b>+${dOwn}</b> from ${dOwn} new plot${dOwn>1?"s":""} of ${landWord}`);
+  if(dOwn<0) f.push(`<b>${fmtSigned(dOwn)}</b> from ${-dOwn} plot${dOwn<-1?"s":""} lost to ruin or war`);
+  for(const id of gainedV) if(nV[id]>0) f.push(`<b>+${nV[id]}</b> from the lands of ${nm(id)}, now your vassal`);
+  for(const id of lostV) if(pV[id]>0) f.push(`<b>−${pV[id]}</b> as ${nm(id)} no longer ${plName(S.roles[id].name)?"answer":"answers"} to you`);
+  if(dKept>0) f.push(`<b>+${dKept}</b> from new plots in your vassals' lands`);
+  if(dKept<0) f.push(`<b>${fmtSigned(dKept)}</b> from plots your vassals lost to ruin or war`);
   if(dW>0) f.push(`<b>+${dW}</b> from fuller storehouses`);
-  if(dW<0) f.push(`<b>${dW}</b> from thinner storehouses`);
-  if(Math.abs(resid)>=1) f.push(resid>0?`<b>+${fmt(resid)}</b> from other gains`:`<b>${fmt(resid)}</b> from penalties`);
+  if(dW<0) f.push(`<b>${fmtSigned(dW)}</b> from thinner storehouses`);
+  if(Math.abs(resid)>=1) f.push(resid>0?`<b>${fmtSigned(resid)}</b> from other gains`:`<b>${fmtSigned(resid)}</b> from other losses`);
   const dr=Math.round(Math.abs(dvp)*10)/10;
   const change = dr===0 ? "unchanged this year" : `<b>${fmt(dr)}</b> ${dvp>0?"more":"fewer"} than last year`;
   if(!f.length) return `${vpHold(now.vp)}, ${change}. Your wealth, lands, and works changed little this year.`;
@@ -5865,6 +5918,9 @@ function warsList(id){
 // The year that Fortunes and the rank arrows measure. For the first season after a New Year they
 // look back to the PREVIOUS New Year, so the New Year report, the heralds, the Standings and the
 // Dossier all judge the year just ended and agree (Paul, Dec 23); after that, since this New Year.
+// Each court's Victory Points now, as the starting point for Fortunes (the opening standing in a
+// new game, then the standing after each New Year's accounts).
+function seedVpSnap(){ S._vpSnap={}; for(const d of ROLE_DEFS) S._vpSnap[d.id]=vpOf(d.id); }
 function fortuneSnap(){
   if(S._vpSnapPrev && (S.day % DAYS_PER_YEAR) < DAYS_PER_SEASON) return S._vpSnapPrev;
   return S._vpSnap;
@@ -6083,7 +6139,7 @@ function heraldBriefing(opening){
   if(S.coalition){ const c=S.coalition, nm=cap(joinNames(c.members.map(id=>N(id))));
     const v=(c.members.length>1||plName(S.roles[c.members[0]].name))?"stand":"stands";
     if(isPlayer(c.target)) now.push(`${nm} ${v} together in an alliance against <b>you</b>.`);
-    else if(c.playerIn) now.push(`<b>You</b> and ${joinNames(c.members.map(id=>N(id)))} stand together in an alliance against ${N(c.target)}.`);
+    else if(c.playerIn) now.push(`${joinNames(["<b>You</b>", ...c.members.map(id=>N(id))])} stand together in an alliance against ${N(c.target)}.`);
     else if(!lg.length && !oLg.length) now.push(`${nm} ${v} together in an alliance against ${N(c.target)}.`); }
   const me=P().name;
   now.push(`In the wider world, ${theName(me)} ${plName(me)?"are":"is"} reckoned <b>${playerRepWord()}</b>.`);
@@ -6198,10 +6254,14 @@ function playerRepWord(){
   for(const d of ROLE_DEFS){ if(isPlayer(d.id))continue; g+=grudgeToward(d.id,S.playerId); rel+=(S.rel[d.id]||0); c++; }
   g/=Math.max(1,c); rel/=Math.max(1,c);
   if(g>=32) return "a feared conqueror";
-  if(g>=16) return "regarded with wariness";
+  if(g>=16) return "a power to be wary of";   // "is reckoned a power to be wary of"
   if(rel>=25) return "a trusted friend to many";
   if(rel>=8)  return "a respected neighbor";
-  return "an untested newcomer";
+  // Untested only in the first years of a reign; after that a quiet name is a steady one, and a
+  // subject is a humbled power.
+  if(S.year<3) return "an untested newcomer";
+  if(P().conqueredBy) return "a humbled power";
+  return "a steady hand";
 }
 // The player's conquests ripple outward: neighbors of the fallen grow fearful, all grow warier.
 function spreadConquestFear(cid){
@@ -6233,7 +6293,7 @@ function spreadAidRenown(friendId, foeId, answered){
     }
   }
   logEvent(answered
-    ? `Word spreads that you came to ${fr.name}'s aid. The courts think the better of you, ${fr.name}'s neighbors most of all.`
+    ? `Word spreads that you came to ${possName(fr.name)} aid. The courts think the better of you, ${possName(fr.name)} neighbors most of all.`
     : `Word spreads that you left ${fr.name} to ${plName(fr.name)?"their":"its"} fate. The courts take note.`, answered?"good":"war");
 }
 
@@ -6354,6 +6414,7 @@ function friendsAnswerPlayer(victimId){
   const joined=[];
   for(const f of friendsOf(victimId)){
     if(atWarWithPlayer(f) || (S.rel[f]||0)>=FRIEND_REL) continue;   // your own friends hold back
+    if(aiSwornToPlayer(f)) continue;   // a court sworn to peace with you keeps it (Paul, Jan 2)
     const F=S.roles[f]; if(F.underSiege || totalMPs(f)<2) continue;
     const odds=0.2+effAg(f)*0.4+(relOf(f,victimId)-AI_FRIEND)/200;
     if(rnd()>=odds) continue;
@@ -6519,7 +6580,7 @@ function updateCoalition(){
     const joined=[];
     for(const m of members){
       if(hostile(m,tId) || joined.length>=2) continue;   // at most two fresh declarations a year
-      if(!isPlayer(tId) && recentPeace(m,tId)) continue;   // a peace made within the year holds (Dec 25 sweep)
+      if(recentPeace(m,tId)) continue;   // a peace made within the year holds, with you too (Dec 25 sweep; Paul, Jan 2)
       const M=S.roles[m]; if(M.underSiege||totalMPs(m)<2) continue;
       if(rnd()>=0.2+effAg(m)*0.4) continue;
       if(isPlayer(tId)){ S.wars[m]=true; clearWarRefusals(m); S.rel[m]=clamp((S.rel[m]||0)-30,-100,100); }
@@ -6714,7 +6775,7 @@ function maybeEnvoy(){
     envoyModal(sender.id, `An Envoy from ${sender.name}`,
       `${sender.name} sends an envoy to your court. <i>"Great ${P().name} — ${threat.name} grows too mighty for the peace of us all. Let our peoples stand as friends against the coming storm."</i>`,
       [{label:"Accept the Friendship",cls:"gold",fn:()=>{ closeModalThen(()=>{ sealFriendship(sender.id,55); S.rel[threat.id]=clamp((S.rel[threat.id]||0)-12,-100,100); bumpGrudge(sender.id,threat.id,10); logEvent(`You clasp hands with ${sender.name} — a friendship sealed with wary eyes on ${threat.name}.`,"good"); refreshPanels(); }); }},
-       {label:"Decline",fn:()=>{ closeModal(); S.rel[sender.id]=clamp((S.rel[sender.id]||0)-8,-100,100); logEvent(`You send ${sender.name}'s envoy home with polite words and no promise.`); refreshPanels(); }}], ()=>stanceOf(sender.id)!=="friend" && !atWarWithPlayer(sender.id) && !sender.conqueredBy && !threat.conqueredBy && notMine(threat));
+       {label:"Decline",fn:()=>{ closeModal(); S.rel[sender.id]=clamp((S.rel[sender.id]||0)-8,-100,100); logEvent(`You send ${possName(sender.name)} envoy home with polite words and no promise.`); refreshPanels(); }}], ()=>stanceOf(sender.id)!=="friend" && !atWarWithPlayer(sender.id) && !sender.conqueredBy && !threat.conqueredBy && notMine(threat));
   } else if(roll<0.8 && (intel=envoyIntel(sender.id, threat))){
     envoyModal(sender.id, `An Envoy from ${sender.name}`,
       `An envoy from ${sender.name} speaks low. <i>"${intel} We thought ${P().name} should know."</i>`,
@@ -6722,7 +6783,7 @@ function maybeEnvoy(){
       ()=>!sender.conqueredBy && !atWarWithPlayer(sender.id));   // no word of warning from a court now at war with you (Paul, Dec 26)
   } else if(playerRepWord()==="a feared conqueror"){
     envoyModal(sender.id, `An Envoy from ${sender.name}`,
-      `The envoy of ${sender.name} regards you coldly. <i>"The lands remember ${P().name}'s conquests. Tread with care, king — you are watched."</i>`,
+      `The envoy of ${sender.name} regards you coldly. <i>"The lands remember ${possName(P().name)} conquests. Tread with care, king — you are watched."</i>`,
       [{label:"Dismiss Them",fn:()=>{ closeModal(); }}],
       ()=>!sender.conqueredBy && !atWarWithPlayer(sender.id));
   } else {
@@ -6753,27 +6814,51 @@ function maybeEnvoy(){
 // Snapshot the player's realm so we can report the year-over-year change.
 function realmSnapshot(){
   const r=P();
-  const res={}; for(const k of RES_KEYS) res[k]=Math.round(r.res[k]||0);
+  const res={}; for(const k of RES_KEYS) res[k]=Math.floor(r.res[k]||0);   // whole units, as the city panel shows
   // Count the land and people of every realm the player holds — their own seat plus any
   // city they've conquered. The old version only counted `type:"city"` roles, so a
   // merchant-king or nomad player saw 0 land and 0 population here even though their
   // own city panel showed the true figures. Merchant-kings and civilized nomads hold
   // plots too, so the player's own role must always be included whatever its type.
-  let plots=0, pop=0, cities=0;
+  // Your own land and people are kept apart from your vassals' (vassals = direct subjects, as in
+  // vpBreakdown's heldLand), so the rows match the city panel and the points line can say which is which.
+  let plots=0, pop=0, cities=0, heldPlots=0, heldPop=0; const vassals={};
   for(const d of ROLE_DEFS){ const v=S.roles[d.id];
-    if(v.id===S.playerId || v.conqueredBy===S.playerId){ plots+=v.plots||0; pop+=v.pop||0; cities++; } }
+    if(v.id===S.playerId || v.conqueredBy===S.playerId){ plots+=v.plots||0; pop+=v.pop||0; cities++; }
+    if(v.conqueredBy===S.playerId){ heldPlots+=v.plots||0; heldPop+=v.pop||0; vassals[v.id]=v.plots||0; } }
   // Nomads who haven't settled work no plots at all — the city panel calls this an
   // "Encampment" rather than showing land, so the review hides the Land row for them.
   const landed=(r.type!=="nomad"||r.civilized);
   return { res, plots, pop, cities, landed,
+    ownPlots: r.plots||0, ownPop: r.pop||0, heldPlots, heldPop, vassals,
+    master: r.conqueredBy||null, penalty: r.vpPenalty||0,
     soldiers: totalMPs(S.playerId), carts: totalHCs(S.playerId),
     walls: !!r.walls, temple: !!(r.temple||r.templeBuilt),
     vp: vpOf(S.playerId), year: S.year };
 }
+// One sentence when the player's master or vassals changed this year (the herald leaves the
+// player's own year out, so the review says it here).
+function yearChangesLine(prev, now){
+  const nm=id=>theName(S.roles[id].name), pl=id=>plName(S.roles[id].name), out=[];
+  const pm=prev.master||null, m=now.master||null, nomad=P().type==="nomad";
+  if(pm!==m){
+    if(m && !pm) out.push(nomad ? `This year ${nm(m)} brought your people under ${pl(m)?"their":"its"} rule, and you now answer to ${nm(m)}.`
+                                : `This year ${nm(m)} took ${P().name}, and you now answer to ${nm(m)}.`);
+    else if(m && pm) out.push(nomad ? `This year ${nm(m)} wrested you from ${possName(nm(pm))} rule, and you now answer to ${nm(m)}.`
+                                    : `This year ${nm(m)} took ${P().name} from ${nm(pm)}, and you now answer to ${nm(m)}.`);
+    else out.push(`This year you threw off ${possName(nm(pm))} rule.`);
+  }
+  const pV=prev.vassals||{}, nV=now.vassals||{};
+  const gained=Object.keys(nV).filter(id=>!(id in pV)), lost=Object.keys(pV).filter(id=>!(id in nV));
+  const many=ids=>ids.length>1||pl(ids[0]);
+  if(gained.length) out.push(`${cap(joinNames(gained.map(nm)))} now ${many(gained)?"answer":"answers"} to you.`);
+  if(lost.length) out.push(`${cap(joinNames(lost.map(nm)))} no longer ${many(lost)?"answer":"answers"} to you.`);
+  return out.length ? " "+out.join(" ") : "";
+}
 function nyDelta(d, opening){
   if(opening) return `<span class="ny-delta flat"></span>`;
   if(d>0) return `<span class="ny-delta up">+${fmt(d)}</span>`;
-  if(d<0) return `<span class="ny-delta down">${fmt(d)}</span>`;
+  if(d<0) return `<span class="ny-delta down">${fmtSigned(d)}</span>`;
   return `<span class="ny-delta flat">—</span>`;
 }
 function showYearReview(prev, now, opening){
@@ -6790,8 +6875,12 @@ function showYearReview(prev, now, opening){
   // Land, people, host — "Land" matches the wording of the city panel (no separate
   // "irrigated" distinction), and is omitted for nomads who haven't settled.
   const realm=[];
-  if(now.landed) realm.push(["Land", now.plots, now.plots-prev.plots, ""]);
-  realm.push(["Population", now.pop, now.pop-prev.pop, ""]);
+  // Your own land and people, as the city panel shows them; your vassals' on rows of their own.
+  const own=(s,k,o)=>s[o]??s[k], held=(s,k)=>s[k]||0;
+  if(now.landed) realm.push(["Land", own(now,"plots","ownPlots"), own(now,"plots","ownPlots")-own(prev,"plots","ownPlots"), ""]);
+  realm.push(["Population", own(now,"pop","ownPop"), own(now,"pop","ownPop")-own(prev,"pop","ownPop"), ""]);
+  if(held(now,"heldPlots")||held(prev,"heldPlots")) realm.push(["Your Vassals' Land", held(now,"heldPlots"), held(now,"heldPlots")-held(prev,"heldPlots"), ""]);
+  if(held(now,"heldPop")||held(prev,"heldPop")) realm.push(["Your Vassals' Population", held(now,"heldPop"), held(now,"heldPop")-held(prev,"heldPop"), ""]);
   realm.push(["MPs", now.soldiers, now.soldiers-prev.soldiers, ""]);
   if(now.carts>0 || prev.carts>0) realm.push(["Horse &amp; Chariot Teams", now.carts, now.carts-prev.carts, ""]);
   if(now.cities>1 || now.cities!==prev.cities) realm.push(["Cities Held", now.cities, now.cities-prev.cities, ""]);
@@ -6815,7 +6904,7 @@ function showYearReview(prev, now, opening){
     // The same word as the Fortunes column in Standings (Paul, Dec 23: every place must agree).
     const mood = ({"rising swiftly":"Your fortunes are soaring.","rising":"Your fortunes are rising.","holding steady":"Your fortunes hold steady.",
                    "slipping":"Your fortunes are slipping.","in steep decline":"Your fortunes are falling fast."})[momentumWord(S.playerId)]||"";
-    intro = `Spring returns to ${P().name}, and a new year begins. ${mood}`;
+    intro = `Spring returns to ${P().name}, and a new year begins. ${mood}${yearChangesLine(prev, now)}`;
   }
   const body = `
     <div class="sg-body">
@@ -6895,7 +6984,7 @@ function showFaceToFace(loc,foeOwner){
   const force=(n,h)=>`<b>${mpN(n)}</b>${h?` and <b>${goodsStr("hcs",h)}</b>`:""}`;
   const atHome=me.city===loc, many=plName(F.name);
   showModal(`Face to Face at ${where}`, true,
-    `<div class="mini-note dlg-lead">You are at war with <b>${F.name}</b>, and ${many?"their":"its"} ${force(sum(theirs),hcOf(theirs))} stand at <b>${where}</b> face to face with your ${force(sum(mine),hcOf(mine))}. Your captains can attack them, hold their ground and see what ${F.name} ${many?"do":"does"}, or fall back toward home, losing <b>1 MP</b> covering the withdrawal.</div>`,
+    `<div class="mini-note dlg-lead">You are at war with <b>${F.name}</b>, and ${many?"their":"its"} ${force(sum(theirs),hcOf(theirs))} ${sum(theirs)===1&&!hcOf(theirs)?"stands":"stand"} at <b>${where}</b> face to face with your ${force(sum(mine),hcOf(mine))}. Your captains can attack them, hold their ground and see what ${F.name} ${many?"do":"does"}, or fall back toward home, losing <b>1 MP</b> covering the withdrawal.</div>`,
     [{label:titleCase(`Attack ${theName(F.name)}`),cls:"war",fn:()=>closeModalThen(()=>{
         if(roadMine(loc).length&&fieldFoesAt(S.playerId,loc).length) playerAssault(loc); })},
      {label:"Hold Your Ground",fn:()=>closeModalThen(()=>faceToFaceHold(loc,foeOwner))},
@@ -6958,7 +7047,7 @@ function standoffBattle(actor, foeOwner, loc){
   if(isPlayer(actor.owner)||isPlayer(foeOwner)) showBattleReport(rep,finish,{draw:standoffDraw(actor,foeOwner,loc,ourSide,theirSide)});
   else {
     finish();
-    yrNote('battle',rep.att,rep.def,loc,rep.winner||null); logEvent(rep.winner ? `Battle at ${CITIES[loc].name}: ${rep.winnerName} ${(rep.winnerOwners&&rep.winnerOwners.length>1)?"prevail":"prevails"}.` : `Battle at ${CITIES[loc].name}: ${rep.attName} and ${rep.defName} fight to a bloody draw.`,"war");
+    yrNote('battle',rep.att,rep.def,loc,rep.winner||null); logEvent(rep.winner ? `Battle at ${CITIES[loc].name}: ${rep.winnerName} ${(rep.winnerOwners&&rep.winnerOwners.length>1)?"prevail":"prevails"}.` : `Battle at ${CITIES[loc].name}: ${rep.attName} ${(rep.attOwners.length>1||plName(rep.attName))?"fight":"fights"} ${rep.defName} to a bloody draw.`,"war");
     if(rep.scatter) logEvent(rep.scatter.line);
   }
 }
@@ -6986,7 +7075,7 @@ function standoffDraw(actor, foeOwner, loc, ourSide, theirSide){
           showHillsWithdrawReport(F, up);
         } else if(fHome && F.walls){
           const lead=pSide.find(a=>!a.moving&&a.loc===loc&&mpCount(a)>0);
-          logEvent(`${F.name} will not fight on and withdraws behind the walls of ${where}.`,"war");
+          logEvent(`${F.name} will not fight on and ${plName(F.name)?"withdraw":"withdraws"} behind the walls of ${where}.`,"war");
           if(lead){ beginSiege(lead,loc);
             offerSiegeChoice(loc, `${F.name} Shuts ${plName(F.name)?"Their":"Its"} Gates`, `${F.name} will not fight on, and ${plName(F.name)?"have":"has"} withdrawn behind the walls of <b>${where}</b>.`); }
         } else {
@@ -7093,7 +7182,7 @@ function tickSieges(days){
     // A city with no Population left has no one to man its walls (Paul, Dec 25). It used to be
     // skipped here, so it ate nothing, never starved, and the siege could never end.
     if(r.pop<=0){
-      logEvent(`${CITIES[cid].name} has no one left to hold its walls and surrenders!`,"war");
+      logEvent(`${CITIES[cid].name} ${plName(CITIES[cid].name)?"have no one left to hold their walls and surrender":"has no one left to hold its walls and surrenders"}!`,"war");
       conquerCity(bs[0].owner,cid);
       continue;
     }
@@ -7132,7 +7221,6 @@ function advanceDays(days){
       S.year=newYearIdx;
       logEvent(`The year is ${START_YEAR - S.year} BC — a new year dawns over the land between the rivers.`);
       S._vpSnapPrev=S._vpSnap||null;   // the New Year before, so Fortunes can judge the year just ended (fortuneSnap)
-      S._vpSnap={}; for(const d of ROLE_DEFS) S._vpSnap[d.id]=vpOf(d.id);  // last year's standing, for momentum
       S._mktSnap={}; for(const k in BASE_VALUE) S._mktSnap[k]=priceInSilver(k);  // for Rising/Falling in the Market view
       S._deferDecisions=true;          // hold back trade/diplomacy/battle prompts…
       // The year just ended, for the herald's summary. Closed BEFORE the New Year's own business,
@@ -7141,6 +7229,9 @@ function advanceDays(days){
       S._lastYrLog=S._yrLog||[]; S._yrLog=[];
       processYear();
       aiAdvanceMissions();
+      // This year's standing, for momentum: taken AFTER the New Year's accounts, the same moment as
+      // the review's realmSnapshot, so Fortunes and the Victory Points line judge the same year.
+      seedVpSnap();
       S._openYrLog=S._yrLog||[]; S._yrLog=[];   // what happened as the year turned, told once, not again next year
       S._deferDecisions=false;
       if(HAS_DOM){ syncTop(); if(S.selCity)renderDrawer(); if(S.selArmy)renderArmyDrawer(); }
@@ -7619,7 +7710,7 @@ const CHRON_SKIP=[
   /^A caravan sets out from .+ with tribute for /,                    // your yearly tribute setting out (its arrival is told)
   /^Your tribute to .+ sets out by caravan: /,
   /^A caravan reaches .+ bearing .+ for your storehouse\.$/,          // trade goods arriving (the deal is told)
-  /^.+ sends? .+ to .+ for .+ (— caravans take to the roads|and the caravans set out across the desert)\.$/,  // trades between other courts
+  /^.+ sends? .+ to .+ for .+ (— caravans take to the roads|— the ships carry the goods by sea|and the caravans set out across the desert)\.$/,  // trades between other courts
   /^(?!You ).+ calls? up .+ from .+\.$/,                              // other courts' levies
   /^Your army reaches [^.]+\.$/,                                      // a march's plain arrival
   /^Guides and pack animals for the desert crossing consume /,        // the desert toll
@@ -7639,7 +7730,7 @@ function chronicleHTML(){
     const t=plain(e.msg);
     if(CHRON_SKIP.some(re=>re.test(t))){
       // Other courts' dealings still tell a quiet season what the world was doing.
-      if(/ (sends?|calls? up) /.test(t) && !/^(Your|You |A caravan|Guides)/.test(t)) keepQuiet(bc,si,String(e.msg).replace(/ (— caravans take to the roads|and the caravans set out across the desert)\./,"."));
+      if(/ (sends?|calls? up) /.test(t) && !/^(Your|You |A caravan|Guides)/.test(t)) keepQuiet(bc,si,String(e.msg).replace(/ (— caravans take to the roads|— the ships carry the goods by sea|and the caravans set out across the desert)\./,"."));
       continue;
     }
     // Other courts' armies setting out: only those marching on your own city are kept.
@@ -7810,9 +7901,8 @@ function irrigationHTML(cid){
     const devWhy = r.underSiege ? `Develop Plots · Not While Besieged`
       : r.plots+(r._devPending||0)>=r.maxPlots ? `Develop Plots · At the Limit of ${r.maxPlots}` : `Develop Plots · Need 4 Silver`;
     h+=sliderActionHTML("devPlots","New Plots to Develop",devMax,"doDevelop","lapis","Choose How Many Plots to Develop",devWhy);
-  } else if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
   }
-  return h;
+  return h+landExtrasHTML(cid);
 }
 function militaryHTML(cid){
   const r=S.roles[cid]; let h="";
@@ -7841,9 +7931,10 @@ function militaryHTML(cid){
   }
   return h;
 }
-function improvementsHTML(cid){
+// Population (merchant kings, settled peoples) and Settle (roaming peoples) live under the land
+// button, Tend Your Fields / Tend Your Herds, not Public Works (Paul, Jan 2).
+function landExtrasHTML(cid){
   const r=S.roles[cid]; let h="";
-  const canTemple=(r.type!=="nomad"||r.civilized);
   // Population — settled realms grow their people
   if(r.type==="mking"||(r.type==="nomad"&&r.civilized)){
     // One new Population a year (Paul, Dec 25, as in 1998), for the player and the computer alike.
@@ -7863,6 +7954,11 @@ function improvementsHTML(cid){
       +`<div class="mini-note">You hold <b>${Math.floor(r.res.grain||0)} Grain</b>.</div>`
       +(enemyInCamp(r) ? `<div class="works-row"><button class="btn gold" disabled>Settle Your People · Enemy in Your Camp</button></div>`
         : r.res.grain>=50 ? `<div class="works-row"><button class="btn gold" id="doCiv">Settle Your People</button></div>` : shortfallNote(r,{grain:50},"Settle Your People","gold"));
+  return h;
+}
+function improvementsHTML(cid){
+  const r=S.roles[cid]; let h="";
+  const canTemple=(r.type!=="nomad"||r.civilized);
   // Walls — fortify the city. Once ordered, the button is withdrawn: walls stay `false` until
   // spring, so leaving it live let the grain be paid twice for the same set of walls.
   if(!r.walls&&canTemple){
@@ -7910,6 +8006,9 @@ function sliderActionHTML(id,label,max,btnId,cls,blank,why){
       <button class="btn ${cls}" id="${btnId}" style="width:100%" disabled>${can?blank:why}</button>`;
 }
 // One opening paragraph for each Governance dialog, worded for the kind of people you lead.
+// The land button and its dialog are named for each way of life (Paul, Jan 2): river cities keep
+// their canals; merchant kings and settled peoples tend unirrigated fields; roaming peoples tend herds.
+function landPanelTitle(r){ return r.type==="city" ? "Maintain and Develop Irrigation" : (r.type==="nomad"&&!r.civilized) ? "Tend Your Herds" : "Tend Your Fields"; }
 function cityPanelLead(cid,which){
   const r=S.roles[cid], roaming=r.type==="nomad"&&!r.civilized;
   let t;
@@ -7917,15 +8016,14 @@ function cityPanelLead(cid,which){
     : roaming ? "Your people roam with their herds and till no fields. Settle your people to put down roots."
     : `Your unirrigated fields need no canals. Your <b>${r.plots}</b> plots never fall to ruin, each pays 1 Silver and 2 Grain a year, and your land grows by 2 plots as your Population grows.`;
   else if(which==="mil") t = roaming ? "You call the warriors of your tribe to arms." : "You call the men of your city to arms, and train guards who serve all year for pay.";
-  else t = roaming ? "You may settle your people in a city of their own, and smelt Tin and Copper into the Bronze that arms your warriors."
-    : r.type==="city" ? "You smelt Tin and Copper into the Bronze that arms your men, and raise great works for the gods and the city."
-    : "You grow your Population, smelt Tin and Copper into the Bronze that arms your men, and raise great works for the gods and the city.";
+  else t = roaming ? "You smelt Tin and Copper into the Bronze that arms your warriors."
+    : "You smelt Tin and Copper into the Bronze that arms your men, and raise great works for the gods and the city.";
   return `<div class="mini-note dlg-lead">${t}</div>`;
 }
 function cityPanelHTML(cid,which){ return cityPanelLead(cid,which)+(which==="irr"?irrigationHTML(cid):which==="mil"?militaryHTML(cid):improvementsHTML(cid)); }
 function openCityPanel(cid,which){
   // Titled exactly as the Governance buttons that open them.
-  const r=S.roles[cid], titles={irr:"Maintain and Develop Irrigation", mil:"Muster Forces and Train Guards", works:"Improvements and Public Works"};
+  const r=S.roles[cid], titles={irr:landPanelTitle(r), mil:(r.type==="nomad"&&!r.civilized)?"Muster Forces":"Muster Forces and Train Guards", works:"Improvements and Public Works"};
   showModal(titles[which], false, `<div id="cityPanelBody">${cityPanelHTML(cid,which)}</div>`, [{label:"Close", fn:closeModal}]);
   if(HAS_DOM){ const m=$("modal-veil").querySelector(".modal"); if(m) m.classList.add("city-panel"); }
   if(HAS_DOM){ $("modalHead").className="modal-head"; setModalPortrait(cid); useModalMsg(); }
@@ -7989,7 +8087,7 @@ function wireCityPanel(cid,which){
   on("doCiv",()=>{ if(enemyInCamp(r)){say("No people can settle with an enemy army in its camp.",false);return;}
     if(r.res.grain<50){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and settling costs 50.`,false);return;}
     r.res.grain-=50; settlePeople(r);
-    logEvent(`The ${r.name} become civilized.`,"good"); syncMap(); say("Your people settle and become civilized.",true); });
+    logEvent(`Your people settle and become civilized.`,"good"); syncMap(); say("Your people settle and become civilized.",true); });
   on("doWalls",()=>{ const cost=r.pop*5; if(r.underSiege){say("No masons will work with an army at the gates.",false);return;} if(r.res.grain<cost){say(`Your storehouse holds only ${Math.floor(r.res.grain)} Grain, and the walls cost ${cost}.`,false);return;}
     r.res.grain-=cost; r._wallsPending=true; say("Walls will be raised by next spring.",true); });
   on("doSmelt",()=>{ const n=num("smeltN");
@@ -8097,12 +8195,12 @@ function confirmOfferFriendship(cid){
         if(!accepted) r.lastFriendOffer=S.day;
         if(accepted){
           sealFriendship(cid,25); bumpGrudge(cid,S.playerId,-15);
-          logEvent(`${r.name} welcomes your offer of friendship, and counts ${P().name} a friend.`,"good");
+          logEvent(`${r.name} welcomes your offer of friendship, and ${plName(r.name)?"count":"counts"} you a friend.`,"good");
         } else {
           logEvent(`${r.name} turns your envoys of friendship away. ${
-            gift ? (grudge>20 ? `They kept your recent gift, but their court still holds a grudge against ${P().name}.`
+            gift ? (grudge>20 ? `They kept your recent gift, but their court still holds a grudge against you.`
                               : `Your recent gift softened them, but not yet enough. Perhaps in time.`)
-                 : `Their court does not yet trust ${P().name}. Perhaps in time.`}`);
+                 : `Their court does not yet trust you. Perhaps in time.`}`);
         }
         syncMap(); if(S.selCity)renderDrawer();
         flashThenClose(accepted ? `<b>${r.name} welcomes you.</b> They count you a friend.`
@@ -8152,6 +8250,7 @@ function assaultLabel(outcome, name, foeNames){
   return outcome==="siege" ? `Lay Siege to ${name}`
        : outcome==="conquer" ? `Seize ${name}`
        : (outcome==="raid"||outcome==="gone") ? `Hunt Down ${theName(name)}`
+       : (foeNames && / and /.test(foeNames)) ? "Attack"   // two or more foes: plain Attack (Paul, "Name the enemy")
        : `Attack ${foeNames||name}`;
 }
 function confirmAssault(cid){
@@ -8177,7 +8276,7 @@ function confirmAssault(cid){
     ? ` You have ${sideStr(myMP,myHC)} here against their ${sideStr(foeMP,foeHC)}.`
     : ` You have ${sideStr(myMP,myHC)} here.`;
   const act=assaultLabel(outcome||"battle", r.name, foes);
-  showModal(act, true,
+  showModal(act==="Attack"&&foes?`Attack ${foes}`:act, true,   // the title may keep the names
     `<div class="mini-note dlg-lead">${lead}${forceLine}</div>`,
     [{label:act, cls:"war", fn:()=>closeModalThen(()=>playerAssault(cid))},
      {label:"Cancel", fn:closeModal}]);
@@ -8271,8 +8370,10 @@ function drawerContent(cid){
     // Governance — each opens its own dialog (styled like the trade button)
     h+=`<div class="sect">Governance</div>`;
     h+=`<div class="mini-note">From your seat you steward the realm — its lands, its fighting men, and the great works that will outlast your reign.</div>`;
-    h+=`<button class="btn gold" id="openIrr" style="width:100%;margin-bottom:8px">Maintain and Develop Irrigation</button>`;
-    h+=`<button class="btn gold" id="openMil" style="width:100%;margin-bottom:8px">Muster Forces and Train Guards</button>`;
+    { const roam=r.type==="nomad"&&!r.civilized;   // only river cities keep canals; a roaming people trains no guards
+      // Every role keeps this button; for merchant kings and nomads its dialog explains why their land differs (Paul, Jan 2: no greying).
+      h+=`<button class="btn gold" id="openIrr" style="width:100%;margin-bottom:8px">${landPanelTitle(r)}</button>`;
+      h+=`<button class="btn gold" id="openMil" style="width:100%;margin-bottom:8px">${roam?"Muster Forces":"Muster Forces and Train Guards"}</button>`; }
     h+=`<button class="btn gold" id="openWorks" style="width:100%">Improvements and Public Works</button>`;
   } else {
     // foreign city: dossier, trade + intel
@@ -8613,7 +8714,7 @@ function playerMarch(armyId,dest){
   // pathfind first hop
   const path=bfsPath(a.loc,dest,false); if(!path||path.length<2)return "No route there.";
   a.mission=dest; startMove(a,path[1],false);
-  logEvent(`Your army marches from ${CITIES[a.loc].name} toward ${CITIES[dest].name}.`);
+  logEvent(`Your army marches from ${placeName(a.loc)} toward ${placeName(dest)}.`);
   syncMap(); return null;
 }
 function onArmyClick(id){
@@ -8756,8 +8857,8 @@ function confirmLevy(vassalId){
   if(levyWait(vassalId)>0){ const m=Math.max(1,Math.round(levyWait(vassalId)/30)); showToast(`${v.name} answered a levy lately. Ask again in ${m} month${m>1?"s":""}.`); return; }
   showModal(`Call Up a Levy from ${v.name}`, false,
     `<div class="mini-note dlg-lead">${v.name} can spare <b>${mpN(have)}</b> for the field and keeps one man at home. A subject answers a levy once every 6 months. Those you call up will march wherever you bid them muster and serve under your banner.</div>
-     <p class="mini-note">They remain ${v.name}'s people: their muster still counts against <b>${v.name}'s</b> Population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.</p>
-     <p class="mini-note">Their common muster answers first; ${v.name} keeps its trained guards for its own walls as long as it can.</p>
+     <p class="mini-note">They remain ${possName(v.name)} people: their muster still counts against <b>${possName(v.name)}</b> Population, not yours, so calling them up does not let you field an army beyond your own means — and ${v.name} bears the cost of replacing them.</p>
+     <p class="mini-note">Their common muster answers first; ${v.name} ${plName(v.name)?"keep their trained guards at home as long as they can":"keeps its trained guards at home as long as it can"}.</p>
      ${sliderRowHTML("levyN","MPs to Call Up",have,Math.min(have,3),1)}
      <div class="field-row"><label>Muster At</label>
        <select id="levyDest" class="dest-select">${levyMusterChoices(vassalId).map((o,i)=>`<option value="${o.cid}"${i===0?" selected":""}>${o.label}</option>`).join("")}</select></div>`,
@@ -8782,8 +8883,10 @@ function renderArmyDrawer(){
   tag = tag.charAt(0).toUpperCase()+tag.slice(1);   // open on a capital: "Standing at…", "Marching…"
   const UD=unitDesc();
   const mounted=fullyMounted(a);
-  // Home-ground defense: matches battle logic (defHome when the army sits on its owner's own city).
-  const atHome = !a.moving && a.loc===owner.city;
+  // Home-ground defense: matches battle logic (defendsHome): the army's own city, or a vassal's city
+  // it holds for its lord (Paul, Jan 2: your men in a vassal's city fight as its garrison).
+  const vr=ruler(a.loc);
+  const atHome = !a.moving && !a.besieging && (a.loc===owner.city || (!!vr && vr.city===a.loc && isMasterOf(a.owner,vr.id)));
   const cf = atHome ? sideStats([a],true).cf : sideStats([a],false).cf;
 
   let h="";
@@ -8791,7 +8894,7 @@ function renderArmyDrawer(){
   // replacing the hardwired "+N Defending Home" label that used to sit inside the strength box.
   h+=`<div class="stat-grid">
     <div class="stat"><div class="k">Fighting men</div><div class="v">${mpCount(a)} <small>${mpCount(a)===1?"MP":"MPs"}</small></div></div>
-    <div class="stat"><div class="k">Combat factor</div><div class="v cf-big" style="font-size:19px">${cf}</div></div>
+    <div class="stat"><div class="k">Combat Factor</div><div class="v cf-big" style="font-size:19px">${cf}</div></div>
   </div>`;
   const why=cfExplain(a, atHome);
   if(why) h+=`<div class="cf-why">${why}</div>`;
@@ -8898,7 +9001,7 @@ function renderArmyDrawer(){
       else
         footActs=[{label:a.moving?"Call Up a Levy · Once Their Men Halt":owner.underSiege?"Call Up a Levy · Not While Besieged":levySpare(a.owner)<=0?"Call Up a Levy · No Men to Spare":titleCase(`Call Up a Levy · Ask Again in ${Math.max(1,Math.round(levyWait(a.owner)/30))} Month${Math.round(levyWait(a.owner)/30)>1?"s":""}`),cls:"gold",disabled:true,fn:()=>{}},{label:"Close",fn:closeArmy}];
     } else {
-      h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${owner.name}'s army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
+      h+=`<div class="sect">Intelligence</div><div class="mini-note">This is ${possName(owner.name)} army. Your spies count its banners but you cannot command it.${hostile(a.owner,S.playerId)?" You are at war with them.":""}</div>`;
     }
   }
   $("modalHead").textContent = mine?"Your Army":`${plName(owner.name)?owner.name.replace(/s$/,""):owner.name} Army`;   // "Hittite Army", "Assur Army"
@@ -8976,7 +9079,7 @@ function splitAndMarch(a,dest,det){
   // if sending everything, just move the army itself
   if(det.militia===a.militia&&det.guards===a.guards&&det.nomads===a.nomads&&det.hcs>=Math.floor(a.hcs)){
     a.mission=dest; startMove(a,path[1],false);
-    logEvent(`Your army marches from ${CITIES[a.loc].name} toward ${CITIES[dest].name}.`);
+    logEvent(`Your army marches from ${placeName(a.loc)} toward ${placeName(dest)}.`);
     syncMap(); return true;
   }
   // otherwise carve off a new army
@@ -8986,7 +9089,7 @@ function splitAndMarch(a,dest,det){
   carryLevy(a,det2);   // levied men who no longer fit in the parent stay on the books (Paul, Dec 25)
   S.armies.push(det2);
   startMove(det2,path[1],false);
-  logEvent(isPlayer(a.owner) ? `You send a detachment from ${CITIES[a.loc].name} toward ${CITIES[dest].name}.`
+  logEvent(isPlayer(a.owner) ? `You send a detachment from ${placeName(a.loc)} toward ${placeName(dest)}.`
     : `A detachment marches from ${CITIES[a.loc].name} toward ${CITIES[dest].name}.`);
   syncMap(); return true;
 }
@@ -9065,7 +9168,7 @@ function renderCaravanDrawer(){
     h+=`<div class="sect">Raid the Caravan</div>`
       +`<div class="mini-note">${raidAhead.held?`It will pass <b>${CITIES[raidAhead.cid].name}</b> on its road`:`It will pass <b>${CITIES[raidAhead.cid].name}</b>, where your men stand`}, and you can fall on it when it draws near.</div>`;
   } else if(info.sea && foreign && cargo.length){
-    h+=`<div class="mini-note">It goes by sea, harbour to harbour, beyond the reach of any raider.</div>`;
+    h+=`<div class="mini-note">It goes by sea, harbor to harbor, beyond the reach of any raider.</div>`;
   } else if(info.pinned){
     h+=`<div class="mini-note">You are under siege, and you have no army in the field. You can only watch the caravan pass.</div>`;
   } else if(car.playerRaidTried){
@@ -9285,7 +9388,7 @@ function playerBattleLine(rep){
   if(!mineAtt&&!mineDef) return;
   const foeOwners=mineAtt?(rep.defOwners||[rep.def]):(rep.attOwners||[rep.att]);
   const foe=mineAtt?rep.defName:rep.attName, many=foeOwners.length>1;
-  const mine=mineAtt?rep.attLost:rep.defLost, theirs=mineAtt?rep.defLost:rep.attLost;
+  const mine=(rep.lostBy&&rep.lostBy[S.playerId]!=null)?rep.lostBy[S.playerId]:(mineAtt?rep.attLost:rep.defLost), theirs=mineAtt?rep.defLost:rep.attLost;
   if(mine==null) return;
   const where=`Battle at ${CITIES[rep.loc].name}: `, tally=lossTally(mine,theirs);
   const won=rep.winner&&(rep.winnerOwners||[rep.winner]).some(isPlayer);
@@ -9313,18 +9416,29 @@ function battleReportHTML(rep,draw){
     cf:k==="att"?rep.attCF:rep.defCF, mp:k==="att"?rep.attMP:rep.defMP, lost:k==="att"?rep.attLost:rep.defLost||0,
     killed:k==="att"?rep.attKilled:rep.defKilled, mine:(k==="att")===attMine});
   const me=side(attMine?"att":"def"), foe=side(attMine?"def":"att");
+  // Beside a vassal's own men (Paul, Jan 2), "You lose" counts only your MPs, and each partner's
+  // losses are told on their own.
+  const byOwn=!!(rep.lostBy&&rep.mpBy&&me.owners.length>1);
+  const myMP0=byOwn?(rep.mpBy[S.playerId]||0):me.mp, myLost=byOwn?(rep.lostBy[S.playerId]||0):me.lost;
+  const partners=byOwn?me.owners.filter(o=>!isPlayer(o)):[];
   const many=foe.owners.length>1||plName(foe.name), V=(one,pl)=>many?pl:one;
   const lostWord=(lost,start)=> lost<=0 ? "no MPs" : (lost>=start ? (start===1?"your only MP":start===2?"both your MPs":`all ${start} of your MPs`) : mpN(lost));
   const won=rep.winner && (rep.winnerOwners||[rep.winner]).some(isPlayer), lost=rep.winner && !won;
   const head = won ? "You hold the field." : lost ? `${foe.name} ${V("holds","hold")} the field.` : "Neither side breaks.";
-  const lead=`${head} You lose ${lostWord(me.lost,me.mp)}, and ${foe.name} ${V("loses","lose")} ${foe.lost<=0?"none":mpN(foe.lost)}.`;
+  const foeLoss=`${foe.name} ${V("loses","lose")} ${foe.lost<=0?"none":mpN(foe.lost)}`;
+  const lead=partners.length
+    ? `${head} ${joinNames([`You lose ${lostWord(myLost,myMP0)}`, ...partners.map(o=>{ const n=S.roles[o].name, l=rep.lostBy[o]||0;
+        return `${n} ${plName(n)?"lose":"loses"} ${l<=0?"none":mpN(l)}`; }), foeLoss])}.`
+    : `${head} You lose ${lostWord(me.lost,me.mp)}, and ${foeLoss}.`;
   // The blow-by-blow
   const fs=[];
   // (Paul, Dec 24) no blow-by-blow line: the lead and the tallies already give each side's losses.
   if(rep.routed>0){
     const routMine=(rep.routSide==="att")===attMine;
-    fs.push(routMine ? `Your army breaks, and ${rep.routed} more ${rep.routed===1?"falls":"fall"} in the rout.`
-                     : `${possName(foe.name)} army breaks, and ${rep.routed} more ${rep.routed===1?"is":"are"} cut down in the rout.`);
+    // rep.attLost/defLost already count the rout, so these are "of those", never "more".
+    fs.push(routMine ? (partners.length ? `Your lines break, and ${rep.routed} of those lost ${rep.routed===1?"falls":"fall"} in the rout.`
+                                        : `Your army breaks, and ${rep.routed} of those ${rep.routed===1?"falls":"fall"} in the rout.`)
+                     : `${possName(foe.name)} army breaks, and ${rep.routed} of those ${rep.routed===1?"is":"are"} cut down in the rout.`);
   }
   if(rep.spoilsHC>0) fs.push(won ? `You take ${goodsStr("hcs",rep.spoilsHC)} from the fallen.` : `${foe.name} ${V("takes","take")} ${goodsStr("hcs",rep.spoilsHC)} from the fallen.`);
   const ab=rep.abandonedHC||{}, abMine=attMine?ab.att:ab.def, abFoe=attMine?ab.def:ab.att;
@@ -9333,7 +9447,7 @@ function battleReportHTML(rep,draw){
   // What happens next
   const r=ruler(rep.loc), atHome=id=>S.roles[id]&&S.roles[id].city===rep.loc;
   let next="";
-  const meLeft=me.mp-me.lost, foeLeft=foe.mp-foe.lost;
+  const meLeft=myMP0-myLost, foeLeft=foe.mp-foe.lost;
   const sc=rep.scatter;
   if(sc && won){
     // You beat an uncivilized people in its own camp: they take to the hills (Paul, Dec 23).
@@ -9355,7 +9469,7 @@ function battleReportHTML(rep,draw){
   } else if(lost){
     if(meLeft<=0) next="Your army is destroyed.";
     else if(atHome(S.playerId)) next = r.walls ? "You fall back behind your walls and are besieged." : "With no walls to hold, the city is lost.";
-    else next="Your army falls back toward home.";
+    else next=rep.shutIn ? `Your men are thrown back inside the walls of ${rep.shutIn}, and the siege continues.` : "Your army falls back toward home.";
   } else next = !draw ? (rep.drawNote||"Both armies still stand.")
              : draw.canWithdraw===false ? "Both armies still stand. With no walls to shelter behind, you must fight on."
              : "Both armies still stand. You may fight on, or withdraw without further loss.";
@@ -9442,7 +9556,7 @@ function renderTradeOffer(id, give, get, isCounter, firstGive){
   const mkBtn=(label,cls,fn)=>{ const b=document.createElement("button"); b.className="btn "+cls; b.textContent=label; b.onclick=()=>{ CLICK_GEN=MODAL_GEN; fn(); }; foot.appendChild(b); return b; };
 
   const doAccept=()=>{ closeModal(); settleTrade(id, give, get, _offerDesert); refreshPanels(); };
-  const doDecline=()=>{ closeModal(); S.rel[id]=clamp((S.rel[id]||0)-2,-100,100); logEvent(`You send ${r.name}'s merchant away empty-handed.`); refreshPanels(); };
+  const doDecline=()=>{ closeModal(); S.rel[id]=clamp((S.rel[id]||0)-2,-100,100); logEvent(`You send ${possName(r.name)} merchant away empty-handed.`); refreshPanels(); };
 
   const showCounterUI=()=>{
     $("counterBox").style.display="block";
@@ -9473,14 +9587,14 @@ function renderTradeOffer(id, give, get, isCounter, firstGive){
       // The stock is checked only once the price is met (Paul, Dec 25), as in Propose Trade, so a
       // lowball counter is scoffed at whatever they hold and cannot sound out their storehouse.
       // The same limit as Propose Trade (Paul, Dec 25): no Grain they keep against a siege.
-      for(const k in nGive){ if(sellableStock(S.roles[id],k)<nGive[k]){ setModalMsg(`${r.name}'s merchant will not agree to those terms.`,"err"); return; } }
+      for(const k in nGive){ if(sellableStock(S.roles[id],k)<nGive[k]){ setModalMsg(`${possName(r.name)} merchant will not agree to those terms.`,"err"); return; } }
       logEvent(`${r.name} accepts your counter.`,"trade"); settleTrade(id, nGive, nGet, _offerDesert); refreshPanels();
       flashThenClose(`<b>${r.name} accepts your counter.</b> The caravans set out.`,"ok");
     } else if(theirGain >= theirCost*0.8){
       // Their stock is checked here too (Paul, Dec 25): a counter that asks for more than they hold
       // gets the same answer as an accepted one, rather than a deal that falls through later.
       // The same limit as Propose Trade (Paul, Dec 25): no Grain they keep against a siege.
-      for(const k in nGive){ if(sellableStock(S.roles[id],k)<nGive[k]){ setModalMsg(`${r.name}'s merchant will not agree to those terms.`,"err"); return; } }
+      for(const k in nGive){ if(sellableStock(S.roles[id],k)<nGive[k]){ setModalMsg(`${possName(r.name)} merchant will not agree to those terms.`,"err"); return; } }
       // AI makes ONE final counter, nudging toward its favor — re-render in place (atomic).
       // It never asks for more of a good than you hold (Paul, Dec 25): where your side can't rise
       // far enough, it trims its own side to match instead.
@@ -9491,11 +9605,11 @@ function renderTradeOffer(id, give, get, isCounter, firstGive){
       if(gotNow<want){
         const g=gotNow/want; adjGive={};
         for(const k in nGive){ const v=Math.floor(nGive[k]*g); if(v>0) adjGive[k]=v; }
-        if(!Object.keys(adjGive).length){ setModalMsg(`${r.name}'s merchant scoffs: "That is robbery. Improve your side."`,"err"); return; }
+        if(!Object.keys(adjGive).length){ setModalMsg(`${possName(r.name)} merchant scoffs: "That is robbery. Improve your side."`,"err"); return; }
       }
       renderTradeOffer(id, adjGive, adjGet, true, firstGive);
     } else {
-      setModalMsg(`${r.name}'s merchant scoffs: "That is robbery. Improve your side."`,"err");
+      setModalMsg(`${possName(r.name)} merchant scoffs: "That is robbery. Improve your side."`,"err");
     }
   };
   const buildOfferButtons=()=>{
@@ -9561,7 +9675,7 @@ function showPeaceOffer(id){
     [
       {label: Object.keys(ransom).length?`Accept — Take ${titleCase(ransomStr)}`:"Accept Peace", cls:"gold",
        fn:()=>{ closeModalThen(()=>{ makePeace(); logEvent(`You make peace with ${r.name}.`,"good"); abandonAidFriends(id); syncMap(); refreshPanels(); }); }},
-      {label:"Continue the War",cls:"war",fn:()=>{ closeModal(); logEvent(`You spurn ${r.name}'s envoy. The war continues.`,"war"); }}
+      {label:"Continue the War",cls:"war",fn:()=>{ closeModal(); logEvent(`You spurn ${possName(r.name)} envoy. The war continues.`,"war"); }}
     ]);
   setModalPortrait(id);
 }
@@ -9575,6 +9689,8 @@ function chooseDemand(aid, value){
   if(wants.length){ const k=wants[0]; return {k, n:demandAmount(k,value)}; }
   return {k:"silver", n:demandAmount("silver",value)};
 }
+// "3 MPs and 9 Horse & Chariot Teams": a demand counts the teams too, where a side has any.
+function demandForce(id){ const hc=Math.floor(totalHCs(id)); return `<b>${mpN(totalMPs(id))}</b>${hc>0?` and <b>${goodsStr("hcs",hc)}</b>`:""}`; }
 function showRansomDemand(aid){
   const a=S.roles[aid];
   if(!S.wars[aid] || a.conqueredBy) return;      // the war may have ended before this surfaced
@@ -9602,7 +9718,7 @@ function showRansomDemand(aid){
   if(silverOk) actions.push({label:titleCase(`Pay ${sv} Silver Instead`),cls:"gold",fn:()=>{ closeModalThen(()=>pay("silver",sv)); syncMap(); refreshPanels(); }});
   actions.push({label:"Continue the War",cls:"war",fn:()=>{ closeModal(); refuse(); refreshPanels(); }});
   showModal(`${a.name} Demands a Ransom`, true,
-    dlgParas(`<b>${a.name}</b> ${camped?`${plName(a.name)?"have":"has"} you shut behind your walls`:`${plName(a.name)?"are":"is"} far stronger than you in this war`}. ${a.name} can field <b>${mpN(totalMPs(aid))}</b> to your <b>${mpN(totalMPs(S.playerId))}</b>. Their envoy names the price of peace: <b>${goodsStr(k,n)}</b>.`,
+    dlgParas(`<b>${a.name}</b> ${camped?`${plName(a.name)?"have":"has"} you shut behind your walls`:`${plName(a.name)?"are":"is"} far stronger than you in this war`}. ${a.name} can field ${demandForce(aid)} to your ${demandForce(S.playerId)}. Their envoy names the price of peace: <b>${goodsStr(k,n)}</b>.`,
       `${note} Paying ends the war${camped?" and lifts their siege":""}, and the ransom goes to them by caravan. Refusing keeps the fighting alive.${abandonWarning(aid)?" "+abandonWarning(aid):""}`),
     actions);
   setModalPortrait(aid);
@@ -9637,7 +9753,7 @@ function showTributeDemand(aid, tid){
   if(silverOk) actions.push({label:titleCase(`Pay ${sv} Silver Instead`),cls:"gold",fn:()=>{ closeModalThen(()=>pay("silver",sv)); refreshPanels(); }});
   actions.push({label:"Defy Them",cls:"war",fn:()=>{ closeModalThen(()=>{ defy(); logEvent(`You defy ${a.name}. It means war!`,"war"); refreshPanels(); }); }});
   showModal(`${a.name} Demands Tribute`, true,
-    `<div class="mini-note dlg-lead"><b>${a.name}</b> has massed troops on your border. ${a.name} can field <b>${mpN(totalMPs(aid))}</b> to your <b>${mpN(totalMPs(tid))}</b>. Their envoy demands <b>${goodsStr(k,n)}</b> to keep the peace.</div>
+    `<div class="mini-note dlg-lead"><b>${a.name}</b> has massed troops on your border. ${a.name} can field ${demandForce(aid)} to your ${demandForce(tid)}. Their envoy demands <b>${goodsStr(k,n)}</b> to keep the peace.</div>
      <p class="mini-note">${note} Paying buys peace and a little goodwill, and your tribute goes to them by caravan${lines?`, running the siege lines around ${CITIES[lines].name}`:""}. Defiance means they will march to war.</p>`,
     actions);
   setModalPortrait(aid);
@@ -9664,6 +9780,9 @@ function guideBody(){
   let landText;
   if(type==="nomad"&&!r.civilized){
     landText=`You begin with <b>no fields</b> and score nothing from land while you roam — until you settle or conquer. A civilized nomad may hold up to <b>30 plots</b>, and because settling wipes your starting count to zero, <b>every one of them counts as a gain</b>.`;
+  } else if(type==="nomad"){
+    // Settling wiped the starting count to zero, so nothing can fall below it (Paul, Jan 2).
+    landText=`Settling started your land count at zero, so every plot you hold is <b>+1 VP</b>, up to <b>${r.maxPlots} plots</b> of your own, and every plot of a city you have made your vassal counts for you <b>in full</b>, on top of your own.`;
   } else {
     const ceil=r.maxPlots-r.startPlots;
     landText=`You begin with <b>${r.startPlots} plots</b>. Every plot you hold above that is <b>+1 VP</b> (and each lost below it, −1). Your own fields top out at <b>${r.maxPlots} plots</b>, about <b>+${ceil}</b> at the ceiling, but every plot of a city you have made your vassal counts for you <b>in full</b>, on top of your own.`;
@@ -9788,7 +9907,9 @@ function adviceRoad(a,dest){
   const path=bfsPath(a.loc,dest,false); if(!path||path.length<2) return "";
   let stop=path[1]; if(mounted&&path.length>2&&reach.includes(path[2])) stop=path[2];
   const n=Math.ceil((path.length-1)/(mounted?2:1));
-  return ` ${CITIES[dest].name} lies ${n} marches away, so march first to ${CITIES[stop].name}.`;
+  // A people's camp is named for the people: "The lands of the Kassites lie…" (Jan 2).
+  const pl=cid=>plName(CITIES[cid].name)?`the lands of ${theName(CITIES[cid].name)}`:CITIES[cid].name;
+  return ` ${cap(pl(dest))} ${plName(CITIES[dest].name)?"lie":"lies"} ${n} marches away, so march first to ${pl(stop)}.`;
 }
 // The smallest gift of one treasure you hold that would make a court Friendly, as words
 // ("8 Gold"), or all your treasure together if no single one will do; null when even that falls short.
@@ -9807,6 +9928,9 @@ function nextMoves(){
   const push=(pri,t,x)=>moves.push({pri,t,x});
   const nm=id=>S.roles[id].name, the=id=>theName(S.roles[id].name), The=id=>cap(theName(S.roles[id].name));
   const verb=(id,one,many)=>plName(S.roles[id].name)?many:one;
+  // A people's camp or city bears the people's name: "in your camp", "in the lands of the Hurrians", never "at Hurrians".
+  const placeNm=cid=>plName(CITIES[cid].name)?`the lands of ${theName(CITIES[cid].name)}`:CITIES[cid].name;
+  const at=cid=>!plName(CITIES[cid].name)?` at ${CITIES[cid].name}`:cid===r.city?(isWildCamp(r)?" in your camp":" in your city"):` in ${placeNm(cid)}`;
   const myField=S.armies.filter(a=>a.owner===me&&!a.moving&&mpCount(a)>0&&a.loc!==r.city&&!shutInBySiege(a));
   const awayMPs=myField.reduce((n,a)=>n+mpCount(a),0);
   // --- Defend: an enemy host on the road to your city or a vassal's ---
@@ -9820,11 +9944,11 @@ function nextMoves(){
       const n=ids.reduce((s,id)=>s+by[id],0), home=mpsAt(me,r.city), who=cap(joinNames(ids.map(the)));
       const many=ids.length>1||plName(S.roles[ids[0]].name);
       if(awayMPs>0){
-        const where=joinNames([...new Set(myField.map(a=>CITIES[a.loc].name))]);
+        const where=joinNames([...new Set(myField.map(a=>placeNm(a.loc)))]);
         const big=myField.slice().sort((x,y)=>mpCount(y)-mpCount(x))[0];
         push(100,`Bring your army home from ${where}`, `${who}${many?"'":"'s"} ${mpN(n)} ${n===1?"is":"are"} marching on ${CITIES[r.city].name}, and only ${mpN(home)} stand${home===1?"s":""} at home.${myField.length===1?adviceRoad(big,r.city):""}`);
       } else {
-        push(100,`Stand ready at ${CITIES[r.city].name}`, `${who} ${many?"march":"marches"} on your ${isWildCamp(r)?"camp":"city"} with ${mpN(n)} against your ${mpN(home)}.${isWildCamp(r)?` Your warriors can meet them in the field, or withdraw into the hills with your families and all you own.`:!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, you can withdraw behind the walls or meet them in the field.`:` Your men will fight on their own ground.`}`);
+        push(100,`Stand ready${at(r.city)}`, `${who} ${many?"march":"marches"} on your ${isWildCamp(r)?"camp":"city"} with ${mpN(n)} against your ${mpN(home)}.${isWildCamp(r)?` Your warriors can meet them in the field, or withdraw into the hills with your families and all you own.`:!r.walls?` You have no walls, so a defeat in the field would cost you the city.`:n>home*RETREAT_ODDS?` Outnumbered more than two to one, you can withdraw behind the walls or meet them in the field.`:` Your men will fight on their own ground.`}`);
       }
     }
   }
@@ -9838,13 +9962,13 @@ function nextMoves(){
     if(held>0 && !v.underSiege){
       const own=mpsAt(v.id,v.city), def=held+own;
       const many=ids.length>1||plName(S.roles[ids[0]].name);
-      push(95,`Stand ready at ${CITIES[v.city].name}`, `${cap(joinNames(ids.map(the)))} ${many?"march":"marches"} on your vassal with ${mpN(n)} against your ${mpN(held)} there${own>0?` and ${possName(v.name)} own ${mpN(own)}`:""}.`
+      push(95,`Stand ready${at(v.city)}`, `${cap(joinNames(ids.map(the)))} ${many?"march":"marches"} on your vassal with ${mpN(n)} against your ${mpN(held)} there${own>0?` and ${possName(theName(v.name))} own ${mpN(own)}`:""}.`
         + (n>def*RETREAT_ODDS && v.walls ? ` Outnumbered more than two to one, your men can meet them in the field, withdraw behind the walls, or fall back toward home.`
           : n>=def*FALLBACK_ODDS ? ` Your men can stand and fight, or fall back toward home.`
           : ` Your men will meet them in the field, on the city's own ground.`));
       break;
     }
-    if(army) push(95,`March to the defense of ${theName(v.name)}`, `${cap(joinNames(ids.map(the)))} ${ids.length>1||plName(S.roles[ids[0]].name)?"march":"marches"} on your vassal with ${mpN(n)}, and your ${mpN(mpCount(army))} at ${CITIES[army.loc].name} could meet them.${adviceRoad(army,v.city)}`);
+    if(army) push(95,`March to the defense of ${theName(v.name)}`, `${cap(joinNames(ids.map(the)))} ${ids.length>1||plName(S.roles[ids[0]].name)?"march":"marches"} on your vassal with ${mpN(n)}, and your ${mpN(mpCount(army))}${at(army.loc)} could meet them.${adviceRoad(army,v.city)}`);
     break;
   }
   // --- Defend from inside: a sally the odds favor ---
@@ -9856,21 +9980,23 @@ function nextMoves(){
   for(const v of others){
     if(v.conqueredBy!==me || !v.underSiege || !vassalShutIn(v.city)) continue;
     const bs=besiegersOf(v.city), theirs=bs.reduce((n,a)=>n+mpCount(a),0), inside=wallsMenOf(v.city).reduce((n,a)=>n+mpCount(a),0);
-    if(inside>0 && inside>=theirs) push(88,`Attack the siege lines at ${CITIES[v.city].name}`, `${mpN(inside)} ${inside===1?"stands":"stand"} behind the walls of ${CITIES[v.city].name} against ${mpN(theirs)} outside, and your men fight with the home-ground bonus.`);
+    if(inside>0 && inside>=theirs) push(88,`Attack the siege lines${at(v.city)}`, `${mpN(inside)} ${inside===1?"stands":"stand"} behind the walls of ${theName(CITIES[v.city].name)} against ${mpN(theirs)} outside, and your men fight with the home-ground bonus.`);
     break;
   }
   // --- Strike: an enemy whose home is weakly held (never with the men your own city needs) ---
   const homeThreat=moves.some(m=>m.pri>=95);
+  // Men standing in a vassal's city that an enemy marches on are needed there, as at home (Jan 2).
+  const vassalThreat=cid=>{ const v=ruler(cid); return !!v&&v.city===cid&&!isPlayer(v.id)&&isMasterOf(me,v.id)&&Object.keys(marching(cid)).length>0; };
   for(const fid of foes){
     const f=S.roles[fid]; if(!f||f.underSiege||(f.type==="nomad"&&!f.civilized)) continue;
     const home=mpsAt(fid,f.city), away=totalMPs(fid)-home;
     if(away<=0 && home>0) continue;
-    const mine=S.armies.filter(a=>a.owner===me&&!a.moving&&!a.besieging&&!shutInBySiege(a)&&!(homeThreat&&a.loc===r.city)&&mpCount(a)>Math.max(1,home*1.5)).sort((x,y)=>mpCount(y)-mpCount(x))[0];
+    const mine=S.armies.filter(a=>a.owner===me&&!a.moving&&!a.besieging&&!shutInBySiege(a)&&!(homeThreat&&a.loc===r.city)&&!vassalThreat(a.loc)&&mpCount(a)>Math.max(1,home*1.5)).sort((x,y)=>mpCount(y)-mpCount(x))[0];
     if(!mine) continue;
     const awayAt=S.armies.find(a=>a.owner===fid&&mpCount(a)>0&&(a.moving||a.loc!==f.city));
-    const where=awayAt?(awayAt.besieging?` besieging ${CITIES[awayAt.besieging].name}`:awayAt.moving?` on the march`:` at ${CITIES[awayAt.loc].name}`):"";
+    const where=awayAt?(awayAt.besieging?` besieging ${theName(CITIES[awayAt.besieging].name)}`:awayAt.moving?` on the march`:at(awayAt.loc)):"";
     const held=home>0?`only ${mpN(home)} ${home===1?"holds":"hold"} the city`:`no one holds the city`;
-    push(80,`Attack ${theName(f.name)}`, `${awayAt?`${possName(f.name)} army is away${where}, and `:""}${held}. Your ${mpN(mpCount(mine))} at ${CITIES[mine.loc].name===CITIES[r.city].name?"home":CITIES[mine.loc].name} could ${f.walls?"lay siege to it":"take it outright, for its walls are down"}.${adviceRoad(mine,f.city)}`);
+    push(80,`Attack ${theName(f.name)}`, `${awayAt?`${cap(possName(theName(f.name)))} army is away${where}, and ${held}`:cap(held)}. Your ${mpN(mpCount(mine))}${mine.loc===r.city?" at home":at(mine.loc)} could ${f.walls?"lay siege to it":f.type==="nomad"?"take it outright, for it has no walls":"take it outright, for its walls are down"}.${adviceRoad(mine,f.city)}`);
     break;
   }
   for(const cid in CITIES){
@@ -9883,14 +10009,14 @@ function nextMoves(){
   if(c.atWar){
     for(const v of others){
       if(v.conqueredBy!==me || v.underSiege || levyWait(v.id)>0 || levySpare(v.id)<=0) continue;
-      push(65,`Call up the levy from ${theName(v.name)}`, `${v.name} ${verb(v.id,"is","are")} ready to answer, with ${mpN(levySpare(v.id))} to spare.`);
+      push(65,`Call up the levy from ${theName(v.name)}`, `${TheName(v.name)} ${verb(v.id,"is","are")} ready to answer, with ${mpN(levySpare(v.id))} to spare.`);
       break;
     }
     // The same test as the Call for Aid button (Paul, Dec 25): not already fighting at your call,
     // not asked lately, not a friend of the enemy, and free to answer at all.
     const ask=aidCandidates().find(c=>aidFree(c)&&c.chance>0);
     if(ask){ const friend=S.roles[ask.id];
-      push(60,`Call on ${theName(friend.name)} for aid`, `${friend.name} ${verb(friend.id,"is","are")} friendly to you and can field ${mpN(totalMPs(friend.id))} against ${the(ask.foe)}.`); }
+      push(60,`Call on ${theName(friend.name)} for aid`, `${TheName(friend.name)} ${verb(friend.id,"is","are")} friendly to you and can field ${mpN(totalMPs(friend.id))} against ${the(ask.foe)}.`); }
   }
   {
     const near=others.filter(o=>!o.conqueredBy&&!atWarWithPlayer(o.id)&&stanceOf(o.id)==="neutral"&&(S.rel[o.id]||0)>=FRIEND_REL-12)
@@ -9903,17 +10029,17 @@ function nextMoves(){
     const canArm=Math.min(c.room, Math.floor(c.bronze/4));
     const smelt=Math.min(Math.floor(r.res.tin||0), Math.floor((r.res.copper||0)/5));
     const pri=c.atWar?75:50;
-    if(canArm>0) push(pri,`Arm ${mpN(canArm)} at ${CITIES[r.city].name}`, `You hold the Bronze, and ${c.room} of your Population bear no arms.`);
+    if(canArm>0) push(pri,`Arm ${mpN(canArm)}${at(r.city)}`, `You hold the Bronze, and ${c.room} of your Population ${c.room===1?"bears":"bear"} no arms.`);
     else {
       const need=c.room*4-c.bronze, k=Math.min(smelt, need), m=Math.min(c.room, Math.floor((c.bronze+k)/4));
-      if(m>0) push(pri,`Smelt ${k} Bronze, then arm ${mpN(m)}`, `You hold the Tin and Copper, and ${c.room} of your Population bear no arms.`);
+      if(m>0) push(pri,`Smelt ${k} Bronze, then arm ${mpN(m)}`, `You hold the Tin and Copper, and ${c.room} of your Population ${c.room===1?"bears":"bear"} no arms.`);
     }
   }
   if(c.landed){
     const hcs=Math.floor(totalHCs(me)), soldiers=armyOf(me).reduce((s,a)=>s+a.militia+a.guards,0);
     const target=Math.min(r.guardTarget||0, soldiers), riders=Math.max(totalRiders(me), target);
     const add=Math.min(hcs-riders, soldiers-target);
-    if(add>0) push(c.atWar?55:45,`Train ${add} more guard${add>1?"s":""}`, `${goodsStr("hcs",hcs-riders)} stand idle, for militia cannot drive them. Each guard costs 2 Silver and 4 Grain a year.`);
+    if(add>0) push(c.atWar?55:45,`Train ${add} more guard${add>1?"s":""}`, `${goodsStr("hcs",hcs-riders)} ${hcs-riders===1?"stands":"stand"} idle, for militia cannot drive them. Each guard costs 2 Silver and 4 Grain a year.`);
   }
   // --- Dig (and grow) ---
   if(r.type==="city" && !r.underSiege && r.plots<r.maxPlots){
@@ -9922,7 +10048,7 @@ function nextMoves(){
   }
   if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop<POP_CAP && !r.underSiege){
     const each=r.pop*5;   // one a year (Paul, Dec 25)
-    if(!r._popPending && c.grain>=each) push(40,`Add 1 Population to ${CITIES[r.city].name}`, `You hold the ${each} Grain it costs, and each new Population brings 2 plots. You may add one a year.`);
+    if(!r._popPending && c.grain>=each) push(40,`Add 1 Population to ${theName(CITIES[r.city].name)}`, `You hold the ${each} Grain it costs, and each new Population brings 2 plots. You may add one a year.`);
   }
   // --- Trade: what the merchants' reports say is there to be done (not through siege lines) ---
   if(!r.underSiege){
@@ -9932,20 +10058,20 @@ function nextMoves(){
     const needs=[];
     for(const o of c.templeShort) if(o.k!=="grain") needs.push({k:o.k,why:`your temple still needs ${o.n}`});
     if(c.room>0 && c.bronze<4 && Math.min(Math.floor(r.res.tin||0),Math.floor((r.res.copper||0)/5))*1+c.bronze<4){
-      needs.push({k:"bronze",why:`${c.room} of your Population bear no arms`});
+      needs.push({k:"bronze",why:`${c.room} of your Population ${c.room===1?"bears":"bear"} no arms`});
       // No one sells Bronze? Then the Tin or Copper to smelt it (Paul, Dec 25), enough for one MP.
       if(!traders.some(o=>prof[o.id].give.includes("bronze"))){
         const bz=4-c.bronze, tin=Math.floor(r.res.tin||0), cop=Math.floor(r.res.copper||0);
         const sells=k=>traders.some(o=>prof[o.id].give.includes(k));
         if((tin>=bz||sells("tin")) && (cop>=bz*5||sells("copper"))){   // only when both halves can be had
-        if(tin<bz) needs.push({k:"tin",why:`${c.room} of your Population bear no arms. 1 Tin and 5 Copper smelt into 1 Bronze`});
-        if(cop<bz*5) needs.push({k:"copper",why:`${c.room} of your Population bear no arms. 1 Tin and 5 Copper smelt into 1 Bronze`});
+        if(tin<bz) needs.push({k:"tin",why:`${c.room} of your Population ${c.room===1?"bears":"bear"} no arms. 1 Tin and 5 Copper smelt into 1 Bronze`});
+        if(cop<bz*5) needs.push({k:"copper",why:`${c.room} of your Population ${c.room===1?"bears":"bear"} no arms. 1 Tin and 5 Copper smelt into 1 Bronze`});
         }
       }
     }
     if(r.type==="nomad"&&!r.civilized&&c.grain<50) needs.push({k:"grain",why:`you need ${50-c.grain} more to settle`});
     const buy=needs.map(n=>({...n,o:traders.find(o=>prof[o.id].give.includes(n.k))})).find(n=>n.o);
-    if(buy) push(35,`Buy ${RES_LABEL[buy.k]} from ${theName(buy.o.name)}`, `${possName(buy.o.name)} merchants will trade it, and ${buy.why}.`);
+    if(buy) push(35,`Buy ${RES_LABEL[buy.k]} from ${theName(buy.o.name)}`, `${cap(possName(theName(buy.o.name)))} merchants will trade it, and ${buy.why}.`);
     // Surplus you can spare: Grain beyond a year's siege and any temple, metal you cannot pair,
     // Bronze with no one left to arm, and a nomad's teams beyond its riders.
     const tin=Math.floor(r.res.tin||0), cop=Math.floor(r.res.copper||0);
@@ -9967,23 +10093,29 @@ function nextMoves(){
   }
   return moves.sort((a,b)=>b.pri-a.pri).slice(0,5);
 }
+// How long your Grain holds out under siege, at the ration tickSieges takes (Pop x 10 a year).
+function siegeGrainNote(r){
+  if(!(r.pop>0)) return "";
+  const daily=r.pop*10/360, months=Math.floor((r.res.grain||0)/daily/(DAYS_PER_YEAR/12));   // 30-day months
+  return months<1 ? " Your Grain will not last another month." : ` Your Grain lasts about ${months} month${months>1?"s":""}.`;
+}
 function advisorTips(){
   const c=advisorCtx(), {r,me,landed,others,atWar,grain}=c, tips=[];
   // --- trouble first ---
   if(r.conqueredBy){
     const m=S.roles[r.conqueredBy];
-    tips.push({trouble:true, t:`Win back your freedom`, x:`You answer to <b>${m.name}</b>, and you may rise against them whenever you choose. It is wise to wait until your men at home match their garrison. The fight in your streets is decided by Combat Factor, and home ground lifts your men's morale, so a slightly smaller force can still win, but a much smaller one will most likely lose. If your walls stand, a defeat leaves you under siege; without walls, it puts you straight back under their rule. Breaking free wins back the <b>10 VP</b> you lost.`});
+    tips.push({trouble:true, t:`Win back your freedom`, x:`You answer to <b>${theName(m.name)}</b>, and you may rise against ${plName(m.name)?"them":"it"} whenever you choose. It is wise to wait until your men at home match ${plName(m.name)?"their":"its"} garrison. The fight in your streets is decided by Combat Factor, and home ground lifts your men's morale, so a slightly smaller force can still win, but a much smaller one will most likely lose. If your walls stand, a defeat leaves you under siege; without walls, it puts you straight back under ${plName(m.name)?"their":"its"} rule. Breaking free wins back the <b>10 VP</b> you lost.`});
   }
   if(r.underSiege){
-    tips.push({trouble:true, t:`Break the siege`, x:`An enemy camps at your gates${r.type==="city"?`, and every year under siege ruins a quarter of your fields`:``}. Sally out, call on a friend, or sue for peace before it costs you more.`});
+    tips.push({trouble:true, t:`Break the siege`, x:`An enemy camps at your gates${r.type==="city"?`, and every year under siege ruins a quarter of your fields`:``}. Sally out, call on a friend, or sue for peace before it costs you more.${siegeGrainNote(r)}`});
   }
   if(S.coalition && S.coalition.playerIn){
     const names=joinNames(S.coalition.members.map(id=>theName(S.roles[id].name))), T=S.roles[S.coalition.target];
-    tips.push({t:`Keep faith with the alliance`, x:`You stand with ${names} against ${T.name}. They will not march on you while it lasts. Peace with ${T.name}, or war with any of them, ends your part.`});
+    tips.push({t:`Keep faith with the alliance`, x:`You stand with ${names} against ${theName(T.name)}. ${S.coalition.members.length>1||plName(S.roles[S.coalition.members[0]].name)?"They":"It"} will not march on you while it lasts. Peace with ${theName(T.name)}, or war with any of them, ends your part.`});
   }
   if(S.coalition && S.coalition.target===me && S.coalition.members.length){
     const names=joinNames(S.coalition.members.map(id=>theName(S.roles[id].name)));
-    tips.push({trouble:true, t:`Beware the alliance`, x:`${cap(names)} have made common cause against you and will not trade with you. The alliance holds only while you stay far ahead or keep conquering.`});
+    tips.push({trouble:true, t:`Beware the alliance`, x:`${cap(names)} ${S.coalition.members.length>1||plName(S.roles[S.coalition.members[0]].name)?"have":"has"} made common cause against you and will not trade with you. The alliance holds only while you stay far ahead or keep conquering.`});
   }
   if(r.type==="city" && !r.underSiege){
     const paying = r.irrigateAuto===false ? Math.min(r.irrigateCount??r.plots, r.plots) : r.plots;
@@ -10001,14 +10133,14 @@ function advisorTips(){
     else {
       const missing=joinNames(c.templeShort.map(o=>`${o.n} ${RES_LABEL[o.k]}`));
       const firstK=c.templeShort.find(o=>o.k!=="grain")||c.templeShort[0], sup=supplierOf(firstK.k);
-      tips.push({t:`Save for a temple`, x:`A temple is worth <b>+25 VP</b>. You still need <b>${missing}</b>.${sup?` ${sup.name} has ${RES_LABEL[firstK.k]} to trade.`:``}`});
+      tips.push({t:`Save for a temple`, x:`A temple is worth <b>+25 VP</b>. You still need <b>${missing}</b>.${sup?` ${TheName(sup.name)} ${plName(sup.name)?"have":"has"} ${RES_LABEL[firstK.k]} to trade.`:``}`});
     }
   }
   // --- the longer course ---
   if((r.type==="mking"||(r.type==="nomad"&&r.civilized)) && r.pop<POP_CAP && !r._popPending && grain<r.pop*5)
     tips.push({t:`Gather Grain to grow`, x:`Each new Population costs <b>${r.pop*5} Grain</b> and brings 2 new plots, +2 VP. You hold ${grain}.`});
   if(c.room>0 && c.bronze<4 && Math.min(Math.floor(r.res.tin||0),Math.floor((r.res.copper||0)/5))+c.bronze<4)
-    tips.push({t:`Find Bronze for your soldiers`, x:`<b>${c.room}</b> of your Population bear no arms, and each MP needs 4 Bronze, or 4 Tin and 20 Copper to smelt it. You hold ${c.bronze} Bronze.`});
+    tips.push({t:`Find Bronze for your soldiers`, x:`<b>${c.room}</b> of your Population ${c.room===1?"bears":"bear"} no arms, and each MP needs 4 Bronze, or 4 Tin and 20 Copper to smelt it. You hold ${c.bronze} Bronze.`});
   if(landed && !r.walls && !r._wallsPending && !r.conqueredBy){
     tips.push({t:`Raise walls`, x:`Without walls, any army that beats yours in the field takes your city on the spot. Walls cost <b>${r.pop*5} Grain</b> and rise by next spring. You hold ${grain}.`});
   }
@@ -10020,7 +10152,7 @@ function advisorTips(){
     if(o.conqueredBy!==me) continue;
     const w=restivenessWord(o);
     if(w!=="quiet"){
-      tips.push({t:`Keep watch on ${o.name}`, x:`${o.name} ${plName(o.name)?"are":"is"} ${w}. A subject can rise only when its men at home match your garrison there, so keep the garrison strong.`});
+      tips.push({t:`Keep watch on ${theName(o.name)}`, x:`${TheName(o.name)} ${plName(o.name)?"are":"is"} ${w}. A subject can rise only when its men at home match your garrison there, so keep the garrison strong.`});
       break;
     }
   }
@@ -10029,8 +10161,8 @@ function advisorTips(){
     if(near){
       // A city held by another court takes no gifts and follows its master (Paul, Dec 25): name the master.
       const m=heldByAnother(near.id)?S.roles[warSide(near.id)]:null;
-      if(m) tips.push({t:`Mend matters with ${m.name}`, x:`${near.name}, on your border, ${plName(near.name)?"answer":"answers"} to ${m.name}, and ${m.name} ${plName(m.name)?"bear":"bears"} you ill will. A gift to ${m.name} may warm ${plName(m.name)?"them":"it"} before it comes to war.`});
-      else tips.push({t:`Mend matters with ${near.name}`, x:`${near.name} ${plName(near.name)?"bear":"bears"} you ill will and ${plName(near.name)?"sit":"sits"} on your border. A gift may warm them before it comes to war.`});
+      if(m) tips.push({t:`Mend matters with ${theName(m.name)}`, x:`${TheName(near.name)}, on your border, ${plName(near.name)?"answer":"answers"} to ${theName(m.name)}, and ${theName(m.name)} ${plName(m.name)?"bear":"bears"} you ill will. A gift to ${theName(m.name)} may warm ${plName(m.name)?"them":"it"} before it comes to war.`});
+      else tips.push({t:`Mend matters with ${theName(near.name)}`, x:`${TheName(near.name)} ${plName(near.name)?"bear":"bears"} you ill will and ${plName(near.name)?"sit":"sits"} on your border. A gift may warm ${plName(near.name)?"them":"it"} before it comes to war.`});
     }
   }
   if(r.type!=="city"){
@@ -10093,7 +10225,12 @@ function comingYear(){
   const landIncome=(r.type==="city"||r.type==="mking"||(r.type==="nomad"&&r.civilized));
   const produced={silver:0,grain:0};
   if(besieged){
-    warn.push("Besieged, you will get no new goods at New Year, and the siege eats your Grain day by day until then.");
+    // The siege eats Pop x 10 Grain a year, day by day (tickSieges), so count it in Goes Out.
+    const daysLeft=DAYS_PER_YEAR-(S.day%DAYS_PER_YEAR);
+    const eat=Math.min(grain, Math.round(r.pop*10*daysLeft/360));
+    out.grain+=eat; grain-=eat;
+    const runsOut=r.pop>0 && (r.res.grain||0)<=r.pop*10*daysLeft/360;
+    warn.push(`Besieged, you will get no new goods at New Year, and the siege eats your Grain day by day until then.${runsOut?" At this rate your Grain runs out before the New Year, and you must surrender.":""}`);
   } else {
     if(r.prod) for(const k in r.prod) if(k in inc){ inc[k]+=r.prod[k]; }
     if(landIncome){
@@ -10105,7 +10242,7 @@ function comingYear(){
   silver+=inc.silver; grain+=inc.grain;
   // Tribute you owe: half of the year's Silver and Grain, and half of your Gold and Lapis.
   if(r.conqueredBy&&!besieged&&S.roles[r.conqueredBy]&&r.conqueredBy!==me){
-    const held={silver, grain, gold:now.gold, lapis:now.lapis};
+    const held={silver, grain, gold:now.gold+inc.gold, lapis:now.lapis+inc.lapis};   // after income, as tributeDue()
     const tin=k=>produced[k]+((r._tribIn&&r._tribIn[k])||0);   // tribute received counts too (Dec 31)
     for(const k of TRIBUTE_PRODUCE_KEYS){ const t=Math.min(Math.floor(tin(k)*TRIBUTE_SHARE),Math.floor(held[k])); out[k]+=t; }
     for(const k of TRIBUTE_TREASURE_KEYS){ const t=Math.floor(held[k]*TRIBUTE_SHARE); out[k]+=t; }
@@ -10205,10 +10342,10 @@ function rulesBody(){
   <div class="sect">Section Two: Trade and Commerce</div>
   <p>No power has every resource it needs, so each must find other courts that do and trade for them. Shrewd business sense is a strong advantage. Prices rise and fall across the whole world with how plentiful each good is, and a court that is desperate for something will pay dearly for it.</p>
   <div class="rb-h">Making a Trade</div>
-  <p>You may propose a trade to any court that is not at war with you. Your merchants report what each court is looking for and what it is willing to trade, but you may offer and ask for anything. A court weighs a deal by the market value of what it gives and gets, and it asks less of a friend than of a stranger. It will sell even what it is looking for itself, but asks half again as much for it. Merchants from other courts also come to your gates each season with offers of their own, which you may accept, counter, or send away, though none come while either city is under siege, unless the two trade by sea, and none come from courts allied against you. No court will sell the Grain it keeps against a siege, whatever you offer, and a counter to its merchant cannot buy it either. A deal of real size warms the other court's regard for you, though a trifling one earns nothing, and each further deal with the same court in the same season counts for half as much as the one before. Once a deal is struck, it is binding: caravans set out both ways at once, and each side's goods arrive when its caravan reaches the other city.</p>
+  <p>You may propose a trade to any court that is not at war with you. Your merchants report what each court is looking for and what it is willing to trade, but you may offer and ask for anything. A court weighs a deal by the market value of what it gives and gets, and it asks less of a friend than of a stranger. It will sell even what it is looking for itself, but asks half again as much for it. Merchants from other courts also come to your gates each season with offers of their own, which you may accept, counter, or send away, though none come while either city is under siege, unless the two trade by sea, none come from courts allied against you, and none come from a city held as a vassal, yours or another court's. No court will sell the Grain it keeps against a siege, whatever you offer, and a counter to its merchant cannot buy it either. A deal of real size warms the other court's regard for you, though a trifling one earns nothing, and each further deal with the same court in the same season counts for half as much as the one before. Once a deal is struck, it is binding: caravans set out both ways at once, and each side's goods arrive when its caravan reaches the other city.</p>
   <div class="rb-h">Trade Routes</div>
   <p>Caravans travel the roads of the Fertile Crescent, city by city, for travel through the desert was hard and dangerous. If a hostile power lies on the road between two cities, its men may fall on the caravans that pass, so it is vital to keep the powers astride the main roads friendly or neutral, whether by gifts, threats, or friendship.</p>
-  <p>Two short cuts exist. Babylon and Larsa may each send caravans straight across the desert to Byblos, in one stage and beyond the reach of any raider, at a cost of <b>${DESERT_TOLL} Grain</b> for the guides and pack animals, which nobody receives. The court that proposes the trade pays it once for both caravans. The other rulers on those routes take the desert track too, mostly when the main road runs through hostile land, and a merchant who offers to bring goods that way pays the toll. And Ugarit and Byblos trade with each other by sea, harbour to harbour, where no raider can touch them, not even an army camped at either port.</p>
+  <p>Two short cuts exist. Babylon and Larsa may each send caravans straight across the desert to Byblos, in one stage and beyond the reach of any raider, at a cost of <b>${DESERT_TOLL} Grain</b> for the guides and pack animals, which nobody receives. The court that proposes the trade pays it once for both caravans. The other rulers on those routes take the desert track too, mostly when the main road runs through hostile land, and a merchant who offers to bring goods that way pays the toll. And Ugarit and Byblos trade with each other by sea, harbor to harbor, where no raider can touch them, not even an army camped at either port.</p>
   <div class="rb-h">Raiding Trade Caravans</div>
   <p>A ruler may raid a caravan when the trade is not its own and the caravan is at, or on the road next to, a city it holds or a place where its army stands. A raid by an army on the spot succeeds about three times in five; a raid by a ruler who only holds the city, a little less than one time in two. A successful raid carries off the whole cargo. Win or lose, both parties to the trade remember who tried, and their regard for the raider falls. While your own city is besieged, no one rides out from it to raid, though your armies in the field still may. The other courts raid by the same odds. A court raids only the caravans of powers it is at war with or deeply hostile to. From cities it holds or is besieging it does not fall on every caravan that passes, but wherever one of its armies stands, it tries to raid every caravan that stops there on its way to or from a power it is at war with. Your own men raid only when you order it.</p>
   <div class="rb-h">Trading While Under Siege</div>
@@ -10237,18 +10374,18 @@ function rulesBody(){
     ${row("Nomad Warriors","Naturally tough and warlike. Morale 3.")}
     ${row("Guards","Highly trained professional soldiers. Morale 4.")}
   </tbody></table>
-  <p>A temple pleases the gods and gives every one of your soldiers <b>+1 morale</b>, and soldiers defending their own city gain <b>+1 morale</b> more.</p>
+  <p>A temple pleases the gods and gives every one of your soldiers <b>+1 Morale</b>. When a city or camp is attacked, everyone defending it on its home ground gains <b>+1 Morale</b> more: its own soldiers and any army holding it with them or in their place, such as your men in a vassal's city. Besiegers camped outside someone else's walls do not.</p>
   <div class="rb-h">Mustering New MPs</div>
-  <p>You may have only as many MPs as you have Population, no more. Men you have levied from a vassal count against its Population, not yours, and men of yours serving an overlord as a levy still count against yours. If your Population falls below the men you have under arms, the extra go back to the fields at the New Year, levied men too. You may arm new MPs at <b>4 Bronze each</b>, at any time, and they stand ready at once in your home city. Every new soldier of a settled power is peasant militia. A nomad people that has not settled arms its new men as nomad warriors, who can drive chariots.</p>
+  <p>You may have only as many MPs as you have Population, no more. Men you have levied from a vassal count against its Population, not yours. If your Population falls below the men you have under arms, the extra go back to the fields at the New Year, levied men too. You may arm new MPs at <b>4 Bronze each</b>, at any time, and they stand ready at once in your home city. Every new soldier of a settled power is peasant militia. A nomad people that has not settled arms its new men as nomad warriors, who can drive chariots.</p>
   <div class="rb-h">Training Guards</div>
   <p>Any settled ruler may raise militia to guards, doubling their morale, by paying <b>2 Silver and 4 Grain</b> for each guard every year. Guards are a standing order, trained from your militia and paid each New Year after the harvest comes in, so guards you order during the year are first trained at the next New Year. Whatever cannot be paid for goes back to the fields as militia, so a ruler who wants to keep a corps of guards must pay for every one of them year after year. This can get to be very expensive! Nomads who have not settled keep their warriors at morale 3.</p>
   <div class="rb-h">Marching</div>
   <p>Armies march along the roads, city by city, and take time on the road: a long road takes longer than a short one. Each march takes an army to a neighboring city, or two cities on if every soldier drives a chariot, and a longer journey is made one march at a time. An army in which every soldier drives a chariot also marches nearly twice as fast. You may split an army and bring it home again. If an enemy army stands at a city on the way, or at a city you did not march against, your army halts there and you decide whether to attack, hold where it stands, or turn back. If war breaks out while your army and an enemy army stand in the same city, you decide whether to attack, hold your ground and let them choose, or fall back toward home at the cost of 1 MP.</p>
   <div class="rb-h">Pitched Battles</div>
-  <p>When hostile armies meet, they fight. Each side's strength is its <b>combat factor</b>:</p>
+  <p>When hostile armies meet, they fight. Each side's strength is its <b>Combat Factor</b>:</p>
   <p class="rb-formula">Combat Factor = (Total MPs + Total Morale) ÷ 3, rounded to the nearest whole number</p>
-  <p>Four guards, for example, have a combat factor of (4 + 16) ÷ 3 = 7. An army of 2 militia and 2 guards has (4 + 4 + 8) ÷ 3 = 5. Every soldier who drives a chariot counts <b>double</b>.</p>
-  <p>Both sides strike at the same time, and each side's combat factor decides how hard it strikes. Chance plays its part: the higher the combat factor, the more enemy MPs a side is likely to destroy, but a small army may strike well and a large one poorly. An army with a combat factor of 1 or 2 kills one MP at most, and usually none; one with a factor of 5 destroys up to 2 MPs; one with a factor of 10 destroys between 2 and 4. Every further 10 points of combat factor strike again with the same force, so great hosts inflict great losses. Militia fall first, then nomad warriors, then guards.</p>
+  <p>Four guards, for example, have a Combat Factor of (4 + 16) ÷ 3 = 7. An army of 2 militia and 2 guards has (4 + 4 + 8) ÷ 3 = 5. Every soldier who drives a chariot counts <b>double</b>.</p>
+  <p>Both sides strike at the same time, and each side's Combat Factor decides how hard it strikes. Chance plays its part: the higher the Combat Factor, the more enemy MPs a side is likely to destroy, but a small army may strike well and a large one poorly. An army with a Combat Factor of 1 or 2 kills one MP at most, and usually none; one with a factor of 5 destroys up to 2 MPs; one with a factor of 10 destroys between 2 and 4. Every further 10 points of Combat Factor strike again with the same force, so great hosts inflict great losses. Militia fall first, then nomad warriors, then guards.</p>
   <div class="rb-h">Victory and Routs</div>
   <p>After the blows, the side with more morale left among its survivors wins. The loser breaks, and for every 5 points of morale between the two sides, one more of its MPs is cut down in the rout. A beaten army away from home retreats toward home; one beaten at home goes inside its walls and is besieged, or, with no walls, loses the city. If both sides are left with equal morale, the battle is a draw, and each side may fight on or withdraw without further loss. You choose for your own army; if both fight on, the next round is fought at once. A defender who withdraws at home goes behind its walls and is besieged, and one with no walls cannot withdraw. Between two other powers, an attacker before a walled city settles in to besiege it, and one before an open city draws off.</p>
   <div class="rb-h">Retreating Before a Battle</div>
@@ -10263,17 +10400,17 @@ function rulesBody(){
   <div class="rb-h">Burning the Fields</div>
   <p>An army besieging a city may burn the fields around it. The city then gets no Silver or Grain from its land at the next New Year, even if the siege is lifted before then. Burning does not touch what a city's mines produce. Because a vassal's tribute is a share of its harvest, burning a vassal's fields robs its overlord too.</p>
   <div class="rb-h">Capturing and Sacking Cities</div>
-  <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. Only powers at war with the city share in it: a guest or friend whose army happens to stand there takes nothing. Conquest alarms the fallen city's neighbors, who bear the conqueror a grudge. The victor may also tear down the city walls: the city can then never shut out an army again, which makes it easy to take but also hard to hold.</p>
+  <p>A besieged city that starves, or an open city beaten in the field, is captured. The victors carry off <b>half</b> of every good in its storehouse, and no more, though its chariots are not plunder. If it has a temple, the temple is stripped of <b>12 Gold and 12 Lapis</b> and stands no longer. The spoils are divided among everyone besieging the city by the men each brought, and the power with the largest host takes the city itself. Only powers at war with the city share in it: a guest or friend whose army happens to stand there takes nothing. Conquest alarms the fallen city's neighbors, who bear the conqueror a grudge. The victor may also tear down the city walls: the city then cannot shut out an army until it raises its walls again, which makes it easy to take but also hard to hold.</p>
   <div class="rb-h">Ruling Subject Cities</div>
   <p>A captured city becomes the conqueror's <b>vassal</b>. Its ruler keeps its own soldiers, its land, and whatever was left after the sack, but the land now counts for the overlord as well. Each year at the New Year a vassal sends its overlord <b>half the Silver and Grain its land and mines brought in that year</b>, along with half the Silver and Grain tribute it received from vassals of its own, and <b>half the Gold and Lapis in its storehouse</b>. The tribute travels by caravan and reaches the overlord some days later. Like any caravan it can be raided on the road, and it must run the siege lines if the overlord's own city is besieged. A vassal under siege at the New Year sends nothing that year. A vassal fights its master's wars and keeps its master's peace, and its master will not march on it while it keeps the peace. A vassal may not build walls.</p>
-  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, and you may also call one up from a vassal of your vassal, taking its own soldiers, never men it holds on loan from a subject of its own, to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose, and rising is the only road to war with your master: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
+  <p>An overlord may call up a levy from a vassal once every <b>6 months</b>, and you may also call one up from a vassal of your vassal, taking its own soldiers, never men it holds on loan from a subject of its own, to serve under the overlord's banner, mustering wherever the overlord bids, while always leaving the vassal one man at home. A computer overlord never calls up a levy from you. From its other vassals it takes half their men in peacetime and all but one at war. A vassal under siege answers no levy until the siege lifts. The levied men still count against the vassal's Population. A garrison left in a subject city keeps it in line: a subject rises only when its men at home are at least as many as the garrison there. A rising fights the garrison in the streets, and if the rebels win, the city is free and at war with its old master. A city whose walls were torn down raises them again as it rises, at 5 Grain for every Population, and a subject without that Grain does not rise. If you are held as a vassal, you may rise whenever you choose, and rising is the only road to war with your master: you are free the moment you declare, any garrison in your city becomes an enemy army you must fight, and you may raise your walls in the same hour if you can pay for them. A garrison left with no one to fight takes the city back at once, or lays siege to it if the walls stand again.</p>
 
   <div class="rb-h">Warfare with Nomads</div>
-  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army, unless they withdraw into the hills before the battle with their families and all they own, coming down again once the invader has gone. If you lead them, you may do this whatever the odds; other peoples do it only when outnumbered, the cautious more often than the bold, and far more often against odds worse than two to one. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold. A court whose army finds a camp empty, or sees its people take to the hills, waits about a year before marching on that camp again.</p>
+  <p>Nomads who have not settled have no walls and no fields, and they cannot be besieged. When their warriors are at home, an invader must fight them like any army, unless they withdraw into the hills before the battle with their families and all they own, coming down again once the invader has gone. If you lead them, you may do this whatever the odds; other peoples do it only when outnumbered, the cautious more often than the bold, and far more often against odds worse than two to one. If the nomads lose, the survivors scatter into the hills with their families and return once the invader has gone, and the invader may still seize their goods as described below. An army that reaches an empty camp finds a people who are much more mobile and harder to catch. It runs them down only about one time in six, or one in three if its soldiers drive chariots or are nomads themselves. If it fails, the nomads melt into the hills and the army finds the camp empty. If it catches them, their families still escape to the hills with all they own about two times in three (one in two against chariots); otherwise the invaders seize everything the nomads hold. A court whose army finds a camp empty, or sees its people take to the hills, waits about 12 months before marching on that camp again.</p>
   <div class="rb-h">The Horse and Chariot</div>
   <p>About this time in history the nomads to the north of the Fertile Crescent arrived with the horse and chariot. Each nomad people begins with <b>3 teams</b>. Each team carries one soldier, and only <b>guards and nomad warriors</b> can drive one: peasant militia never learned, so teams held by militia stand idle. A soldier driving a chariot gains two special abilities:</p>
   <ul class="rb-list">
-    <li><b>Double strength.</b> That soldier counts double in the combat factor.</li>
+    <li><b>Double strength.</b> That soldier counts double in the Combat Factor.</li>
     <li><b>Double speed.</b> An army whose every soldier drives a chariot marches nearly twice as fast, and two cities on in a single march.</li>
   </ul>
   <p>Herds breed. On open pasture a nomad's herd grows by about half again each year, slowing as it fills its range of about 3 teams per Population. Settled powers are not horse-breeders: their teams grow by about a quarter a year, up to about 1 team per Population. A people that settles keeps its breeding but gives up the open steppe.</p>
@@ -10299,16 +10436,16 @@ function rulesBody(){
   <p>A gift of Gold, Silver, or Lapis warms a court's regard for you. A gift means more to a court that barely knows you than to one already fond of you. You may offer friendship to any court at peace with you, except a city held as another court's vassal, which takes its master's part toward you and counts you a friend only when its master does. For the same reason, such a city takes no gifts from you and pays you no tribute. The warmer its regard for you, the likelier it is to accept, a recent gift helps, and a grudge works against you; even a court that has no opinion of you yet may say yes. If it refuses, you must wait <b>12 months</b> before asking again. Friendly powers will not take up arms against each other and may march to each other's aid. Regard fades slowly over the years unless it is kept up. Gifts and peace purses go with your envoys and arrive at once. Tribute and ransoms are goods, and travel by caravan.</p>
   <p>Other courts send envoys of their own now and then: to offer friendship, to pass on news, or with a small gift. A friend under siege may beg your help in any season, though never against a besieger you also count a friend. Answering means war with its besieger and wins you renown, and refusing costs you that friend's regard. A friend at war may now and then ask you to join it against an enemy you do not count a friend; answering means war with that enemy, and refusing costs a little of its regard, less than failing a besieged friend. Each friend asks at most once in <b>12 months</b>. In the same way, a friend that took up your war at your call feels abandoned if you make peace with the enemy while it still fights, and its regard for you falls just as far.</p>
   <div class="rb-h">Tribute</div>
-  <p>You may demand tribute from any court at peace with you, except a city held as another court's vassal. Strength is the chief argument, and a smaller demand is easier to swallow. A court that is fond of you is likelier to take offense, and one already under siege, by you or anyone else, is in no position to argue. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. Whether they pay or refuse, you must wait <b>12 months</b> before demanding tribute of that court again. No court pays a ruler who is besieged, and tribute from a court besieged by someone else must run the siege lines to reach you. Other courts may demand tribute of you too, asking for one good; if you are short of it, they will take Silver in its place. Refusing them means war. No court demands tribute of you while you are another court's vassal: your yearly tribute to your master is all you owe.</p>
+  <p>You may demand tribute from any court at peace with you, except a city held as another court's vassal. Strength is the chief argument, and a smaller demand is easier to swallow. A court that is fond of you is likelier to take offense, and one already under siege, by you or anyone else, is in no position to argue. It is all or nothing: they pay everything you demand, or none of it, and either way they resent it. Whether they pay or refuse, you must wait <b>12 months</b> before demanding tribute of that court again. No court pays a ruler who is besieged, and tribute from a court besieged by someone else must run the siege lines to reach you. Other courts may demand tribute of you too, asking for one good; if you are short of it, they will take Silver in its place. Refusing them means war. A court that made peace with you in the past <b>12 months</b> makes no such demand. No court demands tribute of you while you are another court's vassal: your yearly tribute to your master is all you owe.</p>
   <p>All tribute travels by caravan. It leaves the payer at once and counts for the receiver only when it arrives, so raiders on the road may fall on it, and whoever robs a tribute caravan angers both the court that sent it and the court it was bound for.</p>
   <div class="rb-h">War and Peace</div>
-  <p>Declaring war makes a sworn enemy, and the enemy's friends may take up arms beside it. A war on a vassal is a war on its master. To end a war you may sue for peace, and you may send a purse of treasure with your envoys, paid only if they accept. Only a court about a third stronger than you or more may refuse, and a richer purse makes that less likely. If it does refuse, you must wait <b>12 months</b> before suing it for peace again. A peace you make is sworn for <b>12 months</b>. You may still declare war within that time, but a court whose peace you break will neither make peace with you nor pay you a ransom, nor offer either, until <b>12 months</b> after your new declaration. An enemy much weaker than you, or a city you are starving, may sue for peace on its own, and a hungry city may send a purse to be rid of your army. Its purse grows with its Population and with its hunger.</p>
-  <p>You may also demand a ransom: name your price in any goods, and if they pay, the war ends and any siege you hold is lifted. Strength decides it, as with tribute, so the weaker side seldom gets paid, and a city you are starving is readier to pay. The ransom travels by caravan, and no court pays a ruler who is besieged. A refused ransom, too, may not be demanded of the same court again for <b>12 months</b>, though you may still sue it for peace. A new war starts both waits afresh. An enemy far stronger than you, or one besieging your city, may demand a ransom of you in turn.</p>
+  <p>Declaring war makes a sworn enemy, and the enemy's friends may take up arms beside it. A war on a vassal is a war on its master. To end a war you may sue for peace, and you may send a purse of treasure with your envoys, paid only if they accept. Only a court about a third stronger than you or more may refuse, and a richer purse makes that less likely. If it does refuse, you must wait <b>12 months</b> before suing it for peace again. A peace you make is sworn for <b>12 months</b>, and the oath binds both sides: in that time the court will not declare war on you or on a city that answers to you, join a friend or an alliance in a war on you, or demand tribute or a ransom of you. You may still declare war within that time, but then its oath no longer holds, and a court whose peace you break will neither make peace with you nor pay you a ransom, nor offer either, until <b>12 months</b> after your new declaration. An enemy much weaker than you, or a city you are starving, may sue for peace on its own, and a hungry city may send a purse to be rid of your army. Its purse grows with its Population and with its hunger.</p>
+  <p>You may also demand a ransom: name your price in any goods, and if they pay, the war ends and any siege you hold is lifted. Strength decides it, as with tribute, so the weaker side seldom gets paid, and a city you are starving is readier to pay. The ransom travels by caravan, and no court pays a ruler who is besieged. A refused ransom, too, may not be demanded of the same court again for <b>12 months</b>, though you may still sue it for peace. A new war clears both waits. An enemy far stronger than you, or one besieging your city, may demand a ransom of you in turn.</p>
   <div class="rb-h">Calling for Aid</div>
   <p>At war, you may call on each friend for aid once every <b>12 months</b>. A friend who answers enters the war against your enemy, marching to break a siege if it is strong enough, or carrying the war to the enemy's own country. A friend will not take up arms against a court it counts a friend. A friend marches on the enemy only when it judges the war winnable, and a friend fighting at your call counts your strength beside its own, so even a smaller friend will carry the war to them when the two of you together are a match for the enemy.</p>
   <div class="rb-h">Alliances Against the Strong</div>
-  <p>Pull too far ahead, or conquer too often, and your neighbors may put their quarrels aside and form an alliance against you. Its members will not trade with you, and when one goes to war with you the others are likely to follow. The alliance holds only while you stay far ahead or keep conquering.</p>
-  <p>The other courts band together against one of their own in the same way, though a member that made peace with the court they stand against within the past year waits out that year before it takes up arms. When they do band together, the alliance's strongest member may send an envoy inviting you to join, unless you are friendly with the court they stand against or are held as a vassal yourself. Joining means war with that court, though your armies go only where you send them. The members count you an ally and will not march on you while the alliance lasts. Making peace with the court they stand against, or going to war with a member, ends your part, and so does the alliance breaking up. If you decline, the envoy's court thinks a little less of you, and you may be asked again after <b>24 months</b>.</p>
+  <p>Pull too far ahead, or conquer too often, and your neighbors may put their quarrels aside and form an alliance against you. Its members will not trade with you, and when one goes to war with you the others are likely to follow, though a member that made peace with you in the past <b>12 months</b> keeps that peace until the 12 months have passed. The alliance holds only while you stay far ahead or keep conquering.</p>
+  <p>The other courts band together against one of their own in the same way, and a member that made peace with the court they stand against in the past 12 months waits until those 12 months have passed before it takes up arms. When they do band together, the alliance's strongest member may send an envoy inviting you to join, unless you are friendly with the court they stand against or are held as a vassal yourself. Joining means war with that court, though your armies go only where you send them. The members count you an ally and will not march on you while the alliance lasts. Making peace with the court they stand against, or going to war with a member, ends your part, and so does the alliance breaking up. If you decline, the envoy's court thinks a little less of you, and you may be asked again after <b>24 months</b>.</p>
 
   </div>`;
 }
@@ -10857,6 +10994,7 @@ function boot(resumed){
   });
   // Opening "state of the realm" check-in — pauses until dismissed. A resumed game reopens on
   // the same review, worded as a return rather than a coronation.
+  if(!resumed || !S._vpSnap) seedVpSnap();
   const snap0=realmSnapshot(); S._realmSnap=snap0;
   queueDecision(()=>showYearReview(snap0, snap0, resumed?"resume":true));
   if(!_rafId) _rafId=requestAnimationFrame(clockLoop);
@@ -11160,7 +11298,7 @@ function setupTestGame(cfg){
   // ---- goods, soldiers, population and plots
   for(const it of by("goods")){
     const r=S.roles[it.who], n=parseInt(it.n,10);
-    if(!Number.isFinite(n) || n===0){ bad(`Give an amount for ${r.name}'s ${(TG_GOODS.find(g=>g[0]===it.what)||[,""])[1]}.`); continue; }
+    if(!Number.isFinite(n) || n===0){ bad(`Give an amount for ${possName(r.name)} ${(TG_GOODS.find(g=>g[0]===it.what)||[,""])[1]}.`); continue; }
     if(it.what in r.res){ r.res[it.what]=Math.max(0,(r.res[it.what]||0)+n); continue; }
     const home=homeArmy(r.id);
     if(it.what==="hcs"){ home.hcs=Math.max(0,Math.floor(home.hcs)+n); continue; }
